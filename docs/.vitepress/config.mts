@@ -62,7 +62,11 @@ export default defineConfig({
       { text: 'Arduino', link: '/arduino' },
       { text: 'Scratch', link: '/scratch' },
       { text: 'Mbot', link: '/mbot' },
-      { text: 'Attività Online', link: 'https://www.proflama.it/attivita/' },
+      { text: 'Attività Online',
+        items: [
+          { text: 'Coding e Robotica per Tutti', link: 'https://www.proflama.it/attivita/' },
+          { text: 'Avventura', link: 'https://www.proflama.it/avventura/' }
+        ]},
       {
         text: 'Officina-Robotica',
         items: [
