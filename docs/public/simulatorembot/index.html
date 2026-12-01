@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatore mBot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un banco di laboratorio scolastico, allegro ma preciso
+   IDEA: l'mBlock di classe affiancato al tappetino di gara dell'mBot visto dall'alto
+   PICTURE: l'arena con il robot che si muove, raggio del sonar, scia, luci e pannello LED
+   COLOUR and TYPE: blu mBlock dominante, bianco tappetino, verde bandiera e rosso stop; Baloo 2 + Nunito + JetBrains Mono
+   LAYOUT: due schede (programma / spazio); nel programma editor a sinistra e robot a destra; sotto 900px impilati */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f9,#0d1520);--panel:light-dark(#ffffff,#152131);--ink:light-dark(#14243a,#e6eef8);--mute:light-dark(#5a6b82,#93a5bd);--line:light-dark(#d6dfeb,#26364c);--blue:#4c97ff;--deep:light-dark(#3d8af0,#123a6b);--go:#4cbf56;--bad:#ec5959;--code:light-dark(#fbfcfe,#0f1a28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--deep);color:#fff;padding:8px max(2vw,14px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+h1{font:800 28px/1.05 "Baloo 2",Nunito,sans-serif;margin:0}
+.tabs{display:flex;gap:4px;background:#00000026;padding:4px;border-radius:14px}
+.tabs button{border:0;background:transparent;color:#fff;min-height:40px}
+.tabs button[aria-selected=true]{background:#fff;color:#1d4f91}
+.run{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto}
+button,select{font:700 15px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #ffb02e;outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+header button,header select{border-color:#ffffff40;background:#ffffff1f;color:#fff}
+header select option{color:#000}
+#go{background:var(--go);border-color:#3aa543;color:#fff;font-size:17px;padding:0 18px;display:flex;gap:8px;align-items:center}
+#stop{background:var(--bad);border-color:#d94141;color:#fff}
+#adv[aria-pressed=true]{background:#fff;color:#1d4f91}
+.view{display:grid;gap:14px;padding:14px max(2vw,14px)}
+#vProg{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+#vSpace{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.view[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.bar b{font:800 18px "Baloo 2",sans-serif;margin-right:6px}
+.bar button{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:38px}
+.seg button[aria-selected=true]{background:var(--blue);color:#fff}
+.badge{font-size:13px;color:var(--mute)}
+.edcard{display:flex;flex-direction:column}
+#blk{height:calc(100vh - 160px);min-height:540px}
+.side{display:flex;flex-direction:column;gap:14px}
+.fig{position:relative;aspect-ratio:250/170;background:#fff}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--go);color:#fff;font:800 18px "Baloo 2",sans-serif;padding:6px 16px;border-radius:999px;display:none;white-space:nowrap}
+.read{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}
+.read div{padding:8px 10px;border-right:1px solid var(--line)}.read div:last-child{border:0}
+.read small{display:block;color:var(--mute);font-size:13px}
+.read span{font:800 21px/1.1 "Baloo 2",sans-serif;white-space:nowrap}
+.dots{display:inline-flex;gap:3px;margin-left:5px;vertical-align:middle}.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--mute)}.dots i.on{background:var(--ink);border-color:var(--ink)}
+.dev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px;align-items:start}
+#panel{width:192px;height:96px;background:#11161d;border-radius:8px;display:block}
+.devc{display:flex;flex-direction:column;gap:8px}
+.ir{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.ir button{min-height:34px;padding:0 4px;font-size:13px;border-radius:8px}
+.ir button.on,#obb.on{background:var(--blue);color:#fff}
+details.irw summary{padding:0;font-size:14px}
+.tools button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.hint{padding:6px 12px 10px;color:var(--mute);font-size:14px;margin:0}
+#log{height:140px;overflow:auto;padding:8px 12px;font:14px/1.45 "JetBrains Mono",ui-monospace,monospace}
+#log div{border-bottom:1px dashed var(--line);padding:2px 0;white-space:pre-wrap}#log .sys{color:var(--mute)}#log .win{color:var(--go);font-weight:700}#log .err{color:var(--bad)}
+#log button{min-height:30px;font-size:13px;padding:0 10px;margin-left:8px}
+#advCard[hidden]{display:none}
+.adv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;padding:12px}
+.adv label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+.adv span{display:flex;align-items:center;gap:6px;color:var(--ink)}
+.adv input{width:100%;max-width:110px;font:700 16px Nunito,sans-serif;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+/* editor Arduino C */
+#panePy[hidden],#paneBlk[hidden]{display:none}
+#panePy{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);height:calc(100vh - 160px);min-height:540px}
+.ed{display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--code);border-right:1px solid var(--line);overflow:hidden;position:relative}
+.ed pre,.ed textarea{font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;tab-size:4;margin:0;padding:12px 12px 40vh}
+#gut{color:var(--mute);text-align:right;user-select:none;overflow:hidden;padding-right:8px;padding-left:10px;border-right:1px solid var(--line);opacity:.8}
+.edw{position:relative;overflow:hidden}
+#hl,#py{position:absolute;inset:0;white-space:pre;overflow:auto}
+#hl{pointer-events:none;color:var(--ink)}
+#py{background:transparent;color:transparent;caret-color:var(--ink);border:0;resize:none;outline:none;width:100%;height:100%}
+#py::selection{background:#4c97ff55}
+.k{color:light-dark(#a626a4,#e08cf0);font-weight:600}.s{color:light-dark(#2f8a3b,#8fd18f)}.c{color:light-dark(#7d8a99,#7d8fa6);font-style:italic}.n{color:light-dark(#c25b00,#ffb86b)}.m{color:light-dark(#1f6fd1,#7fb6ff);font-weight:600}.d{color:light-dark(#b8860b,#f3c45a)}
+.hints{display:flex;flex-direction:column;min-height:0}
+.hints input{margin:8px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:16px Nunito,sans-serif;background:var(--bg);color:var(--ink)}
+#hlist{overflow:auto;padding:0 8px 12px;flex:1}
+#hlist h3{font:800 15px "Baloo 2",sans-serif;margin:12px 4px 6px;display:flex;align-items:center;gap:6px}
+#hlist h3 i{width:12px;height:12px;border-radius:50%}
+.hi{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:0 0 6px;background:var(--panel);min-height:0;font-weight:600}
+.hi:hover{border-color:var(--blue)}
+.blkchip{display:inline-block;color:#fff;font:700 12.5px/1.3 Nunito,sans-serif;padding:3px 9px;border-radius:7px;margin-bottom:4px}
+.hi code{display:block;font:13px/1.45 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto;color:var(--ink)}
+#pyStatus{font-size:13px;color:var(--mute)}
+#dlg,#pdlg{position:fixed;inset:0;background:#0008;display:none;place-items:center;padding:16px;z-index:50}
+#pdlg{z-index:60}
+#dlg .card{width:min(680px,100%);padding:16px}#pdlg .card{width:min(420px,100%);padding:16px}
+#dlg h2,#pdlg h2{font:800 22px/1.2 "Baloo 2",sans-serif;margin:0 0 8px}
+#pIn{width:100%;font:700 16px Nunito,sans-serif;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea#ta{width:100%;height:240px;font:13px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.help{padding:4px 14px 14px;font-size:15px}.help p{margin:.5em 0}
+@media(max-width:1250px){#panePy{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.4fr) minmax(0,1fr)}.ed{border-right:0;border-bottom:1px solid var(--line)}}
+@media(max-width:900px){#vProg,#vSpace{grid-template-columns:minmax(0,1fr)}#blk,#panePy{height:66vh;min-height:440px}.side{order:-1}.run{margin-left:0}}
+@media(max-width:560px){.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read div{border-bottom:1px solid var(--line)}h1{font-size:24px}.dev{grid-template-columns:minmax(0,1fr)}.adv{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Simulatore mBot</h1>
+  <nav class="tabs" role="tablist" aria-label="Sezioni">
+    <button role="tab" id="tProg" aria-selected="true">Programma e simula</button>
+    <button role="tab" id="tSpace" aria-selected="false">Progetta lo spazio</button>
+  </nav>
+  <div class="run">
+    <button id="go" title="Avvia il programma"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M6 3c5-3 8 3 14 0v10c-6 3-9-3-14 0z" fill="#fff"/></svg>Avvia</button>
+    <button id="stop" disabled>■ Ferma</button>
+    <button id="reset">Riposiziona</button>
+    <select id="spd" aria-label="Velocità simulazione"><option value="0.5">×0,5</option><option value="1" selected>×1</option><option value="2">×2</option><option value="4">×4</option><option value="8">×8</option></select>
+    <button id="adv" aria-pressed="false">Modalità avanzata</button>
+    <button id="share">Salva / mBlock</button>
+  </div>
+</header>
+
+<main class="view" id="vProg">
+  <section class="card edcard">
+    <div class="bar">
+      <div class="seg" role="tablist" aria-label="Linguaggio"><button role="tab" id="lBlk" aria-selected="true">Blocchi</button><button role="tab" id="lPy" aria-selected="false">Arduino C</button></div>
+      <span class="badge">Esempi:</span>
+      <button data-ex="maze">Labirinto</button><button data-ex="line">Inseguilinea</button><button data-ex="avoid">Evita ostacoli</button>
+      <span id="blkZoom" style="margin-left:auto;display:flex;gap:6px"><button id="zo" aria-label="Riduci">−</button><button id="zi" aria-label="Ingrandisci">+</button></span>
+    </div>
+    <div id="paneBlk"><div id="blk"></div></div>
+    <div id="panePy" hidden>
+      <div class="ed"><pre id="gut" aria-hidden="true">1</pre><div class="edw"><pre id="hl" aria-hidden="true"></pre><textarea id="py" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Codice Arduino C"></textarea></div></div>
+      <div class="hints">
+        <div class="bar"><button id="b2p">Converti i blocchi in Arduino C</button><span id="pyStatus">Codice nello stile della scheda «Arduinoc» di mBlock</span></div>
+        <input id="hq" type="search" placeholder="Cerca un blocco (es. ultrasuoni, LED, ripeti)" aria-label="Cerca nei suggerimenti">
+        <div id="hlist"></div>
+      </div>
+    </div>
+  </section>
+  <div class="side" id="slotProg">
+    <section class="card" id="arena">
+      <div class="fig" id="fig"><canvas id="cv"></canvas><div id="banner"></div></div>
+      <div class="read">
+        <div><small>Ultrasuoni</small><span id="rDist">–</span></div>
+        <div><small>Inseguilinea</small><span id="rLine">–</span><span class="dots"><i id="dL"></i><i id="dR"></i></span></div>
+        <div><small>Luce</small><span id="rLight">–</span></div>
+        <div><small>Tempo</small><span id="rTime">0,0 s</span></div>
+        <div><small>Urti</small><span id="rBump">0</span></div>
+      </div>
+    </section>
+    <section class="card" id="devCard">
+      <div class="dev">
+        <div><canvas id="panel" width="192" height="96" aria-label="Pannello LED 16 × 8"></canvas><div class="badge" style="margin-top:4px">Pannello LED (port1)</div></div>
+        <div class="devc">
+          <button id="obb">Pulsante sulla scheda</button>
+          <details class="irw"><summary>Telecomando IR</summary><div class="ir" id="ir"></div></details>
+          <span class="badge">I tasti della tastiera attivano i blocchi «quando si preme il tasto».</span>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="advCard" hidden>
+      <div class="bar"><b>Modalità avanzata</b><span class="badge">Preimpostazioni:</span><button id="pIdeal">Ideale</button><button id="pReal">Realistico</button></div>
+      <div class="adv">
+        <label for="p_v50">Avanzamento a potenza 50 %<span><input type="number" id="p_v50" min="1" max="100" step="0.1"> cm/s</span></label>
+        <label for="p_deg50">Rotazione a potenza 50 %<span><input type="number" id="p_deg50" min="5" max="1000" step="1"> °/s</span></label>
+        <label for="p_mis">Differenza tra le ruote (dx − sx)<span><input type="number" id="p_mis" min="-30" max="30" step="0.5"> %</span></label>
+        <label for="p_mot">Rumore dei motori<span><input type="number" id="p_mot" min="0" max="30" step="0.5"> %</span></label>
+        <label for="p_dead">Potenza minima per muoversi<span><input type="number" id="p_dead" min="0" max="60" step="1"> %</span></label>
+        <label for="p_son">Errore ultrasuoni<span><input type="number" id="p_son" min="0" max="20" step="0.1"> ± cm</span></label>
+        <label for="p_range">Portata ultrasuoni<span><input type="number" id="p_range" min="20" max="400" step="5"> cm</span></label>
+      </div>
+      <p class="hint" id="pInfo"></p>
+    </section>
+    <section class="card">
+      <div class="bar"><b>Console</b><button id="clr">Pulisci</button></div>
+      <div id="log" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+
+<main class="view" id="vSpace" hidden>
+  <div id="slotSpace"></div>
+  <div class="side">
+    <section class="card">
+      <div class="bar"><b>Strumenti</b></div>
+      <div class="bar tools" style="border:0">
+        <button data-tool="wall" aria-pressed="false">Muro</button>
+        <button data-tool="line" aria-pressed="false">Linea nera</button>
+        <button data-tool="goal" aria-pressed="false">Traguardo</button>
+        <button data-tool="lamp" aria-pressed="false">Lampada</button>
+        <button data-tool="start" aria-pressed="false">Partenza</button>
+        <button data-tool="erase" aria-pressed="false">Gomma</button>
+        <button data-tool="ruler" aria-pressed="false">Righello</button>
+      </div>
+      <div class="bar" style="border-top:1px solid var(--line)"><button id="rot">Ruota partenza ↻</button><button id="clear">Svuota tutto</button></div>
+      <p class="hint" id="hint"></p>
+    </section>
+    <section class="card">
+      <div class="bar"><b>Scenari pronti</b></div>
+      <div class="bar" style="border:0">
+        <button data-preset="empty">Arena vuota</button>
+        <button data-preset="maze">Labirinto casuale</button>
+        <button data-preset="line">Pista</button>
+        <button data-preset="obst">Ostacoli</button>
+        <button data-preset="light">Segui la luce</button>
+      </div>
+    </section>
+    <section class="card help">
+      <div class="bar" style="margin:0 -14px"><b>Come funziona</b></div>
+      <p>L'arena misura 250 × 170 cm, a quadretti da 10 cm. L'mBot è lungo 17 cm e largo 13.</p>
+      <p><strong>Muri</strong>: li vede il sensore a ultrasuoni. <strong>Linea nera</strong>: larga 3 cm, la legge l'inseguilinea. <strong>Lampade</strong>: fanno salire il valore del sensore di luce sulla scheda. <strong>Traguardo</strong>: il simulatore segna il tempo di arrivo.</p>
+      <p>Puoi provare il programma anche da qui con Avvia. Lo scenario viene salvato insieme al programma.</p>
+    </section>
+  </div>
+</main>
+
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card">
+  <h2 id="dlgT">Salva, carica, mBlock</h2>
+  <div class="row" style="margin:0 0 12px"><button id="mbExp" style="background:var(--blue);border-color:var(--blue);color:#fff">Esporta per mBlock</button><button id="mbImpBtn">Importa da mBlock (.mblock)</button><input type="file" id="mbImp" accept=".mblock,.sb3,.zip" hidden></div>
+  <p class="badge" style="margin:0 0 12px">L'esportazione salva il programma a blocchi in un file <strong>.mblock</strong>: aprilo in mBlock con File › Apri dal computer.</p>
+  <p style="margin:0;color:var(--mute)">Il testo contiene scenario, blocchi e codice Arduino C. Copialo per conservarlo o condividerlo; incolla qui un progetto per caricarlo. Il lavoro è anche salvato automaticamente in questo browser.</p>
+  <textarea id="ta" spellcheck="false"></textarea>
+  <div class="row"><button id="copy">Copia</button><button id="load">Carica dal testo</button><button id="close">Chiudi</button><span id="dmsg" style="color:var(--mute)"></span></div>
+</div></div>
+<div id="pdlg" role="dialog" aria-modal="true" aria-labelledby="pT"><form class="card" id="pForm">
+  <h2 id="pT"></h2><input id="pIn" autocomplete="off">
+  <div class="row"><button type="submit" id="pOk" style="background:var(--blue);border-color:var(--blue);color:#fff">OK</button><button type="button" id="pNo">Annulla</button></div>
+</form></div>
+
+<script src="https://unpkg.com/blockly@10.4.3/blockly_compressed.js"></script>
+<script src="https://unpkg.com/blockly@10.4.3/blocks_compressed.js"></script>
+<script src="https://unpkg.com/blockly@10.4.3/javascript_compressed.js"></script>
+<script src="https://unpkg.com/blockly@10.4.3/msg/it.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CELL=10,COLS=25,ROWS=17,W=COLS*CELL,H=ROWS*CELL,FS=4,RAD=8.5,DT=0.01,LINEW=3;
+const IDEAL={v50:15,deg50:150,mis:0,mot:0,dead:0,son:0,range:400},REAL={v50:15,deg50:150,mis:4,mot:5,dead:18,son:1.5,range:300};
+let P={...IDEAL},adv=false,lang='blk';
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+const kin=()=>({VMAX:P.v50*2,BASE:2*P.v50/(P.deg50*Math.PI/180)});
+const fmt=(n,d=1)=>n.toFixed(d).replace('.',',');
+const num=v=>Number(v)||0;
+
+/* ---------- console ---------- */
+function log(msg,cls='',btn){const d=document.createElement('div');d.className=cls;d.textContent=msg;if(btn){const b=document.createElement('button');b.textContent=btn[0];b.onclick=()=>{btn[1]();b.remove()};d.append(b)}const L=$('log');L.append(d);while(L.children.length>300)L.firstChild.remove();L.scrollTop=L.scrollHeight}
+$('clr').onclick=()=>$('log').innerHTML='';
+
+/* ---------- scenario ---------- */
+let S;
+const idx=(cx,cy)=>cy*COLS+cx;
+function blank(){return{walls:new Array(COLS*ROWS).fill(0),lines:[],goal:[],lamps:[],start:{x:25,y:25,a:0}}}
+function presetMaze(){
+  const s=blank(),MC=6,MR=4;s.walls.fill(1);
+  const open=(x,y)=>s.walls[idx(x,y)]=0;
+  for(let j=0;j<MR;j++)for(let i=0;i<MC;i++)for(let a=1;a<4;a++)for(let b=1;b<4;b++)open(4*i+a,4*j+b);
+  const seen=new Set(['0,0']),st=[[0,0]];
+  while(st.length){const[i,j]=st[st.length-1];const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[i+dx,j+dy,dx,dy]).filter(([x,y])=>x>=0&&y>=0&&x<MC&&y<MR&&!seen.has(x+','+y));
+    if(!nb.length){st.pop();continue}
+    const[x,y,dx,dy]=nb[Math.floor(Math.random()*nb.length)];
+    for(let k=1;k<4;k++){if(dx)open(4*Math.max(i,x),4*j+k);else open(4*i+k,4*Math.max(j,y))}
+    seen.add(x+','+y);st.push([x,y])}
+  for(let a=1;a<4;a++)for(let b=1;b<4;b++)s.goal.push(idx(4*5+a,4*3+b));
+  s.start={x:25,y:25,a:0};return s}
+function presetLine(){
+  const s=blank(),x0=35,y0=35,x1=215,y1=135,r=35,p=[];
+  const arc=(cx,cy,a0)=>{for(let k=0;k<=12;k++){const a=a0+k/12*Math.PI/2;p.push(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}};
+  arc(x1-r,y0+r,-Math.PI/2);arc(x1-r,y1-r,0);
+  p.push(150,y1,135,y1-22,115,y1-22,100,y1);
+  arc(x0+r,y1-r,Math.PI/2);arc(x0+r,y0+r,Math.PI);p.push(x1-r,y0);
+  s.lines=[p];s.start={x:100,y:35,a:0};return s}
+function presetObst(){
+  const s=blank(),blocks=[[8,6,2,5],[5,0,2,3],[5,14,2,3],[13,2,2,4],[13,11,2,4],[17,7,3,2],[20,11,1,6]];
+  for(const[x,y,w,h]of blocks)for(let a=0;a<w;a++)for(let b=0;b<h;b++)s.walls[idx(x+a,y+b)]=1;
+  for(let a=21;a<24;a++)for(let b=12;b<15;b++)s.goal.push(idx(a,b));
+  s.start={x:25,y:85,a:0};return s}
+function presetLight(){const s=blank();s.lamps=[[200,50]];for(const[x,y,w,h]of[[11,9,2,5]])for(let a=0;a<w;a++)for(let b=0;b<h;b++)s.walls[idx(x+a,y+b)]=1;s.start={x:40,y:130,a:0};return s}
+const PRESETS={empty:blank,maze:presetMaze,line:presetLine,obst:presetObst,light:presetLight};
+
+const floor=document.createElement('canvas');floor.width=W*FS;floor.height=H*FS;
+const fctx=floor.getContext('2d',{willReadFrequently:true});let fdata;
+function redrawFloor(){fctx.fillStyle='#fff';fctx.fillRect(0,0,floor.width,floor.height);fctx.strokeStyle='#111';fctx.lineWidth=LINEW*FS;fctx.lineCap=fctx.lineJoin='round';
+  for(const p of S.lines){fctx.beginPath();fctx.moveTo(p[0]*FS,p[1]*FS);for(let i=2;i<p.length;i+=2)fctx.lineTo(p[i]*FS,p[i+1]*FS);if(p.length===2)fctx.lineTo(p[0]*FS+.1,p[1]*FS);fctx.stroke()}
+  fdata=fctx.getImageData(0,0,floor.width,floor.height).data}
+const black=(x,y)=>{const px=Math.floor(x*FS),py=Math.floor(y*FS);if(px<0||py<0||px>=floor.width||py>=floor.height)return false;return fdata[(py*floor.width+px)*4]<128};
+const solid=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;return S.walls[idx(Math.floor(x/CELL),Math.floor(y/CELL))]===1};
+function hits(x,y){if(x<RAD||y<RAD||x>W-RAD||y>H-RAD)return true;
+  for(let cy=Math.floor((y-RAD)/CELL);cy<=Math.floor((y+RAD)/CELL);cy++)for(let cx=Math.floor((x-RAD)/CELL);cx<=Math.floor((x+RAD)/CELL);cx++){
+    if(!S.walls[idx(cx,cy)])continue;const nx=Math.max(cx*CELL,Math.min(x,cx*CELL+CELL)),ny=Math.max(cy*CELL,Math.min(y,cy*CELL+CELL));if((nx-x)**2+(ny-y)**2<RAD*RAD)return true}
+  return false}
+
+/* ---------- robot & fisica ---------- */
+let rb,simT=0,timer0=0,simOn=false,progOn=false,speed=1,acc=0,stepping=false,waiters=[];
+const panel=new Uint8Array(128);
+function resetRobot(){rb={x:S.start.x,y:S.start.y,a:S.start.a*Math.PI/180,ml:0,mr:0,led:['#000000','#000000'],trail:[[S.start.x,S.start.y]],bumps:0,bumping:false,lastHit:-1,kL:1+(Math.random()*2-1)*P.mot/100-P.mis/200,kR:1+(Math.random()*2-1)*P.mot/100+P.mis/200,goalT:null,task:null};simT=0;timer0=0;panel.fill(0);$('banner').style.display='none'}
+function sonar(noisy){const sx=rb.x+Math.cos(rb.a)*7,sy=rb.y+Math.sin(rb.a)*7;let best=P.range;
+  for(const da of[-0.25,-0.12,0,0.12,0.25]){const c=Math.cos(rb.a+da),s=Math.sin(rb.a+da);for(let t=0;t<best;t+=0.5)if(solid(sx+c*t,sy+s*t)){best=t;break}}
+  const raw=best;if(best>=P.range)best=400;else if(noisy&&P.son)best=Math.min(P.range,best+gauss()*P.son);
+  return{d:Math.max(2,Math.round(best*10)/10),raw,sx,sy}}
+function lineSensors(){const fx=rb.x+Math.cos(rb.a)*6,fy=rb.y+Math.sin(rb.a)*6,lx=Math.sin(rb.a)*1.2,ly=-Math.cos(rb.a)*1.2;
+  const L=black(fx+lx,fy+ly),R=black(fx-lx,fy-ly);return{L,R,v:(L?0:2)+(R?0:1)}}
+function lightVal(noisy){let v=80;for(const[x,y]of S.lamps){const d2=(x-rb.x)**2+(y-rb.y)**2;v+=940*Math.exp(-d2/(2*45*45))}if(noisy&&P.son)v+=gauss()*8;return Math.max(0,Math.min(1023,Math.round(v)))}
+const goalCell=()=>S.goal.includes(idx(Math.floor(rb.x/CELL),Math.floor(rb.y/CELL)));
+function physics(){
+  const{VMAX,BASE}=kin(),cl=m=>Math.max(-255,Math.min(255,m));
+  const wheel=(m,k)=>{m=cl(m);return Math.abs(m)/2.55<P.dead?0:m/255*VMAX*k*(1+gauss()*P.mot/200)};
+  const il=cl(rb.ml)/255*VMAX,ir=cl(rb.mr)/255*VMAX,vl=wheel(rb.ml,rb.kL),vr=wheel(rb.mr,rb.kR);
+  let ds=(vl+vr)/2*DT,dth=(vr-vl)/BASE*DT,t=rb.task;
+  if(t){const m=t.kind==='turn'?Math.abs((ir-il)/BASE*DT):Math.abs((il+ir)/2*DT);if(m>=t.remain){const f=m?t.remain/m:0;ds*=f;dth*=f;rb.task=null;rb.ml=rb.mr=0;t.res()}else t.remain-=m}
+  rb.a-=dth;const nx=rb.x+Math.cos(rb.a)*ds,ny=rb.y+Math.sin(rb.a)*ds;
+  let hit=false;if(!hits(nx,ny)){rb.x=nx;rb.y=ny}else{hit=true;if(!hits(nx,rb.y))rb.x=nx;else if(!hits(rb.x,ny))rb.y=ny}
+  if(hit){if(!rb.bumping&&simT-rb.lastHit>0.3){rb.bumps++;log('Urto contro un muro a '+fmt(simT)+' s','err')}rb.lastHit=simT}rb.bumping=hit;
+  const lp=rb.trail[rb.trail.length-1];if(Math.hypot(rb.x-lp[0],rb.y-lp[1])>1)rb.trail.push([rb.x,rb.y]);
+  if(rb.goalT===null&&S.goal.length&&goalCell()){rb.goalT=simT;$('banner').textContent='Traguardo raggiunto in '+fmt(simT)+' s';$('banner').style.display='block';log('Traguardo raggiunto in '+fmt(simT)+' s, urti: '+rb.bumps,'win')}}
+function step(){simT+=DT;physics();const now=waiters.filter(w=>simT>=w.t-1e-6);waiters=waiters.filter(w=>simT<w.t-1e-6);now.forEach(w=>w.res())}
+const mc=new MessageChannel(),mq=[];mc.port1.onmessage=()=>mq.shift()();
+const yieldMacro=()=>new Promise(r=>{mq.push(r);mc.port2.postMessage(0)});
+async function runSteps(){stepping=true;while(simOn&&acc>=DT){acc-=DT;step();await yieldMacro()}stepping=false}
+
+/* ---------- pannello LED 16x8 ---------- */
+const IMGS={occhi:['................','...##......##...','..####....####..','..####....####..','..####....####..','..####....####..','...##......##...','................'],
+ sorriso:['................','...#........#...','...#........#...','................','.#............#.','..#..........#..','...##########...','................'],
+ triste:['................','...#........#...','...#........#...','................','...##########...','..#..........#..','.#............#.','................'],
+ cuore:['....##....##....','...####..####...','...##########...','...##########...','....########....','.....######.....','......####......','.......##.......'],
+ 'freccia su':['.......##.......','......####......','.....######.....','....##.##.##....','.......##.......','.......##.......','.......##.......','................'],
+ 'freccia destra':['................','..........#.....','..........##....','.############...','.############...','..........##....','..........#.....','................'],
+ pieno:Array(8).fill('################')};
+const pc=document.createElement('canvas');pc.width=96;pc.height=8;const pcx=pc.getContext('2d',{willReadFrequently:true});
+function panelImg(name,x=0,y=0){panel.fill(0);const im=IMGS[name]||IMGS.occhi;for(let r=0;r<8;r++)for(let c=0;c<16;c++){const X=c+Math.round(num(x)),Y=r+Math.round(num(y));if(X>=0&&X<16&&Y>=0&&Y<8&&im[r][c]==='#')panel[Y*16+X]=1}}
+function panelText(t,x=0,y=0){panel.fill(0);pcx.clearRect(0,0,96,8);pcx.fillStyle='#fff';pcx.font='bold 8px monospace';pcx.textBaseline='top';pcx.fillText(String(t),0,0);const d=pcx.getImageData(0,0,96,8).data;
+  for(let r=0;r<8;r++)for(let c=0;c<96;c++)if(d[(r*96+c)*4+3]>110){const X=c+Math.round(num(x)),Y=r+Math.round(num(y));if(X>=0&&X<16&&Y>=0&&Y<8)panel[Y*16+X]=1}}
+function drawPanel(){const c=$('panel').getContext('2d');c.fillStyle='#11161d';c.fillRect(0,0,192,96);for(let i=0;i<128;i++){c.fillStyle=panel[i]?'#4fb3ff':'#1f2a36';c.beginPath();c.arc((i%16)*12+6,Math.floor(i/16)*12+6,4.4,0,7);c.fill()}}
+
+/* ---------- runtime del programma (comune a blocchi e Arduino C) ---------- */
+const STOP=new Error('stop'),STOP_SCRIPT=new Error('stopscript');
+let actx,HND={},btnDown=false;const irDown=new Set();let irMsg='';
+const NOTES={C2:65,D2:73,E2:82,F2:87,G2:98,A2:110,B2:123,C3:131,D3:147,E3:165,F3:175,G3:196,A3:220,B3:247,C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,B5:988,C6:1047};
+const COLORS={red:'#ff0000',rosso:'#ff0000',green:'#00ff00',verde:'#00ff00',blue:'#0000ff',blu:'#0000ff',yellow:'#ffff00',giallo:'#ffff00',white:'#ffffff',bianco:'#ffffff',purple:'#a000ff',viola:'#a000ff',cyan:'#00ffff',orange:'#ff8000',arancione:'#ff8000',off:'#000000',spento:'#000000',black:'#000000',nero:'#000000'};
+const pw=p=>Math.max(-100,Math.min(100,num(p)))*2.55;
+function beep(f,dur){if(!actx)return;try{const o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+dur/speed*.9)}catch(e){}}
+function runThread(fn){return(async()=>{try{await fn()}catch(e){if(e===STOP_SCRIPT||!progOn)return;reportErr(e);stopAll()}})()}
+function fire(ev){const list=HND[ev]||[],ps=[];for(const h of list){if(!h.run)h.run=runThread(h.fn).finally(()=>{h.run=null;checkEnd()});ps.push(h.run)}return Promise.all(ps)}
+function reportErr(e){log('Errore: '+(lang==='c'?cErr(e):(e&&e.message||String(e))),'err')}
+const api={
+  on(ev,fn){(HND[ev]=HND[ev]||[]).push({fn,run:null})},
+  tick:()=>api.wait(0),
+  wait:s=>new Promise((res,rej)=>{if(!progOn)return rej(STOP);waiters.push({t:simT+Math.max(0,num(s)),res,rej})}),
+  move(d,p){const s=pw(p);rb.task=null;[rb.ml,rb.mr]={F:[s,s],B:[-s,-s],L:[-s,s],R:[s,-s]}[d]},
+  async moveFor(d,p,t){api.move(d,p);await api.wait(t);rb.ml=rb.mr=0},
+  wheels(l,r){rb.task=null;rb.ml=pw(l);rb.mr=pw(r)},
+  stop(){rb.task=null;rb.ml=rb.mr=0},
+  task(kind,amount,ml,mr){if(!progOn)return Promise.reject(STOP);amount=Math.abs(num(amount));if(!amount)return Promise.resolve();
+    return new Promise((res,rej)=>{rb.ml=ml;rb.mr=mr;rb.task={kind,remain:amount,res,rej}})},
+  turn:(d,deg)=>api.task('turn',num(deg)*Math.PI/180,pw(d==='R'?50:-50),pw(d==='R'?-50:50)),
+  go:(d,cm)=>api.task('dist',cm,pw(d==='F'?50:-50),pw(d==='F'?50:-50)),
+  dist:()=>sonar(true).d,
+  line:()=>lineSensors().v,
+  light:()=>lightVal(true),
+  detect(s,c){const l=lineSensors(),w=c==='B';return s==='A'?(l.L===w&&l.R===w):s==='N'?(l.L!==w&&l.R!==w):(l[s]===w)},
+  button:st=>st==='released'?!btnDown:btnDown,
+  ir:k=>irDown.has(k),
+  irSend(m){log('IR inviato: '+m,'sys')},
+  irRecv:()=>irMsg,
+  goal:()=>goalCell(),
+  timer:()=>Math.round((simT-timer0)*100)/100,
+  resetTimer(){timer0=simT},
+  led(w,c){c=COLORS[String(c).toLowerCase()]||String(c);if(w!=='R')rb.led[0]=c;if(w!=='L')rb.led[1]=c},
+  async ledFor(w,c,t){api.led(w,c);await api.wait(t);api.led(w,'#000000')},
+  rgb(w,r,g,b){const h=v=>Math.max(0,Math.min(255,Math.round(num(v)))).toString(16).padStart(2,'0');api.led(w,'#'+h(r)+h(g)+h(b))},
+  async tone(n,b){b=num(b);beep(NOTES[n]||440,b);await api.wait(b)},
+  async freq(f,t){t=num(t);beep(num(f),t);await api.wait(t)},
+  async pImgFor(n,t){panelImg(n);await api.wait(t);panel.fill(0)},
+  pImg:(n,x,y)=>panelImg(n,x,y),
+  pText:(t,x,y)=>panelText(t,x,y),
+  pNum:n=>panelText(String(Math.round(num(n)*100)/100)),
+  pTime:(h,m)=>panelText(String(Math.round(num(h))).padStart(2,'0')+':'+String(Math.round(num(m))).padStart(2,'0'),-1,0),
+  pClear(){panel.fill(0)},
+  bcast(m){fire('msg:'+m)},
+  bcastWait:m=>fire('msg:'+m),
+  show(v){log(typeof v==='number'?String(Math.round(v*1000)/1000).replace('.',','):String(v))},
+  rand(a,b){a=num(a);b=num(b);if(a>b)[a,b]=[b,a];return Number.isInteger(a)&&Number.isInteger(b)?a+Math.floor(Math.random()*(b-a+1)):a+Math.random()*(b-a)},
+  mod:(a,b)=>{a=num(a);b=num(b);return b?((a%b)+b)%b:NaN},
+  mathop:(op,x)=>{x=num(x);const r=Math.PI/180;return{abs:Math.abs(x),floor:Math.floor(x),ceiling:Math.ceil(x),sqrt:Math.sqrt(x),sin:Math.sin(x*r),cos:Math.cos(x*r),tan:Math.tan(x*r),asin:Math.asin(x)/r,acos:Math.acos(x)/r,atan:Math.atan(x)/r,ln:Math.log(x),log:Math.log10(x),'e ^':Math.exp(x),'10 ^':10**x}[op]},
+  eq:(a,b)=>{const x=Number(a),y=Number(b);return(String(a).trim()!==''&&String(b).trim()!==''&&!isNaN(x)&&!isNaN(y))?x===y:String(a).toLowerCase()===String(b).toLowerCase()},
+  letter:(n,s)=>String(s).charAt(Math.round(num(n))-1),
+  contains:(s,t)=>String(s).toLowerCase().includes(String(t).toLowerCase()),
+  async stopAll(w){if(w==='this')throw STOP_SCRIPT;stopAll('Programma fermato dal blocco «Fermare tutti»');throw STOP}
+};
+
+/* ---------- dialoghi di Blockly (prompt/confirm del browser sono bloccati) ---------- */
+let pCb=null,pInput=true;
+function openDlg(msg,def,input,cb){pCb=cb;pInput=input;$('pT').textContent=msg;$('pIn').style.display=input?'block':'none';$('pIn').value=def||'';$('pdlg').style.display='grid';setTimeout(()=>(input?$('pIn'):$('pOk')).focus(),0)}
+function closeDlg(ok){$('pdlg').style.display='none';const cb=pCb;pCb=null;if(cb)cb(pInput?(ok?$('pIn').value:null):ok)}
+$('pForm').addEventListener('submit',e=>{e.preventDefault();closeDlg(true)});
+$('pNo').onclick=()=>closeDlg(false);
+$('pdlg').addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg(false)});
+Blockly.dialog.setPrompt((msg,def,cb)=>openDlg(msg,def,true,cb));
+Blockly.dialog.setConfirm((msg,cb)=>openDlg(msg,'',false,cb));
+Blockly.dialog.setAlert((msg,cb)=>{log(msg,'err');if(cb)cb()});
+
+/* ---------- blocchi (testi e colori di mBlock 5 per mBot) ---------- */
+Object.assign(Blockly.Msg,{VARIABLES_SET:'porta %1 a %2',MATH_CHANGE_TITLE:'cambia %1 di %2',NEW_VARIABLE:'Crea una variabile',VARIABLES_DEFAULT_NAME:'variabile',PROCEDURES_DEFNORETURN_TITLE:'definisci',PROCEDURES_DEFNORETURN_PROCEDURE:'blocco',PROCEDURES_DEFRETURN_TITLE:'definisci'});
+const COL={looks:'#B54FE0',show:'#8B2DE8',act:'#5B8EE0',sens:'#69BCE4',ev:'#F5C33D',ctl:'#F3AE45',op:'#6BBF61',var:'#F0913A',proc:'#EF6B7D',sim:'#0FBD8C'};
+const ICON='data:image/svg+xml;utf8,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='24' height='18' viewBox='0 0 24 18'><rect x='3' y='2.5' width='15' height='10' rx='2.5' fill='none' stroke='white' stroke-width='1.8'/><circle cx='8.2' cy='7.5' r='1.7' fill='white'/><circle cx='12.8' cy='7.5' r='1.7' fill='white'/><circle cx='5.5' cy='14.5' r='2.4' fill='white'/><circle cx='16.5' cy='14.5' r='2.4' fill='white'/><rect x='18.5' y='5' width='3.5' height='5' rx='1.2' fill='white'/></svg>");
+const FLAG='data:image/svg+xml;utf8,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'><path d='M5 2v20' stroke='%23455a3a' stroke-width='2.4' stroke-linecap='round'/><path d='M6 3c5-3 8 3 14 0v10c-6 3-9-3-14 0z' fill='%234cbf56' stroke='%2345993d'/></svg>").replace(/%2523/g,'%23');
+const PORTS=[['port1','1'],['port2','2'],['port3','3'],['port4','4']];
+const LEDS=[['tutti','B'],['sinistra','L'],['destra','R']];
+const IRK=[['A','A'],['B','B'],['C','C'],['D','D'],['E','E'],['F','F'],['↑','up'],['↓','down'],['←','left'],['→','right'],['impostazione','setting'],...[0,1,2,3,4,5,6,7,8,9].map(n=>['R'+n,'R'+n])];
+const KEYS=[['spazio','space'],['freccia su','ArrowUp'],['freccia giù','ArrowDown'],['freccia sinistra','ArrowLeft'],['freccia destra','ArrowRight'],['qualsiasi','any'],...'abcdefghijklmnopqrstuvwxyz0123456789'.split('').map(c=>[c,c])];
+const IMGOPT=Object.keys(IMGS).map(k=>[k,k]);
+const st={previousStatement:null,nextStatement:null,inputsInline:true};
+const I=n=>({type:'input_value',name:n});
+const IB=n=>({type:'input_value',name:n,check:'Boolean'});
+const dd=(name,options)=>({type:'field_dropdown',name,options});
+const ST=n=>({type:'input_statement',name:n});
+const dev=(type,msg,args,more)=>({type,message0:'%1 '+msg.replace(/%(\d+)/g,(_,n)=>'%'+(+n+1)),args0:[{type:'field_image',src:ICON,width:24,height:18,alt:'mBot'},...(args||[])],...more});
+const op=(t,m,o)=>({type:t,message0:m,args0:[I('A'),I('B')],output:o||'Number',inputsInline:true,style:'op_blocks'});
+Blockly.defineBlocksWithJsonArray([
+ // Looks: pannello LED
+ dev('mb_pimg_t','LED pannello %1 mostra immagine %2 per %3 secondi',[dd('PORT',PORTS),dd('IMG',IMGOPT),I('T')],{...st,style:'looks_blocks'}),
+ dev('mb_pimg','pannello LED %1 mostra immagine %2',[dd('PORT',PORTS),dd('IMG',IMGOPT)],{...st,style:'looks_blocks'}),
+ dev('mb_pimg_xy','Pannello LED %1 mostra testo %2 a x: %3 y: %4',[dd('PORT',PORTS),dd('IMG',IMGOPT),I('X'),I('Y')],{...st,style:'looks_blocks',tooltip:'Mostra l\'immagine spostata nella posizione x, y.'}),
+ dev('mb_ptxt','LED pannello %1 mostra testo %2',[dd('PORT',PORTS),I('TXT')],{...st,style:'looks_blocks'}),
+ dev('mb_ptxt_xy','LED pannello %1 mostra testo %2 a %3 x: y: %4',[dd('PORT',PORTS),I('TXT'),I('X'),I('Y')],{...st,style:'looks_blocks'}),
+ dev('mb_pnum','Pannello LED %1 mostra numero %2',[dd('PORT',PORTS),I('N')],{...st,style:'looks_blocks'}),
+ dev('mb_ptime','Pannello LED %1 indica tempo %2 : %3',[dd('PORT',PORTS),I('H'),I('M')],{...st,style:'looks_blocks'}),
+ dev('mb_pclear','Pannello LED %1 Cancella lo schermo',[dd('PORT',PORTS)],{...st,style:'looks_blocks'}),
+ // sound light
+ dev('mb_led_t','il LED %1 mostra il colore %2 per %3 secondi',[dd('W',LEDS),{type:'field_colour',name:'C',colour:'#ff0000'},I('T')],{...st,style:'show_blocks'}),
+ dev('mb_led','il LED %1 mostra il colore %2',[dd('W',LEDS),{type:'field_colour',name:'C',colour:'#ff0000'}],{...st,style:'show_blocks',tooltip:'Il nero spegne il LED.'}),
+ dev('mb_led_rgb','accendere %1 luce con colore rosso %2 verde %3 blu %4',[dd('W',LEDS),I('R'),I('G'),I('B')],{...st,style:'show_blocks'}),
+ dev('mb_tone','suona la nota %1 per %2 battute',[dd('N',Object.keys(NOTES).map(k=>[k,k])),I('B')],{...st,style:'show_blocks',tooltip:'Una battuta dura 1 secondo.'}),
+ dev('mb_freq','riproduci un suono alla frequenza %1 Hz per %2 secondi',[I('F'),I('T')],{...st,style:'show_blocks'}),
+ // Azione
+ dev('mb_fwd_t','vai avanti alla potenza %1 % per %2 secondi',[I('P'),I('T')],{...st,style:'act_blocks'}),
+ dev('mb_bwd_t','vai indietro alla potenza %1 % per %2 secondi',[I('P'),I('T')],{...st,style:'act_blocks'}),
+ dev('mb_left_t','ruota a sinistra alla potenza %1 % per %2 sec',[I('P'),I('T')],{...st,style:'act_blocks'}),
+ dev('mb_right_t','ruota a destra alla potenza %1 % per %2 sec',[I('P'),I('T')],{...st,style:'act_blocks'}),
+ dev('mb_move','%1 alla potenza %2 %',[dd('D',[['vai avanti','F'],['vai indietro','B'],['ruota a sinistra','L'],['ruota a destra','R']]),I('P')],{...st,style:'act_blocks',tooltip:'Il robot continua finché non dai un altro comando di movimento.'}),
+ dev('mb_wheels','ruota sinistra a potenza %1 %, ruota destra a potenza %2 %',[I('L'),I('R')],{...st,style:'act_blocks',tooltip:'Da -100 a 100 % per ciascuna ruota.'}),
+ dev('mb_stop','ferma il movimento',[],{...st,style:'act_blocks'}),
+ // Sensori
+ dev('mb_light','sensore di luce %1 valore dell\'intensità della luce',[dd('PORT',[['on-board','0'],...PORTS])],{output:'Number',style:'sens_blocks',tooltip:'Da 0 a 1023. Aumenta vicino alle lampade dello scenario.'}),
+ dev('mb_dist','sensore ultrasuoni %1 distanza(cm)',[dd('PORT',PORTS)],{output:'Number',style:'sens_blocks',tooltip:'Distanza dal sensore sul muso. 400 = nessuna eco.'}),
+ dev('mb_line','sensore di inseguimento linea %1 valore',[dd('PORT',PORTS)],{output:'Number',style:'sens_blocks',tooltip:'0 = entrambi su nero, 1 = solo sinistro su nero, 2 = solo destro su nero, 3 = entrambi su bianco.'}),
+ dev('mb_detect','sensore di inseguimento linea %1 rileva %2 è %3 ?',[dd('PORT',PORTS),dd('S',[['lato sinistro','L'],['lato destro','R'],['tutti e due i lati','A'],['nessun lato','N']]),dd('C',[['nero','B'],['bianco','W']])],{output:'Boolean',style:'sens_blocks'}),
+ dev('mb_button','quando il pulsante sulla scheda %1 ?',[dd('ST',[['premuto','pressed'],['rilasciato','released']])],{output:'Boolean',style:'sens_blocks'}),
+ dev('mb_ir','Tasto %1 del telecomando IR premuto?',[dd('K',IRK)],{output:'Boolean',style:'sens_blocks'}),
+ dev('mb_irsend','invia messaggio IR %1',[I('M')],{...st,style:'sens_blocks'}),
+ dev('mb_irrecv','ricevi messaggio IR',[],{output:null,style:'sens_blocks'}),
+ dev('mb_timer','cronometro',[],{output:'Number',style:'sens_blocks'}),
+ dev('mb_rtimer','azzera cronometro',[],{...st,style:'sens_blocks'}),
+ // Situazioni
+ dev('mb_start','Quando si avvia mBot(mcore)',[],{nextStatement:null,style:'ev_blocks',tooltip:'I blocchi attaccati qui sotto partono quando premi Avvia.'}),
+ {type:'mb_onbutton',message0:'quando il pulsante sulla scheda %1',args0:[dd('ST',[['premuto','pressed'],['rilasciato','released']])],nextStatement:null,style:'ev_blocks'},
+ {type:'mb_flag',message0:'quando cliccato %1',args0:[{type:'field_image',src:FLAG,width:22,height:22,alt:'bandiera verde'}],nextStatement:null,style:'ev_blocks',tooltip:'Nel simulatore parte insieme a «Quando si avvia mBot».'},
+ {type:'mb_onkey',message0:'quando si preme il tasto %1',args0:[dd('K',KEYS)],nextStatement:null,style:'ev_blocks'},
+ {type:'mb_onmsg',message0:'quando si riceve %1',args0:[{type:'field_input',name:'M',text:'message'}],nextStatement:null,style:'ev_blocks'},
+ {type:'mb_bcast',message0:'trasmissione %1',args0:[{type:'field_input',name:'M',text:'message'}],...st,style:'ev_blocks'},
+ {type:'mb_bcastw',message0:'trasmetti %1 e aspettare',args0:[{type:'field_input',name:'M',text:'message'}],...st,style:'ev_blocks'},
+ // Controllo
+ {type:'mb_wait',message0:'attendi %1 secondi',args0:[I('T')],...st,style:'ctl_blocks'},
+ {type:'mb_repeat',message0:'ripeti %1 %2 %3',args0:[I('N'),{type:'input_dummy'},ST('DO')],...st,style:'ctl_blocks'},
+ {type:'mb_forever',message0:'per sempre %1 %2',args0:[{type:'input_dummy'},ST('DO')],previousStatement:null,style:'ctl_blocks'},
+ {type:'mb_if',message0:'se %1 allora %2 %3',args0:[IB('C'),{type:'input_dummy'},ST('DO')],...st,style:'ctl_blocks'},
+ {type:'mb_ifelse',message0:'se %1 allora %2 %3',message1:'altrimenti %1',args0:[IB('C'),{type:'input_dummy'},ST('DO')],args1:[ST('ELSE')],...st,style:'ctl_blocks'},
+ {type:'mb_until',message0:'attendi fino a quando %1',args0:[IB('C')],...st,style:'ctl_blocks'},
+ {type:'mb_repeat_until',message0:'ripeti fino quando %1 %2 %3',args0:[IB('C'),{type:'input_dummy'},ST('DO')],...st,style:'ctl_blocks'},
+ {type:'mb_while',message0:'mentre %1 ripete %2 %3',args0:[IB('C'),{type:'input_dummy'},ST('DO')],...st,style:'ctl_blocks'},
+ {type:'mb_for',message0:'conteggio con %1 da %2 a %3 per passo %4 ripetizione %5 %6',args0:[{type:'field_variable',name:'VAR',variable:'i'},I('A'),I('B'),I('S'),{type:'input_dummy'},ST('DO')],...st,style:'ctl_blocks',tooltip:'Conta dal primo al secondo numero, estremi compresi.'},
+ {type:'mb_break',message0:'pausa',previousStatement:null,style:'ctl_blocks',tooltip:'Esce dal ciclo (break).'},
+ {type:'mb_continue',message0:'continua',previousStatement:null,style:'ctl_blocks',tooltip:'Passa subito al giro successivo del ciclo (continue).'},
+ {type:'mb_stopall',message0:'Fermare %1',args0:[dd('W',[['tutti','all'],['questo script','this']])],previousStatement:null,style:'ctl_blocks'},
+ // Operatori
+ op('mb_add','%1 + %2'),op('mb_sub','%1 - %2'),op('mb_mul','%1 * %2'),op('mb_div','%1 / %2'),
+ {type:'mb_random',message0:'numero a caso tra %1 e %2',args0:[I('A'),I('B')],output:'Number',inputsInline:true,style:'op_blocks'},
+ op('mb_gt','%1 > %2','Boolean'),op('mb_lt','%1 < %2','Boolean'),op('mb_eq','%1 = %2','Boolean'),
+ {type:'mb_and',message0:'%1 e %2',args0:[IB('A'),IB('B')],output:'Boolean',inputsInline:true,style:'op_blocks'},
+ {type:'mb_or',message0:'%1 o %2',args0:[IB('A'),IB('B')],output:'Boolean',inputsInline:true,style:'op_blocks'},
+ {type:'mb_not',message0:'non %1',args0:[IB('A')],output:'Boolean',inputsInline:true,style:'op_blocks'},
+ {type:'mb_join',message0:'unione di %1 e %2',args0:[I('A'),I('B')],output:null,inputsInline:true,style:'op_blocks'},
+ {type:'mb_letter',message0:'lettera %1 di %2',args0:[I('A'),I('B')],output:null,inputsInline:true,style:'op_blocks'},
+ {type:'mb_len',message0:'lunghezza di %1',args0:[I('A')],output:'Number',inputsInline:true,style:'op_blocks'},
+ {type:'mb_contains',message0:'%1 contiene %2 ?',args0:[I('A'),I('B')],output:'Boolean',inputsInline:true,style:'op_blocks'},
+ op('mb_mod','resto della divisione di %1 diviso %2'),
+ {type:'mb_round',message0:'arrotonda %1',args0:[I('A')],output:'Number',inputsInline:true,style:'op_blocks'},
+ {type:'mb_mathop',message0:'%1 di %2',args0:[dd('OP',[['valore assoluto (modulo)','abs'],['arrotonda per difetto','floor'],['arrotonda per eccesso','ceiling'],['radice quadrata','sqrt'],['sin','sin'],['cos','cos'],['tan','tan'],['asin','asin'],['acos','acos'],['atan','atan'],['ln','ln'],['log','log'],['e ^','e ^'],['10 ^','10 ^']]),I('A')],output:'Number',inputsInline:true,style:'op_blocks'},
+ // Extra simulatore
+ {type:'sim_go',message0:'muovi %1 di %2 cm',args0:[dd('D',[['avanti','F'],['indietro','B']]),I('N')],...st,style:'sim_blocks',tooltip:'Solo nel simulatore: l\'mBot vero non misura i centimetri.'},
+ {type:'sim_turn',message0:'gira %1 di %2 gradi',args0:[dd('D',[['a destra','R'],['a sinistra','L']]),I('N')],...st,style:'sim_blocks',tooltip:'Solo nel simulatore: sull\'mBot vero si gira a tempo.'},
+ {type:'sim_goal',message0:'sul traguardo?',output:'Boolean',style:'sim_blocks'},
+ {type:'sim_show',message0:'mostra nella console %1',args0:[I('V')],...st,style:'sim_blocks'}
+]);
+
+/* ---------- generatore JavaScript (esecuzione dei blocchi) ---------- */
+const G=javascript.javascriptGenerator,O=javascript.Order;
+G.addReservedWords('__m,__k');G.INFINITE_LOOP_TRAP='await __m.tick();\n';
+const v=(b,n,d='0')=>G.valueToCode(b,n,O.NONE)||d,f=(b,n)=>JSON.stringify(b.getFieldValue(n)),stc=(b,n)=>G.statementToCode(b,n),nm=(b,n)=>`Number(${v(b,n)})`;
+const vname=(g,b)=>g.nameDB_.getName(b.getFieldValue('VAR'),Blockly.Names.NameType.VARIABLE);
+const loopBody=(b,n='DO')=>`  await __m.tick();\n${stc(b,n)}`;
+Object.assign(G.forBlock,{
+ mb_pimg_t:b=>`await __m.pImgFor(${f(b,'IMG')}, ${v(b,'T')});\n`,
+ mb_pimg:b=>`__m.pImg(${f(b,'IMG')}, 0, 0);\n`,
+ mb_pimg_xy:b=>`__m.pImg(${f(b,'IMG')}, ${v(b,'X')}, ${v(b,'Y')});\n`,
+ mb_ptxt:b=>`__m.pText(${v(b,'TXT',"''")}, 0, 0);\n`,
+ mb_ptxt_xy:b=>`__m.pText(${v(b,'TXT',"''")}, ${v(b,'X')}, ${v(b,'Y')});\n`,
+ mb_pnum:b=>`__m.pNum(${v(b,'N')});\n`,
+ mb_ptime:b=>`__m.pTime(${v(b,'H')}, ${v(b,'M')});\n`,
+ mb_pclear:()=>'__m.pClear();\n',
+ mb_led_t:b=>`await __m.ledFor(${f(b,'W')}, ${f(b,'C')}, ${v(b,'T')});\n`,
+ mb_led:b=>`__m.led(${f(b,'W')}, ${f(b,'C')});\n`,
+ mb_led_rgb:b=>`__m.rgb(${f(b,'W')}, ${v(b,'R')}, ${v(b,'G')}, ${v(b,'B')});\n`,
+ mb_tone:b=>`await __m.tone(${f(b,'N')}, ${v(b,'B')});\n`,
+ mb_freq:b=>`await __m.freq(${v(b,'F')}, ${v(b,'T')});\n`,
+ mb_fwd_t:b=>`await __m.moveFor("F", ${v(b,'P')}, ${v(b,'T')});\n`,
+ mb_bwd_t:b=>`await __m.moveFor("B", ${v(b,'P')}, ${v(b,'T')});\n`,
+ mb_left_t:b=>`await __m.moveFor("L", ${v(b,'P')}, ${v(b,'T')});\n`,
+ mb_right_t:b=>`await __m.moveFor("R", ${v(b,'P')}, ${v(b,'T')});\n`,
+ mb_move:b=>`__m.move(${f(b,'D')}, ${v(b,'P')});\n`,
+ mb_wheels:b=>`__m.wheels(${v(b,'L')}, ${v(b,'R')});\n`,
+ mb_stop:()=>'__m.stop();\n',
+ mb_light:()=>['__m.light()',O.FUNCTION_CALL],
+ mb_dist:()=>['__m.dist()',O.FUNCTION_CALL],
+ mb_line:()=>['__m.line()',O.FUNCTION_CALL],
+ mb_detect:b=>[`__m.detect(${f(b,'S')}, ${f(b,'C')})`,O.FUNCTION_CALL],
+ mb_button:b=>[`__m.button(${f(b,'ST')})`,O.FUNCTION_CALL],
+ mb_ir:b=>[`__m.ir(${f(b,'K')})`,O.FUNCTION_CALL],
+ mb_irsend:b=>`__m.irSend(${v(b,'M',"''")});\n`,
+ mb_irrecv:()=>['__m.irRecv()',O.FUNCTION_CALL],
+ mb_timer:()=>['__m.timer()',O.FUNCTION_CALL],
+ mb_rtimer:()=>'__m.resetTimer();\n',
+ mb_bcast:b=>`__m.bcast(${f(b,'M')});\n`,
+ mb_bcastw:b=>`await __m.bcastWait(${f(b,'M')});\n`,
+ mb_wait:b=>`await __m.wait(${v(b,'T')});\n`,
+ mb_repeat:b=>`for (let __k = Math.round(${nm(b,'N')}); __k > 0; __k--) {\n${loopBody(b)}}\n`,
+ mb_forever:b=>`while (true) {\n${loopBody(b)}}\n`,
+ mb_if:b=>`if (${v(b,'C','false')}) {\n${stc(b,'DO')}}\n`,
+ mb_ifelse:b=>`if (${v(b,'C','false')}) {\n${stc(b,'DO')}} else {\n${stc(b,'ELSE')}}\n`,
+ mb_until:b=>`while (!(${v(b,'C','false')})) await __m.tick();\n`,
+ mb_repeat_until:b=>`while (!(${v(b,'C','false')})) {\n${loopBody(b)}}\n`,
+ mb_while:b=>`while (${v(b,'C','false')}) {\n${loopBody(b)}}\n`,
+ mb_for:b=>{const n=vname(G,b);return`for (${n} = ${nm(b,'A')}; (${nm(b,'S')} >= 0 ? ${n} <= ${nm(b,'B')} : ${n} >= ${nm(b,'B')}); ${n} += ${nm(b,'S')}) {\n${loopBody(b)}}\n`},
+ mb_break:()=>'break;\n',
+ mb_continue:()=>'continue;\n',
+ mb_stopall:b=>`await __m.stopAll(${f(b,'W')});\n`,
+ mb_add:b=>[`(${nm(b,'A')} + ${nm(b,'B')})`,O.ATOMIC],
+ mb_sub:b=>[`(${nm(b,'A')} - ${nm(b,'B')})`,O.ATOMIC],
+ mb_mul:b=>[`(${nm(b,'A')} * ${nm(b,'B')})`,O.ATOMIC],
+ mb_div:b=>[`(${nm(b,'A')} / ${nm(b,'B')})`,O.ATOMIC],
+ mb_random:b=>[`__m.rand(${v(b,'A')}, ${v(b,'B')})`,O.FUNCTION_CALL],
+ mb_gt:b=>[`(${nm(b,'A')} > ${nm(b,'B')})`,O.ATOMIC],
+ mb_lt:b=>[`(${nm(b,'A')} < ${nm(b,'B')})`,O.ATOMIC],
+ mb_eq:b=>[`__m.eq(${v(b,'A',"''")}, ${v(b,'B',"''")})`,O.FUNCTION_CALL],
+ mb_and:b=>[`(${v(b,'A','false')} && ${v(b,'B','false')})`,O.ATOMIC],
+ mb_or:b=>[`(${v(b,'A','false')} || ${v(b,'B','false')})`,O.ATOMIC],
+ mb_not:b=>[`!(${v(b,'A','false')})`,O.ATOMIC],
+ mb_join:b=>[`(String(${v(b,'A',"''")}) + String(${v(b,'B',"''")}))`,O.ATOMIC],
+ mb_letter:b=>[`__m.letter(${v(b,'A')}, ${v(b,'B',"''")})`,O.FUNCTION_CALL],
+ mb_len:b=>[`String(${v(b,'A',"''")}).length`,O.MEMBER],
+ mb_contains:b=>[`__m.contains(${v(b,'A',"''")}, ${v(b,'B',"''")})`,O.FUNCTION_CALL],
+ mb_mod:b=>[`__m.mod(${v(b,'A')}, ${v(b,'B')})`,O.FUNCTION_CALL],
+ mb_round:b=>[`Math.round(${nm(b,'A')})`,O.FUNCTION_CALL],
+ mb_mathop:b=>[`__m.mathop(${f(b,'OP')}, ${v(b,'A')})`,O.FUNCTION_CALL],
+ sim_go:b=>`await __m.go(${f(b,'D')}, ${v(b,'N')});\n`,
+ sim_turn:b=>`await __m.turn(${f(b,'D')}, ${v(b,'N')});\n`,
+ sim_goal:()=>['__m.goal()',O.FUNCTION_CALL],
+ sim_show:b=>`__m.show(${v(b,'V',"''")});\n`,
+ math_change:(b,g)=>{const n=vname(g,b);return`${n} = Number(${n}) + Number(${g.valueToCode(b,'DELTA',O.NONE)||'0'});\n`}
+});
+for(const t of['mb_start','mb_onbutton','mb_flag','mb_onkey','mb_onmsg'])G.forBlock[t]=()=>'';
+const jsCallNR=G.forBlock.procedures_callnoreturn,jsCallR=G.forBlock.procedures_callreturn;
+G.forBlock.procedures_callnoreturn=function(b,g){return'await '+jsCallNR.call(this,b,g)};
+G.forBlock.procedures_callreturn=function(b,g){const r=jsCallR.call(this,b,g);return['(await '+r[0]+')',O.ATOMIC]};
+const HATS={mb_start:()=>'start',mb_flag:()=>'flag',mb_onbutton:b=>'button:'+b.getFieldValue('ST'),mb_onkey:b=>'key:'+b.getFieldValue('K'),mb_onmsg:b=>'msg:'+b.getFieldValue('M')};
+function genCode(ws){G.init(ws);const vs=ws.getAllVariables();if(vs.length)G.definitions_['variables']='var '+vs.map(x=>G.nameDB_.getName(x.getId(),Blockly.Names.NameType.VARIABLE)+' = 0').join(', ')+';';
+  const parts=[];
+  for(const t of ws.getTopBlocks(true)){if(!t.isEnabled())continue;
+    if(HATS[t.type]){const n=t.getNextBlock();parts.push(`__m.on(${JSON.stringify(HATS[t.type](t))}, async () => {\n${G.prefixLines(n?G.blockToCode(n):'','  ')}});\n`)}
+    else if(t.type.startsWith('procedures_def'))G.blockToCode(t)}
+  for(const k in G.definitions_)if(k.startsWith('%'))G.definitions_[k]=G.definitions_[k].replace(/^function /,'async function ');
+  return G.finish(parts.join('\n'))}
+
+/* ---------- generatore Arduino C (blocchi → codice come nella scheda Arduinoc di mBlock) ---------- */
+const MOVE_FN=`void move(int direction, int speed) {
+  int leftSpeed = 0;
+  int rightSpeed = 0;
+  if(direction == 1){
+    leftSpeed = speed;
+    rightSpeed = speed;
+  }else if(direction == 2){
+    leftSpeed = -speed;
+    rightSpeed = -speed;
+  }else if(direction == 3){
+    leftSpeed = -speed;
+    rightSpeed = speed;
+  }else if(direction == 4){
+    leftSpeed = speed;
+    rightSpeed = -speed;
+  }
+  motor_9.run((9)==M1?-(leftSpeed):(leftSpeed));
+  motor_10.run((10)==M1?-(rightSpeed):(rightSpeed));
+}`;
+const DELAY_FN=`void _delay(float seconds) {
+  long endTime = millis() + seconds * 1000;
+  while(millis() < endTime) _loop();
+}`;
+const TIMER_FN=`double currentTime = 0;
+double lastTime = 0;
+double getLastTime(){
+  return currentTime = millis() / 1000.0 - lastTime;
+}`;
+const imgBytes=n=>{const im=IMGS[n]||IMGS.occhi;return Array.from({length:16},(_,c)=>{let v=0;for(let r=0;r<8;r++)if(im[r][c]==='#')v|=1<<(7-r);return v})};
+const imgName=n=>'img_'+String(n).replace(/\W+/g,'_');
+const IMGBYNAME=Object.fromEntries(Object.keys(IMGS).map(k=>[imgName(k),k]));
+/* dichiarazioni che il codice può richiedere: [dove, testo, controllo di presenza] */
+const NEEDS={
+ motors:['obj','MeDCMotor motor_9(9);\nMeDCMotor motor_10(10);',/\bMeDCMotor\s+motor_9\b/],
+ ultra:['obj','MeUltrasonicSensor ultrasonic_3(3);',/\bMeUltrasonicSensor\s+ultrasonic_3\b/],
+ line:['obj','MeLineFollower linefollower_2(2);',/\bMeLineFollower\s+linefollower_2\b/],
+ led:['obj','MeRGBLed rgbled_7(7, 2);',/\bMeRGBLed\s+rgbled_7\b/],
+ buzzer:['obj','MeBuzzer buzzer;',/\bMeBuzzer\s+buzzer\b/],
+ light:['obj','MeLightSensor lightsensor_6(6);',/\bMeLightSensor\s+lightsensor_6\b/],
+ ir:['obj','MeIR ir;',/\bMeIR\s+ir\b/],
+ mtx:['obj','MeLEDMatrix ledMtx_1(1);',/\bMeLEDMatrix\s+ledMtx_1\b/],
+ timer:['fn',TIMER_FN,/\bgetLastTime\s*\(\s*\)\s*\{/],
+ move:['fn',MOVE_FN,/\bvoid\s+move\s*\(/],
+ delay:['fn',DELAY_FN,/\bvoid\s+_delay\s*\(/],
+ loopfn:['fn','void _loop() {\n}',/\bvoid\s+_loop\s*\(/]};
+const OBJORDER=['motors','ultra','line','led','buzzer','light','ir','mtx'];
+const IRNAME={A:'A',B:'B',C:'C',D:'D',E:'E',F:'F',up:'UP',down:'DOWN',left:'LEFT',right:'RIGHT',setting:'SETTING',...Object.fromEntries([0,1,2,3,4,5,6,7,8,9].map(n=>['R'+n,String(n)]))};
+const CG=new javascript.JavascriptGenerator('ArduinoC');Object.assign(CG.forBlock,G.forBlock);CG.INDENT='  ';
+CG.forBlock.procedures_callnoreturn=jsCallNR;CG.forBlock.procedures_callreturn=jsCallR;
+CG.addReservedWords('move,_delay,_loop,setup,loop,motor_9,motor_10,ultrasonic_3,linefollower_2,rgbled_7,buzzer,ir,lightsensor_6,ledMtx_1,int,float,double,long,short,bool,boolean,char,byte,String,unsigned,signed,void,struct,union,goto,sizeof,auto,register,extern,millis,delay,random,map,abs,round,floor,ceil,sqrt,pow,sin,cos,tan,asin,acos,atan,log,log10,exp,fmod,Serial,PI,count,getLastTime,currentTime,lastTime,premuto');
+const cv_=(b,n,d='0')=>CG.valueToCode(b,n,O.NONE)||d,cs=(b,n)=>CG.statementToCode(b,n),nd=k=>CG.__need.add(k),pct=x=>`${x} / 100.0 * 255`;
+const LEDI={B:0,R:1,L:2},hex=h=>[1,3,5].map(i=>parseInt(String(h).substr(i,2),16)||0),DIRN={F:1,B:2,L:3,R:4};
+const useImg=n=>{const v=imgName(n);CG.__imgs.add(n);nd('mtx');return v};
+const msgFn=m=>'quando_ricevo_'+(String(m).replace(/\W+/g,'_')||'messaggio');
+const cvar=b=>CG.nameDB_.getName(b.getFieldValue('VAR'),Blockly.Names.NameType.VARIABLE);
+const cLoop=(b,n='DO')=>`${cs(b,n)}${CG.INDENT}_loop();\n`;
+Object.assign(CG.forBlock,{
+ mb_pimg_t:b=>`ledMtx_1.drawBitmap(0, 0, 16, ${useImg(b.getFieldValue('IMG'))});\n_delay(${cv_(b,'T')});\nledMtx_1.clearScreen();\n`,
+ mb_pimg:b=>`ledMtx_1.drawBitmap(0, 0, 16, ${useImg(b.getFieldValue('IMG'))});\n`,
+ mb_pimg_xy:b=>`ledMtx_1.drawBitmap(${cv_(b,'X')}, ${cv_(b,'Y')}, 16, ${useImg(b.getFieldValue('IMG'))});\n`,
+ mb_ptxt:b=>{nd('mtx');return`ledMtx_1.drawStr(0, 0 + 7, String(${cv_(b,'TXT','""')}).c_str());\n`},
+ mb_ptxt_xy:b=>{nd('mtx');return`ledMtx_1.drawStr(${cv_(b,'X')}, ${cv_(b,'Y')} + 7, String(${cv_(b,'TXT','""')}).c_str());\n`},
+ mb_pnum:b=>{nd('mtx');return`ledMtx_1.showNum(${cv_(b,'N')}, 3);\n`},
+ mb_ptime:b=>{nd('mtx');return`ledMtx_1.showClock(${cv_(b,'H')}, ${cv_(b,'M')}, PointOn);\n`},
+ mb_pclear:()=>{nd('mtx');return'ledMtx_1.clearScreen();\n'},
+ mb_led_t:b=>{nd('led');const[r,g,bl]=hex(b.getFieldValue('C')),i=LEDI[b.getFieldValue('W')];return`rgbled_7.setColor(${i}, ${r}, ${g}, ${bl});\nrgbled_7.show();\n_delay(${cv_(b,'T')});\nrgbled_7.setColor(${i}, 0, 0, 0);\nrgbled_7.show();\n`},
+ mb_led:b=>{nd('led');const[r,g,bl]=hex(b.getFieldValue('C'));return`rgbled_7.setColor(${LEDI[b.getFieldValue('W')]}, ${r}, ${g}, ${bl});\nrgbled_7.show();\n`},
+ mb_led_rgb:b=>{nd('led');return`rgbled_7.setColor(${LEDI[b.getFieldValue('W')]}, ${cv_(b,'R')}, ${cv_(b,'G')}, ${cv_(b,'B')});\nrgbled_7.show();\n`},
+ mb_tone:b=>{nd('buzzer');return`buzzer.tone(${NOTES[b.getFieldValue('N')]||262}, ${cv_(b,'B')} * 1000);\n`},
+ mb_freq:b=>{nd('buzzer');return`buzzer.tone(${cv_(b,'F')}, ${cv_(b,'T')} * 1000);\n`},
+ mb_fwd_t:b=>`move(1, ${pct(cv_(b,'P'))});\n_delay(${cv_(b,'T')});\nmove(1, 0);\n`,
+ mb_bwd_t:b=>`move(2, ${pct(cv_(b,'P'))});\n_delay(${cv_(b,'T')});\nmove(2, 0);\n`,
+ mb_left_t:b=>`move(3, ${pct(cv_(b,'P'))});\n_delay(${cv_(b,'T')});\nmove(3, 0);\n`,
+ mb_right_t:b=>`move(4, ${pct(cv_(b,'P'))});\n_delay(${cv_(b,'T')});\nmove(4, 0);\n`,
+ mb_move:b=>`move(${DIRN[b.getFieldValue('D')]}, ${pct(cv_(b,'P'))});\n`,
+ mb_wheels:b=>`motor_9.run(-1 * ${pct(cv_(b,'L'))});\nmotor_10.run(${pct(cv_(b,'R'))});\n`,
+ mb_stop:()=>'motor_9.run(0);\nmotor_10.run(0);\n',
+ mb_light:()=>{nd('light');return['lightsensor_6.read()',O.FUNCTION_CALL]},
+ mb_dist:()=>{nd('ultra');return['ultrasonic_3.distanceCm()',O.FUNCTION_CALL]},
+ mb_line:()=>{nd('line');return['linefollower_2.readSensors()',O.FUNCTION_CALL]},
+ mb_detect:b=>{nd('line');const s=b.getFieldValue('S'),w=b.getFieldValue('C')==='W',r='linefollower_2.readSensors()';
+   const c={L:`((${r} & 2) == ${w?2:0})`,R:`((${r} & 1) == ${w?1:0})`,A:`(${r} == ${w?3:0})`,N:`(${r} == ${w?0:3})`}[s];return[c,O.ATOMIC]},
+ mb_button:b=>[b.getFieldValue('ST')==='pressed'?'(0^(analogRead(A7)>10?0:1))':'(1^(analogRead(A7)>10?0:1))',O.ATOMIC],
+ mb_ir:b=>{nd('ir');return[`ir.keyPressed(IR_BUTTON_${IRNAME[b.getFieldValue('K')]})`,O.FUNCTION_CALL]},
+ mb_irsend:b=>{nd('ir');return`ir.sendString(String(${cv_(b,'M','""')}));\n`},
+ mb_irrecv:()=>{nd('ir');return['ir.getString()',O.FUNCTION_CALL]},
+ mb_timer:()=>{nd('timer');return['getLastTime()',O.FUNCTION_CALL]},
+ mb_rtimer:()=>{nd('timer');return'lastTime = millis() / 1000.0;\n'},
+ mb_bcast:b=>{const m=b.getFieldValue('M');return CG.__msgs.has(m)?CG.__msgs.get(m).map(n=>n+'();\n').join(''):`// trasmissione «${m}»: non c'è nessun blocco «quando si riceve ${m}»\n`},
+ mb_bcastw:b=>CG.forBlock.mb_bcast(b),
+ mb_wait:b=>`_delay(${cv_(b,'T')});\n`,
+ mb_repeat:b=>`for(int count=0;count<${cv_(b,'N')};count++){\n${cLoop(b)}}\n`,
+ mb_forever:b=>`while(1) {\n${cLoop(b)}}\n`,
+ mb_if:b=>`if(${cv_(b,'C','false')}){\n${cs(b,'DO')}}\n`,
+ mb_ifelse:b=>`if(${cv_(b,'C','false')}){\n${cs(b,'DO')}}else{\n${cs(b,'ELSE')}}\n`,
+ mb_until:b=>`while(!(${cv_(b,'C','false')})) {\n${CG.INDENT}_loop();\n}\n`,
+ mb_repeat_until:b=>`while(!(${cv_(b,'C','false')})) {\n${CG.INDENT}_loop();\n${cs(b,'DO')}}\n`,
+ mb_while:b=>`while(${cv_(b,'C','false')}) {\n${CG.INDENT}_loop();\n${cs(b,'DO')}}\n`,
+ mb_for:b=>{const v=cvar(b);return`for(${v} = ${cv_(b,'A')}; ${v} <= ${cv_(b,'B')}; ${v} += ${cv_(b,'S','1')}) {\n${cLoop(b)}}\n`},
+ mb_break:()=>'break;\n',mb_continue:()=>'continue;\n',
+ mb_stopall:b=>b.getFieldValue('W')==='this'?'return;\n':'motor_9.run(0);\nmotor_10.run(0);\nwhile(1) _loop();\n',
+ mb_add:b=>[`(${cv_(b,'A')} + ${cv_(b,'B')})`,O.ATOMIC],mb_sub:b=>[`(${cv_(b,'A')} - ${cv_(b,'B')})`,O.ATOMIC],
+ mb_mul:b=>[`(${cv_(b,'A')} * ${cv_(b,'B')})`,O.ATOMIC],mb_div:b=>[`(${cv_(b,'A')} / ${cv_(b,'B')})`,O.ATOMIC],
+ mb_random:b=>[`random(${cv_(b,'A')}, (${cv_(b,'B')}) + 1)`,O.FUNCTION_CALL],
+ mb_gt:b=>[`(${cv_(b,'A')}) > (${cv_(b,'B')})`,O.ATOMIC],mb_lt:b=>[`(${cv_(b,'A')}) < (${cv_(b,'B')})`,O.ATOMIC],mb_eq:b=>[`(${cv_(b,'A')}) == (${cv_(b,'B')})`,O.ATOMIC],
+ mb_and:b=>[`(${cv_(b,'A','false')}) && (${cv_(b,'B','false')})`,O.ATOMIC],mb_or:b=>[`(${cv_(b,'A','false')}) || (${cv_(b,'B','false')})`,O.ATOMIC],mb_not:b=>[`!(${cv_(b,'A','false')})`,O.ATOMIC],
+ mb_join:b=>[`(String(${cv_(b,'A','""')}) + String(${cv_(b,'B','""')}))`,O.ATOMIC],
+ mb_letter:b=>[`String(${cv_(b,'B','""')}).charAt(${cv_(b,'A')} - 1)`,O.FUNCTION_CALL],
+ mb_len:b=>[`String(${cv_(b,'A','""')}).length()`,O.FUNCTION_CALL],
+ mb_contains:b=>[`(String(${cv_(b,'A','""')}).indexOf(String(${cv_(b,'B','""')})) != -1)`,O.ATOMIC],
+ mb_mod:b=>[`fmod(${cv_(b,'A')}, ${cv_(b,'B')})`,O.FUNCTION_CALL],
+ mb_round:b=>[`round(${cv_(b,'A')})`,O.FUNCTION_CALL],
+ mb_mathop:b=>{const x=cv_(b,'A');return[{abs:`abs(${x})`,floor:`floor(${x})`,ceiling:`ceil(${x})`,sqrt:`sqrt(${x})`,sin:`sin(${x} / 180.0 * PI)`,cos:`cos(${x} / 180.0 * PI)`,tan:`tan(${x} / 180.0 * PI)`,asin:`asin(${x}) / PI * 180`,acos:`acos(${x}) / PI * 180`,atan:`atan(${x}) / PI * 180`,ln:`log(${x})`,log:`log10(${x})`,'e ^':`exp(${x})`,'10 ^':`pow(10, ${x})`}[b.getFieldValue('OP')],O.FUNCTION_CALL]},
+ sim_go:b=>`sim_${b.getFieldValue('D')==='F'?'forward':'backward'}_cm(${cv_(b,'N')}); // solo nel simulatore\n`,
+ sim_turn:b=>`sim_turn_${b.getFieldValue('D')==='R'?'right':'left'}(${cv_(b,'N')}); // solo nel simulatore\n`,
+ sim_goal:()=>['sim_goal()',O.FUNCTION_CALL],
+ sim_show:b=>{CG.__setup.add('Serial.begin(9600);');return`Serial.println(${cv_(b,'V','""')});\n`},
+ text:b=>[JSON.stringify(String(b.getFieldValue('TEXT'))),O.ATOMIC],
+ math_change:b=>`${cvar(b)} += ${CG.valueToCode(b,'DELTA',O.NONE)||'0'};\n`
+});
+function cProcDef(b,ret){const name=CG.nameDB_.getName(b.getFieldValue('NAME'),Blockly.Names.NameType.PROCEDURE);
+  const args=b.getVars().map(v=>'float '+CG.getVariableName(v));const body=CG.statementToCode(b,'STACK');const r=ret?(CG.valueToCode(b,'RETURN',O.NONE)||'0'):'';
+  CG.definitions_['%'+name]=`${ret?'float':'void'} ${name}(${args.join(', ')}) {\n${body}${ret?CG.INDENT+'return '+r+';\n':''}}`;return null}
+CG.forBlock.procedures_defnoreturn=b=>cProcDef(b,false);CG.forBlock.procedures_defreturn=b=>cProcDef(b,true);
+function genC(w){CG.init(w);CG.__need=new Set(['motors','move','delay']);CG.__setup=new Set();CG.__imgs=new Set();
+  CG.__msgs=new Map();const uniq={},un=n=>{uniq[n]=(uniq[n]||0)+1;return uniq[n]>1?n+'_'+uniq[n]:n};
+  for(const t of w.getTopBlocks(true))if(t.type==='mb_onmsg'&&t.isEnabled()){const m=t.getFieldValue('M');t.__cname=un(msgFn(m));if(!CG.__msgs.has(m))CG.__msgs.set(m,[]);CG.__msgs.get(m).push(t.__cname)}
+  const STRB=new Set(['text','mb_join','mb_letter','mb_irrecv']);const strVars=new Set(w.getAllBlocks(false).filter(b=>b.type==='variables_set'&&b.getInputTargetBlock('VALUE')&&STRB.has(b.getInputTargetBlock('VALUE').type)).map(b=>b.getFieldValue('VAR')));
+  const vs=w.getAllVariables().map(x=>[CG.nameDB_.getName(x.getId(),Blockly.Names.NameType.VARIABLE),strVars.has(x.getId())]);
+  let setupBody='';const fns=[],btn={pressed:[],released:[]};
+  const ind=s=>s?CG.prefixLines(s,CG.INDENT):'';
+  for(const t of w.getTopBlocks(true)){if(!t.isEnabled())continue;const n=t.getNextBlock();
+    if(t.type==='mb_start'||t.type==='mb_flag')setupBody+=(n?CG.blockToCode(n):'');
+    else if(t.type==='mb_onmsg')fns.push(`void ${t.__cname}() {\n${ind(n?CG.blockToCode(n):'')}}`);
+    else if(t.type==='mb_onbutton'){const st=t.getFieldValue('ST'),name=un('quando_pulsante_'+(st==='pressed'?'premuto':'rilasciato'));btn[st].push(name);fns.push(`void ${name}() {\n${ind(n?CG.blockToCode(n):'')}}`)}
+    else if(t.type==='mb_onkey')fns.push(`// La tastiera esiste solo nel simulatore: sull'mBot questa funzione non viene mai chiamata.\nvoid ${un('quando_tasto_'+t.getFieldValue('K').replace(/\W/g,'_'))}() {\n${ind(n?CG.blockToCode(n):'')}}`);
+    else if(t.type.startsWith('procedures_def'))CG.blockToCode(t)}
+  const need=CG.__need;if(need.has('ir'))CG.__setup.add('ir.begin();');if(need.has('mtx'))CG.__setup.add('ledMtx_1.setColorIndex(1);\nledMtx_1.setBrightness(6);');
+  const procs=Object.keys(CG.definitions_).filter(k=>k.startsWith('%')).map(k=>CG.definitions_[k]);
+  let o='// Generato dal Simulatore mBot, nello stile del codice Arduino C di mBlock 5\n\n#include <MeMCore.h>\n#include <Arduino.h>\n#include <Wire.h>\n#include <SoftwareSerial.h>\n\n';
+  o+=OBJORDER.filter(k=>need.has(k)).map(k=>NEEDS[k][1]).join('\n')+'\n';
+  for(const n of CG.__imgs)o+=`unsigned char ${imgName(n)}[16] = {${imgBytes(n).join(',')}};\n`;
+  if(vs.length)o+=vs.map(([v,str])=>str?`String ${v} = "";`:`float ${v} = 0;`).join('\n')+'\n';
+  const hasBtn=btn.pressed.length||btn.released.length;if(hasBtn)o+='bool _pulsantePrima = false;\n';
+  const protos=[...procs,...fns].map(f=>(/^(?:\/\/.*\n)?((?:void|float) \w+\([^)]*\))/.exec(f)||[])[1]).filter(Boolean);
+  o+='\nvoid _loop();\n'+protos.map(p=>p+';\n').join('');
+  o+='\n'+(need.has('timer')?TIMER_FN+'\n\n':'')+MOVE_FN+'\n\n'+DELAY_FN+'\n\n';
+  for(const p of procs)o+=p+'\n\n';for(const f of fns)o+=f+'\n\n';
+  o+=`void setup() {\n${ind([...CG.__setup].join('\n')+(CG.__setup.size?'\n':''))}${ind(setupBody)}}\n\n`;
+  let lp=need.has('ir')?'ir.loop();\n':'';
+  if(hasBtn){lp+='bool premuto = (0^(analogRead(A7)>10?0:1));\n';if(btn.pressed.length)lp+=`if(premuto && !_pulsantePrima){\n  _pulsantePrima = true;\n${btn.pressed.map(n=>'  '+n+'();\n').join('')}}\n`;if(btn.released.length)lp+=`if(!premuto && _pulsantePrima){\n  _pulsantePrima = false;\n${btn.released.map(n=>'  '+n+'();\n').join('')}}\n`;lp+='_pulsantePrima = premuto;\n'}
+  o+=`void _loop() {\n${ind(lp)}}\n\nvoid loop() {\n  _loop();\n}\n`;
+  return o.replace(/\n{3,}/g,'\n\n')}
+
+/* ---------- toolbox, tema, area di lavoro ---------- */
+const sh=n=>({shadow:{type:'math_number',fields:{NUM:n}}});
+const tx=t=>({shadow:{type:'text',fields:{TEXT:t}}});
+const blk=(type,inputs,fields)=>({kind:'block',type,...(inputs&&{inputs}),...(fields&&{fields})});
+const toolbox={kind:'categoryToolbox',contents:[
+ {kind:'category',name:'Looks',categorystyle:'looks_category',contents:[blk('mb_pimg_t',{T:sh(1)},{PORT:'1'}),blk('mb_pimg',null,{PORT:'1'}),blk('mb_pimg_xy',{X:sh(0),Y:sh(0)},{PORT:'1'}),blk('mb_ptxt',{TXT:tx('hello')},{PORT:'1'}),blk('mb_ptxt_xy',{TXT:tx('hello'),X:sh(0),Y:sh(0)},{PORT:'1'}),blk('mb_pnum',{N:sh(2048)},{PORT:'1'}),blk('mb_ptime',{H:sh(12),M:sh(0)},{PORT:'1'}),blk('mb_pclear',null,{PORT:'1'})]},
+ {kind:'category',name:'sound light',categorystyle:'show_category',contents:[blk('mb_led_t',{T:sh(1)}),blk('mb_led'),blk('mb_led_rgb',{R:sh(255),G:sh(0),B:sh(0)}),blk('mb_tone',{B:sh(0.25)},{N:'C4'}),blk('mb_freq',{F:sh(700),T:sh(1)})]},
+ {kind:'category',name:'Azione',categorystyle:'act_category',contents:[blk('mb_fwd_t',{P:sh(50),T:sh(1)}),blk('mb_bwd_t',{P:sh(50),T:sh(1)}),blk('mb_left_t',{P:sh(50),T:sh(1)}),blk('mb_right_t',{P:sh(50),T:sh(1)}),blk('mb_move',{P:sh(50)}),blk('mb_wheels',{L:sh(50),R:sh(50)}),blk('mb_stop')]},
+ {kind:'category',name:'Sensori',categorystyle:'sens_category',contents:[blk('mb_light'),blk('mb_dist',null,{PORT:'3'}),blk('mb_line',null,{PORT:'2'}),blk('mb_detect',null,{PORT:'2'}),blk('mb_button'),blk('mb_ir'),blk('mb_irsend',{M:tx('hello')}),blk('mb_irrecv'),blk('mb_timer'),blk('mb_rtimer')]},
+ {kind:'category',name:'Situazioni',categorystyle:'ev_category',contents:[blk('mb_start'),blk('mb_onbutton'),blk('mb_flag'),blk('mb_onkey'),blk('mb_onmsg'),blk('mb_bcast'),blk('mb_bcastw')]},
+ {kind:'category',name:'Controllo',categorystyle:'ctl_category',contents:[blk('mb_wait',{T:sh(1)}),blk('mb_repeat',{N:sh(10)}),blk('mb_forever'),blk('mb_if'),blk('mb_ifelse'),blk('mb_until'),blk('mb_repeat_until'),blk('mb_while'),blk('mb_for',{A:sh(0),B:sh(4),S:sh(1)}),blk('mb_break'),blk('mb_continue'),blk('mb_stopall')]},
+ {kind:'category',name:'Operatori',categorystyle:'op_category',contents:[blk('mb_add',{A:sh(''),B:sh('')}),blk('mb_sub',{A:sh(''),B:sh('')}),blk('mb_mul',{A:sh(''),B:sh('')}),blk('mb_div',{A:sh(''),B:sh('')}),blk('mb_random',{A:sh(1),B:sh(10)}),blk('mb_gt',{A:sh(''),B:sh(50)}),blk('mb_lt',{A:sh(''),B:sh(50)}),blk('mb_eq',{A:sh(''),B:sh(50)}),blk('mb_and'),blk('mb_or'),blk('mb_not'),blk('mb_join',{A:tx('banana'),B:tx('mela')}),blk('mb_letter',{A:sh(1),B:tx('mela')}),blk('mb_len',{A:tx('mela')}),blk('mb_contains',{A:tx('mela'),B:tx('a')}),blk('mb_mod',{A:sh(''),B:sh('')}),blk('mb_round',{A:sh('')}),blk('mb_mathop',{A:sh('')})]},
+ {kind:'category',name:'Variabili',categorystyle:'var_category',custom:'VARIABLE'},
+ {kind:'category',name:'Miei blocchi',categorystyle:'proc_category',custom:'PROCEDURE'},
+ {kind:'category',name:'Extra simulatore',categorystyle:'sim_category',contents:[{kind:'label',text:'Blocchi che l\'mBot vero non ha'},blk('sim_go',{N:sh(40)}),blk('sim_turn',{N:sh(90)}),blk('sim_goal'),blk('sim_show',{V:tx('ciao')})]}]};
+const styles={hat_blocks:{colourPrimary:COL.ev,hat:'cap'},loop_blocks:{colourPrimary:COL.ctl},logic_blocks:{colourPrimary:COL.op},math_blocks:{colourPrimary:COL.op},text_blocks:{colourPrimary:COL.op},variable_blocks:{colourPrimary:COL.var},procedure_blocks:{colourPrimary:COL.proc}};
+for(const[k,c]of Object.entries(COL))styles[k+'_blocks']={colourPrimary:c,...(k==='ev'&&{hat:'cap'})};
+const cats=Object.fromEntries(Object.entries(COL).map(([k,c])=>[k+'_category',{colour:c}]));
+const mkTheme=(name,dark)=>Blockly.Theme.defineTheme(name,{base:Blockly.Themes.Classic,blockStyles:styles,categoryStyles:cats,
+  fontStyle:{family:'Nunito, sans-serif',weight:'700',size:12},
+  componentStyles:dark?{workspaceBackgroundColour:'#131d2a',toolboxBackgroundColour:'#1a2738',toolboxForegroundColour:'#e6eef8',flyoutBackgroundColour:'#22324a',flyoutForegroundColour:'#e6eef8',flyoutOpacity:1,scrollbarColour:'#4b5d77',insertionMarkerColour:'#ffffff'}:{workspaceBackgroundColour:'#f9f9f9',toolboxBackgroundColour:'#ffffff',toolboxForegroundColour:'#575e75',flyoutBackgroundColour:'#f9f9f9',flyoutForegroundColour:'#575e75',flyoutOpacity:1,scrollbarColour:'#cecdce'}});
+const TL=mkTheme('mbotL',false),TD=mkTheme('mbotD',true);
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+const ws=Blockly.inject($('blk'),{toolbox,renderer:'zelos',theme:isDark()?TD:TL,trashcan:false,sounds:false,
+  zoom:{controls:false,wheel:true,startScale:.68},grid:{spacing:24,length:2,colour:'#c9d4e366',snap:true},move:{scrollbars:true,drag:true,wheel:false}});
+$('zi').onclick=()=>ws.zoomCenter(1);$('zo').onclick=()=>ws.zoomCenter(-1);
+const setTheme=()=>ws.setTheme(isDark()?TD:TL);
+new MutationObserver(setTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',setTheme);
+const blkRO=new ResizeObserver(()=>Blockly.svgResize(ws));blkRO.observe($('blk'));
+
+/* ---------- migrazione dei programmi salvati con le versioni precedenti ---------- */
+const MIG={mbot_start:'mb_start',mbot_move:'mb_move',mbot_move_t:'mb_move_t',mbot_motors:'mb_wheels',mbot_stop:'mb_stop',mbot_go:'sim_go',mbot_turn:'sim_turn',mbot_dist:'mb_dist',mbot_line:'mb_line',mbot_side:'mb_detect',mbot_goal:'sim_goal',mbot_timer:'mb_timer',mbot_rtimer:'mb_rtimer',mbot_led:'mb_led',mbot_tone:'mb_tone',mbot_show:'sim_show',mbot_wait:'mb_wait',mbot_until:'mb_until',mbot_forever:'mb_forever',mbot_end:'mb_stopall'};
+function mig(o){if(Array.isArray(o)){o.forEach(mig);return}if(!o||typeof o!=='object')return;
+  const t=o.type;
+  if(typeof t==='string'&&MIG[t]){o.type=MIG[t];o.inputs=o.inputs||{};const F=o.fields||{};
+    const scale=k=>{const i=o.inputs[k];for(const s of[i&&i.shadow,i&&i.block])if(s&&s.type==='math_number'&&s.fields)s.fields.NUM=Math.round(Number(s.fields.NUM)/2.55)};
+    if(t==='mbot_move'||t==='mbot_move_t'){o.inputs.P=o.inputs.S;delete o.inputs.S;scale('P')}
+    if(t==='mbot_motors'){scale('L');scale('R')}
+    if(t==='mbot_side')o.fields={PORT:'2',S:F.S==='R'?'R':'L',C:'B'};
+    if(t==='mbot_dist')o.fields={PORT:'3'};if(t==='mbot_line')o.fields={PORT:'2'};
+    if(t==='mbot_led'&&F.C==='#3a4250')F.C='#000000';
+    if(t==='mbot_tone'){o.inputs={B:{shadow:{type:'math_number',fields:{NUM:Number(F.B)||0.5}}}};o.fields={N:F.N||'C4'}}}
+  if(o.type==='mb_move_t'){const d=(o.fields||{}).D;o.type={F:'mb_fwd_t',B:'mb_bwd_t',L:'mb_left_t',R:'mb_right_t'}[d]||'mb_fwd_t';delete o.fields}
+  for(const k in o)if(k!=='type')mig(o[k])}
+
+/* ---------- esempi ---------- */
+const B=(type,o={})=>({type,...o});
+const chain=(...bs)=>{for(let i=bs.length-2;i>=0;i--){let t=bs[i];while(t.next)t=t.next.block;t.next={block:bs[i+1]}}return bs[0]};
+const N=n=>({shadow:{type:'math_number',fields:{NUM:n}}});
+const S_=(...bs)=>({block:chain(...bs)});
+const cmp=(t,a,b)=>B(t,{inputs:{A:{shadow:{type:'math_number',fields:{NUM:0}},block:a},B:typeof b==='object'?{shadow:{type:'math_number',fields:{NUM:0}},block:b}:N(b)}});
+const IF=(c,then)=>B('mb_if',{inputs:{C:{block:c},DO:then}});
+const IFE=(c,then,els)=>B('mb_ifelse',{inputs:{C:{block:c},DO:then,ELSE:els}});
+const MT=(t,p,s)=>B(t,{inputs:{P:N(p),T:N(s)}});
+const MV=(d,p)=>B('mb_move',{fields:{D:d},inputs:{P:N(p)}});
+const DIST=()=>B('mb_dist',{fields:{PORT:'3'}});
+const LINE=()=>B('mb_line',{fields:{PORT:'2'}});
+const SET=(id,blk)=>B('variables_set',{fields:{VAR:{id}},inputs:{VALUE:{block:blk}}});
+const GET=id=>B('variables_get',{fields:{VAR:{id}}});
+const prog=(top,vars)=>({...(vars&&{variables:vars}),blocks:{languageVersion:0,blocks:[{...top,x:30,y:30}]}});
+const EX={
+ maze:()=>prog(chain(B('mb_start'),B('mb_forever',{inputs:{DO:S_(
+   SET('vd',DIST()),
+   IF(cmp('mb_lt',GET('vd'),9),S_(B('mb_stop'),MT('mb_left_t',50,0.6),SET('vs',DIST()),MT('mb_right_t',50,1.2),SET('vr',DIST()),MT('mb_left_t',50,0.6),
+     IFE(cmp('mb_lt',GET('vr'),GET('vs')),S_(MT('mb_left_t',50,0.6)),S_(MT('mb_right_t',50,0.6))))),
+   MV('F',50))}})),[{name:'distanza',id:'vd'},{name:'d_sinistra',id:'vs'},{name:'d_destra',id:'vr'}]),
+ line:()=>prog(chain(B('mb_start'),B('mb_forever',{inputs:{DO:S_(
+   IF(cmp('mb_eq',LINE(),0),S_(MV('F',35))),
+   IF(cmp('mb_eq',LINE(),1),S_(B('mb_wheels',{inputs:{L:N(0),R:N(35)}}))),
+   IF(cmp('mb_eq',LINE(),2),S_(B('mb_wheels',{inputs:{L:N(35),R:N(0)}}))),
+   IF(cmp('mb_eq',LINE(),3),S_(MV('L',25))))}}))),
+ avoid:()=>prog(chain(B('mb_start'),B('mb_forever',{inputs:{DO:S_(
+   IFE(cmp('mb_lt',DIST(),25),S_(B('mb_led',{fields:{W:'B',C:'#ff0000'}}),B('mb_stop'),MT('mb_bwd_t',50,0.3),
+       B('mb_right_t',{inputs:{P:N(50),T:{shadow:{type:'math_number',fields:{NUM:1}},block:B('mb_random',{inputs:{A:N(0.3),B:N(1.2)}})}}})),
+     S_(B('mb_led',{fields:{W:'B',C:'#00ff00'}}),MV('F',50))))}})))
+};
+const EXSCEN={maze:'maze',line:'line',avoid:'obst'};
+
+/* ---------- editor Arduino C ---------- */
+const pyEl=$('py'),hl=$('hl'),gut=$('gut');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const TOK=/(\/\/.*$|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(^[ \t]*#.*$)|\b(void|int|float|double|long|short|bool|boolean|char|byte|String|unsigned|signed|const|static|if|else|while|for|do|return|break|continue|switch|case|default|true|false|new)\b|\b(\d+(?:\.\d+)?)\b|\b(Me\w+|motor_\d+|ultrasonic_\d+|linefollower_\d+|rgbled_\d+|lightsensor_\d+|ledMtx_\d+|buzzer|ir|Serial)\b|\b(setup|loop|_loop|_delay|move|delay|millis|random|getLastTime|analogRead)\b/gm;
+function highlight(){const s=pyEl.value;let out='',last=0;s.replace(TOK,(m,c,str,pp,k,n,mo,d,i)=>{out+=esc(s.slice(last,i));const cl=c?'c':str?'s':pp?'d':k?'k':n?'n':mo?'m':'d';out+=`<span class="${cl}">${esc(m)}</span>`;last=i+m.length;return m});out+=esc(s.slice(last))+'\n';hl.innerHTML=out;
+  const n=s.split('\n').length;gut.textContent=Array.from({length:n},(_,i)=>i+1).join('\n');syncScroll()}
+function syncScroll(){hl.scrollTop=pyEl.scrollTop;hl.scrollLeft=pyEl.scrollLeft;gut.scrollTop=pyEl.scrollTop}
+pyEl.addEventListener('input',()=>{highlight();save()});pyEl.addEventListener('scroll',syncScroll);
+function setPy(code){pyEl.value=code;highlight();save()}
+function replaceSel(text,a,b){pyEl.focus();pyEl.setSelectionRange(a,b);if(!document.execCommand('insertText',false,text))pyEl.setRangeText(text,a,b,'end');highlight();save()}
+pyEl.addEventListener('keydown',e=>{const s=pyEl.selectionStart,en=pyEl.selectionEnd,v=pyEl.value,ls=v.lastIndexOf('\n',s-1)+1;
+  if(e.key==='Tab'){e.preventDefault();if(e.shiftKey){const m=v.slice(ls).match(/^ {1,2}/);if(m)replaceSel('',ls,ls+m[0].length)}else replaceSel('  ',s,en)}
+  else if(e.key==='Enter'){e.preventDefault();const line=v.slice(ls,s);let ind=line.match(/^\s*/)[0];if(/\{\s*$/.test(line))ind+='  ';replaceSel('\n'+ind,s,en)}
+  else if(e.key==='}'&&s===en){const before=v.slice(ls,s);if(/^ {2,}$/.test(before)){e.preventDefault();replaceSel(before.slice(2)+'}',ls,s)}}});
+const needsOf=code=>{const n=new Set();if(/\bmove\(/.test(code))n.add('motors').add('move');if(/motor_9|motor_10/.test(code))n.add('motors');if(/_delay\(/.test(code))n.add('delay').add('loopfn');if(/_loop\(\)/.test(code))n.add('loopfn');
+  if(/ultrasonic_3/.test(code))n.add('ultra');if(/linefollower_2/.test(code))n.add('line');if(/rgbled_7/.test(code))n.add('led');if(/buzzer\./.test(code))n.add('buzzer');if(/lightsensor_6/.test(code))n.add('light');if(/\bir\./.test(code))n.add('ir');if(/ledMtx_1/.test(code))n.add('mtx');if(/getLastTime|lastTime/.test(code))n.add('timer');
+  for(const m of code.matchAll(/\b(img_\w+)/g))n.add(m[1]);return n};
+function addDecl(where,text){let v=pyEl.value;if(where==='obj'){let inc=[...v.matchAll(/^(?:Me\w+\s+\w+.*;|unsigned char img_\w+.*;)[ \t]*$/gm)];if(!inc.length)inc=[...v.matchAll(/^#include.*$/gm)];const pos=inc.length?inc[inc.length-1].index+inc[inc.length-1][0].length:0;v=v.slice(0,pos)+(pos?'\n':'')+text+(pos?'':'\n')+v.slice(pos)}
+  else{const m=/^void\s+setup\s*\(/m.exec(v);if(m)v=v.slice(0,m.index)+text+'\n\n'+v.slice(m.index);else v=v.replace(/\s*$/,'')+'\n\n'+text+'\n'}pyEl.value=v}
+function ensureNeeds(code){const added=[];for(const k of needsOf(code)){if(k.startsWith('img_')){const n=IMGBYNAME[k];if(n&&!new RegExp('\\b'+k+'\\s*\\[').test(pyEl.value)){addDecl('obj',`unsigned char ${k}[16] = {${imgBytes(n).join(',')}};`);added.push(k)}continue}
+    const[w,t,re]=NEEDS[k];if(!re.test(pyEl.value)){addDecl(w,t);added.push(k)}}
+  if(added.length){highlight();save()}}
+function insertSnippet(code){const v=pyEl.value,s=pyEl.selectionStart,ls=v.lastIndexOf('\n',s-1)+1;let le=v.indexOf('\n',s);if(le<0)le=v.length;const line=v.slice(ls,le),ind=line.match(/^\s*/)[0];
+  const body=code.split('\n').join('\n'+ind);
+  if(!code.includes('\n')&&!/[;}]\s*(\/\/.*)?$/.test(code))replaceSel(code,s,pyEl.selectionEnd);
+  else if(line.trim()==='')replaceSel(ind+body,ls,le);else replaceSel('\n'+ind+body,le,le);
+  const cur=pyEl.selectionStart,len=pyEl.value.length;ensureNeeds(code);const shift=pyEl.value.length-len;pyEl.focus();pyEl.setSelectionRange(cur+shift,cur+shift)}
+
+/* ---------- suggerimenti Arduino C (un blocco = le sue righe di codice) ---------- */
+const HINTS=[
+ ['looks','Looks',[['LED pannello port1 mostra immagine … per 1 secondi','ledMtx_1.drawBitmap(0, 0, 16, img_occhi);\n_delay(1);\nledMtx_1.clearScreen();'],['pannello LED port1 mostra immagine …','ledMtx_1.drawBitmap(0, 0, 16, img_occhi);'],['Pannello LED port1 mostra testo … a x: 0 y: 0','ledMtx_1.drawBitmap(0, 0, 16, img_cuore);'],['LED pannello port1 mostra testo hello','ledMtx_1.drawStr(0, 0 + 7, String("hello").c_str());'],['LED pannello port1 mostra testo hello a 0 x: y: 0','ledMtx_1.drawStr(0, 0 + 7, String("hello").c_str());'],['Pannello LED port1 mostra numero 2048','ledMtx_1.showNum(2048, 3);'],['Pannello LED port1 indica tempo 12 : 0','ledMtx_1.showClock(12, 0, PointOn);'],['Pannello LED port1 Cancella lo schermo','ledMtx_1.clearScreen();']]],
+ ['show','sound light',[['il LED tutti mostra il colore ● per 1 secondi','rgbled_7.setColor(0, 255, 0, 0);\nrgbled_7.show();\n_delay(1);\nrgbled_7.setColor(0, 0, 0, 0);\nrgbled_7.show();'],['il LED tutti mostra il colore ●','rgbled_7.setColor(0, 255, 0, 0);\nrgbled_7.show();'],['il LED sinistra mostra il colore ●','rgbled_7.setColor(2, 0, 0, 255);\nrgbled_7.show();'],['accendere tutti luce con colore rosso 255 verde 0 blu 0','rgbled_7.setColor(0, 255, 0, 0);\nrgbled_7.show();'],['suona la nota C4 per 0.25 battute','buzzer.tone(262, 0.25 * 1000);'],['riproduci un suono alla frequenza 700 Hz per 1 secondi','buzzer.tone(700, 1 * 1000);']]],
+ ['act','Azione',[['vai avanti alla potenza 50 % per 1 secondi','move(1, 50 / 100.0 * 255);\n_delay(1);\nmove(1, 0);'],['vai indietro alla potenza 50 % per 1 secondi','move(2, 50 / 100.0 * 255);\n_delay(1);\nmove(2, 0);'],['ruota a sinistra alla potenza 50 % per 1 sec','move(3, 50 / 100.0 * 255);\n_delay(1);\nmove(3, 0);'],['ruota a destra alla potenza 50 % per 1 sec','move(4, 50 / 100.0 * 255);\n_delay(1);\nmove(4, 0);'],['vai avanti alla potenza 50 %','move(1, 50 / 100.0 * 255);'],['ruota sinistra a potenza 50 %, ruota destra a potenza 50 %','motor_9.run(-1 * 50 / 100.0 * 255);\nmotor_10.run(50 / 100.0 * 255);'],['ferma il movimento','motor_9.run(0);\nmotor_10.run(0);']]],
+ ['sens','Sensori',[['sensore di luce on-board valore dell\'intensità della luce','lightsensor_6.read()'],['sensore ultrasuoni port3 distanza(cm)','ultrasonic_3.distanceCm()'],['sensore di inseguimento linea port2 valore','linefollower_2.readSensors()'],['… rileva lato sinistro è nero ?','((linefollower_2.readSensors() & 2) == 0)'],['… rileva lato destro è nero ?','((linefollower_2.readSensors() & 1) == 0)'],['quando il pulsante sulla scheda premuto ?','(0^(analogRead(A7)>10?0:1))'],['Tasto A del telecomando IR premuto?','ir.keyPressed(IR_BUTTON_A)'],['invia messaggio IR hello','ir.sendString(String("hello"));'],['ricevi messaggio IR','ir.getString()'],['cronometro','getLastTime()'],['azzera cronometro','lastTime = millis() / 1000.0;']]],
+ ['ev','Situazioni',[['Quando si avvia mBot(mcore)','void setup() {\n  \n}'],['trasmissione message','quando_ricevo_message();'],['quando si riceve message','void quando_ricevo_message() {\n  \n}']]],
+ ['ctl','Controllo',[['attendi 1 secondi','_delay(1);'],['ripeti 10','for(int count=0;count<10;count++){\n  \n  _loop();\n}'],['per sempre','while(1) {\n  \n  _loop();\n}'],['se ⬡ allora','if(ultrasonic_3.distanceCm() < 10){\n  \n}'],['se ⬡ allora altrimenti','if(ultrasonic_3.distanceCm() < 10){\n  \n}else{\n  \n}'],['attendi fino a quando ⬡','while(!((0^(analogRead(A7)>10?0:1)))) {\n  _loop();\n}'],['ripeti fino quando ⬡','while(!(ultrasonic_3.distanceCm() < 10)) {\n  _loop();\n  \n}'],['mentre ⬡ ripete','while(ultrasonic_3.distanceCm() > 10) {\n  _loop();\n  \n}'],['conteggio con i da 0 a 4 per passo 1 ripetizione','for(i = 0; i <= 4; i += 1) {\n  \n  _loop();\n}'],['pausa','break;'],['continua','continue;'],['Fermare tutti','motor_9.run(0);\nmotor_10.run(0);\nwhile(1) _loop();']]],
+ ['op','Operatori',[['( ) + ( )','(a + b)'],['( ) - ( )','(a - b)'],['( ) * ( )','(a * b)'],['( ) / ( )','(a / b)'],['numero a caso tra 1 e 10','random(1, (10) + 1)'],['( ) > 50','(x) > (50)'],['( ) < 50','(x) < (50)'],['( ) = 50','(x) == (50)'],['⬡ e ⬡','(a) && (b)'],['⬡ o ⬡','(a) || (b)'],['non ⬡','!(a)'],['unione di banana e mela','(String("banana") + String("mela"))'],['lettera 1 di mela','String("mela").charAt(1 - 1)'],['lunghezza di mela','String("mela").length()'],['mela contiene a ?','(String("mela").indexOf(String("a")) != -1)'],['resto della divisione di ( ) diviso ( )','fmod(a, b)'],['arrotonda ( )','round(x)'],['valore assoluto (modulo) di ( )','abs(x)']]],
+ ['var','Variabili',[['crea la variabile (in cima, fuori dalle funzioni)','float variabile = 0;'],['porta variabile a 0','variabile = 0;'],['cambia variabile di 1','variabile += 1;']]],
+ ['proc','Miei blocchi',[['definisci blocco','void mio_blocco() {\n  \n}'],['blocco','mio_blocco();']]],
+ ['sim','Extra simulatore',[['muovi avanti di 40 cm','sim_forward_cm(40); // solo nel simulatore'],['gira a destra di 90 gradi','sim_turn_right(90); // solo nel simulatore'],['sul traguardo?','sim_goal()'],['mostra nella console','Serial.println(x);']]]];
+function renderHints(q=''){q=q.trim().toLowerCase();let h='';
+  for(const[k,name,items]of HINTS){const it=items.filter(([b,c])=>!q||b.toLowerCase().includes(q)||c.toLowerCase().includes(q)||name.toLowerCase().includes(q));if(!it.length)continue;
+    h+=`<h3><i style="background:${COL[k]}"></i>${esc(name)}</h3>`;
+    for(const[b,c]of it)h+=`<button class="hi" data-code="${esc(c).replace(/"/g,'&quot;')}"><span class="blkchip" style="background:${COL[k]}">${esc(b)}</span><code>${esc(c)}</code></button>`}
+  $('hlist').innerHTML=h||'<p class="hint">Nessun blocco trovato.</p>'}
+$('hlist').addEventListener('click',e=>{const b=e.target.closest('.hi');if(b)insertSnippet(b.dataset.code)});
+$('hq').addEventListener('input',e=>renderHints(e.target.value));
+renderHints();
+$('b2p').onclick=()=>{const prev=pyEl.value;setPy(genC(ws));log('Ho convertito i blocchi in Arduino C.','sys',['Ripristina il codice di prima',()=>setPy(prev)])};
+function exC(k){const w=new Blockly.Workspace();Blockly.serialization.workspaces.load(EX[k](),w);const c=genC(w);w.dispose();return c}
+
+/* ---------- esecuzione dell'Arduino C nel simulatore (traduzione in JavaScript) ---------- */
+const CT='(?:const\\s+)?(?:unsigned\\s+|signed\\s+)?(?:void|int|float|double|long(?:\\s+long)?|short|bool|boolean|char|byte|String|word|size_t|uint8_t|int8_t|uint16_t|int16_t|uint32_t|int32_t)\\s*\\*?';
+function matchClose(s,i,open,close,dir=1){let d=0;for(let j=i;j>=0&&j<s.length;j+=dir){if(s[j]===open)d++;else if(s[j]===close){d--;if(d===0)return j}}return -1}
+function addTicks(s){const ms=[...s.matchAll(/\b(while|for|do)\b/g)];
+  for(let q=ms.length-1;q>=0;q--){const m=ms[q];let j=m.index+m[0].length;
+    if(m[1]==='do'){while(/\s/.test(s[j]))j++;if(s[j]==='{')s=s.slice(0,j+1)+' await __tick();'+s.slice(j+1);continue}
+    while(/\s/.test(s[j]))j++;if(s[j]!=='(')continue;const pe=matchClose(s,j,'(',')');if(pe<0)continue;
+    if(m[1]==='while'){let k=m.index-1;while(k>=0&&/\s/.test(s[k]))k--;if(s[k]==='}'){const ob=matchClose(s,k,'}','{',-1);if(ob>0&&/\bdo\s*$/.test(s.slice(0,ob)))continue}}
+    let k=pe+1;while(/\s/.test(s[k]))k++;
+    if(s[k]==='{')s=s.slice(0,k+1)+' await __tick();'+s.slice(k+1);
+    else if(s[k]===';')s=s.slice(0,k)+'{ await __tick(); }'+s.slice(k+1);
+    else{let d=0,e=k;for(;e<s.length;e++){const c=s[e];if(c==='('||c==='{'||c==='[')d++;else if(c===')'||c==='}'||c===']')d--;else if(c===';'&&d===0)break}
+      s=s.slice(0,k)+'{ await __tick(); '+s.slice(k,e+1)+' }'+s.slice(e+1)}}
+  return s}
+const NOAWAIT=new Set(['if','while','for','switch','return','function','catch','typeof','sizeof','do','else','new']);
+function transpileC(src){const keep=[];
+  let s=src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g,m=>{if(m[0]==='/')return m.replace(/[^\n]/g,'');keep.push(m);return'\u0001'+(keep.length-1)+'\u0002'});
+  s=s.replace(/^[ \t]*#define\s+(\w+)\s+(.+)$/gm,'const $1 = $2;').replace(/^[ \t]*#.*$/gm,'');
+  s=s.replace(/\b(static|volatile|inline|register|extern)\b\s*/g,'').replace(/\.c_str\(\)/g,'').replace(/\.length\(\)/g,'.length').replace(/\.toInt\(\)/g,'.__toInt()').replace(/\.toFloat\(\)/g,'.__toFloat()').replace(/\bNULL\b/g,'null');
+  s=s.replace(/^(\s*)(Me\w+|Servo)\s+(\w+)\s*(?:\(([^;]*)\))?\s*;/gm,(m,a,cls,name,args)=>`${a}const ${name} = __mk("${cls}"${args&&args.trim()?', '+args:''});`);
+  s=s.replace(new RegExp('^\\s*'+CT+'\\s+\\w+\\s*\\([^)]*\\)\\s*;','gm'),'');
+  s=s.replace(new RegExp('(^|[;}\\s])'+CT+'\\s+(\\w+)\\s*\\(([^)]*)\\)\\s*\\{','g'),(m,pre,name,params)=>{const ps=params.split(',').map(p=>p.trim()).filter(p=>p&&p!=='void').map(p=>{const q=p.match(/(\w+)\s*(?:\[\s*\])?\s*(=\s*.+)?$/);return q?q[1]+(q[2]?' '+q[2]:''):p});return`${pre}async function ${name}(${ps.join(', ')}) {`});
+  s=s.replace(new RegExp(CT+'\\s+(\\w+)\\s*\\[\\s*(\\w*)\\s*\\]\\s*(=\\s*\\{([^}]*)\\})?','g'),(m,name,size,init,vals)=>init!==undefined?`let ${name} = [${vals}]`:`let ${name} = new Array(${size||0}).fill(0)`);
+  s=s.replace(/\((?:int|long|short|byte|unsigned\s+int|unsigned\s+long)\)\s*([\w.]+(?:\([^()]*\))?|\([^()]*\))/g,'Math.trunc($1)').replace(/\((?:float|double)\)\s*/g,'');
+  s=s.replace(new RegExp('(^|[;{}(,\\s])'+CT+'\\s+(?=[A-Za-z_]\\w*\\s*(?:=|;|,|\\)))','g'),'$1let ');
+  s=s.replace(/\blet\s+([^;]*);/g,(m,body)=>/[([{]/.test(body)?m:'let '+body.split(',').map(p=>/=/.test(p)?p:p.trim()+' = 0').join(', ')+';');
+  s=addTicks(s);
+  s=s.replace(/(^|[^\w.$])([A-Za-z_$][\w$]*(?:\s*\.\s*[A-Za-z_$][\w$]*)*)\s*\(/g,(m,pre,name,off,str)=>{const first=name.split('.')[0].trim();if(NOAWAIT.has(first))return m;if(/(function|new)\s*$/.test(str.slice(0,off+pre.length)))return m;return`${pre}await ${name}(`});
+  s=s.replace(/\u0001(\d+)\u0002/g,(m,i)=>keep[+i]);
+  return s}
+/* oggetti della libreria Makeblock simulati */
+let ledPend=['#000000','#000000'],serialBuf='';
+const toHex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(num(v)))).toString(16).padStart(2,'0')).join('');
+const IRCODE={A:0x45,B:0x46,C:0x47,D:0x44,E:0x43,F:0x0D,UP:0x40,DOWN:0x19,LEFT:0x07,RIGHT:0x09,SETTING:0x15,0:0x16,1:0x0C,2:0x18,3:0x5E,4:0x08,5:0x1C,6:0x5A,7:0x42,8:0x52,9:0x4A};
+const IRKEY=Object.fromEntries(Object.entries(IRNAME).map(([k,n])=>[IRCODE[n],k]));
+const CLS={
+ MeDCMotor:class{constructor(p){this.p=num(p)}run(v){rb.task=null;v=num(v);if(this.p===9)rb.ml=-v;else if(this.p===10)rb.mr=v}stop(){this.run(0)}},
+ MeUltrasonicSensor:class{distanceCm(){return api.dist()}distanceInch(){return api.dist()/2.54}},
+ MeLineFollower:class{readSensors(){return api.line()}readSensor1(){return lineSensors().L?0:1}readSensor2(){return lineSensors().R?0:1}},
+ MeRGBLed:class{setColor(i,r,g,b){const c=toHex(r,g,b);i=num(i);if(i===0||i===2)ledPend[0]=c;if(i===0||i===1)ledPend[1]=c}setColorAt(i,r,g,b){this.setColor(num(i)===0?1:2,r,g,b)}show(){rb.led=[...ledPend]}fillPixelsBak(){}setpin(){}},
+ MeBuzzer:class{async tone(f,ms){const t=num(ms)/1000;beep(num(f),t);await api.wait(t)}noTone(){}},
+ MeLightSensor:class{read(){return api.light()}},
+ MeIR:class{begin(){}loop(){}keyPressed(c){const k=IRKEY[num(c)];return k?irDown.has(k):false}sendString(s){api.irSend(s)}getString(){return irMsg}},
+ MeLEDMatrix:class{setBrightness(){}setColorIndex(){}clearScreen(){panel.fill(0)}drawStr(x,y,s){panelText(s,x,num(y)-7)}showNum(n){api.pNum(n)}showClock(h,m){api.pTime(h,m)}
+   drawBitmap(x,y,w,a){panel.fill(0);for(let c=0;c<num(w);c++){const by=num(a&&a[c]);for(let r=0;r<8;r++)if((by>>(7-r))&1){const X=c+Math.round(num(x)),Y=r+Math.round(num(y));if(X>=0&&X<16&&Y>=0&&Y<8)panel[Y*16+X]=1}}}}};
+const generic=new Proxy({},{get:()=>()=>0});
+const fmtC=x=>typeof x==='number'&&!Number.isInteger(x)?x.toFixed(2):String(x);
+const CENV={__tick:()=>api.tick(),__mk:(c,...a)=>CLS[c]?new CLS[c](...a):generic,
+ delay:ms=>api.wait(num(ms)/1000),delayMicroseconds:()=>api.tick(),millis:()=>Math.floor(simT*1000),micros:()=>Math.floor(simT*1e6),
+ random:(a,b)=>b===undefined?Math.floor(Math.random()*num(a)):Math.floor(num(a)+Math.random()*(num(b)-num(a))),randomSeed(){},
+ map:(x,a,b,c,d)=>Math.trunc((x-a)*(d-c)/(b-a)+c),constrain:(x,a,b)=>Math.min(Math.max(x,a),b),
+ abs:Math.abs,fabs:Math.abs,min:Math.min,max:Math.max,pow:Math.pow,sqrt:Math.sqrt,sq:x=>x*x,sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,atan2:Math.atan2,log:Math.log,log10:Math.log10,exp:Math.exp,floor:Math.floor,ceil:Math.ceil,round:Math.round,fmod:(a,b)=>a%b,
+ PI:Math.PI,HALF_PI:Math.PI/2,TWO_PI:2*Math.PI,DEG_TO_RAD:Math.PI/180,RAD_TO_DEG:180/Math.PI,HIGH:1,LOW:0,INPUT:0,OUTPUT:1,INPUT_PULLUP:2,M1:9,M2:10,PointOn:1,PointOff:0,
+ A0:'A0',A1:'A1',A2:'A2',A3:'A3',A6:'A6',A7:'A7',PORT_1:1,PORT_2:2,PORT_3:3,PORT_4:4,
+ analogRead:p=>p==='A7'?(btnDown?0:1023):512,digitalRead:()=>0,pinMode(){},digitalWrite(){},analogWrite(){},
+ Serial:{begin(){},print(x=''){serialBuf+=fmtC(x)},println(x=''){log(serialBuf+fmtC(x));serialBuf=''},available:()=>0,read:()=>-1},
+ sim_forward_cm:c=>api.go('F',c),sim_backward_cm:c=>api.go('B',c),sim_turn_right:d=>api.turn('R',d),sim_turn_left:d=>api.turn('L',d),sim_goal:()=>api.goal(),
+ ...Object.fromEntries(Object.entries(IRCODE).map(([k,v])=>['IR_BUTTON_'+k,v]))};
+try{Object.defineProperty(String.prototype,'__toInt',{value(){return parseInt(this)||0}});Object.defineProperty(String.prototype,'__toFloat',{value(){return parseFloat(this)||0}})}catch(e){}
+function compileC(src){const js=transpileC(src);const names=Object.keys(CENV);
+  const body=`{\n${js}\nreturn [typeof setup === 'function' ? setup : null, typeof loop === 'function' ? loop : null];\n}`;
+  return{fn:new AF(...names,body),vals:names.map(n=>CENV[n]),js}}
+function cErr(e){let m=e&&e.message||String(e);const r=/^(\w+) is not defined$/.exec(m);if(r)m=`«${r[1]}» non è dichiarato. Controlla di averlo scritto bene o di averlo dichiarato in cima (per esempio «MeUltrasonicSensor ultrasonic_3(3);» oppure «float ${r[1]} = 0;»).`;return m}
+
+/* ---------- avvio e arresto ---------- */
+const AF=Object.getPrototypeOf(async function(){}).constructor;
+let mainP=null;
+function setUI(){$('go').disabled=progOn;$('stop').disabled=!simOn;document.querySelectorAll('[data-tool]:not([data-tool=ruler]),[data-preset],#rot,#clear,[data-ex],#share,#pIdeal,#pReal,#b2p').forEach(b=>b.disabled=simOn);if(simOn&&tool&&tool!=='ruler')setTool(null)}
+function stopAll(msg){const was=simOn||progOn;progOn=false;simOn=false;waiters.forEach(w=>w.rej(STOP));waiters=[];if(rb.task){const t=rb.task;rb.task=null;t.rej(STOP)}rb.ml=rb.mr=0;setUI();if(was&&msg)log(msg,'sys')}
+const PERSIST=k=>k.startsWith('key:')||k.startsWith('button:');
+function checkEnd(){if(!progOn||mainP)return;const running=Object.values(HND).some(l=>l.some(h=>h.run));const persist=Object.keys(HND).some(PERSIST);
+  if(!running&&!persist){progOn=false;setUI();log('Programma terminato a '+fmt(simT)+' s','sys');if(!rb.ml&&!rb.mr)stopAll()}}
+async function start(){
+  try{actx=actx||new AudioContext();actx.resume()}catch(e){}
+  HND={};let main;
+  if(lang==='blk'){
+    if(!ws.getTopBlocks().some(b=>HATS[b.type])){log('Aggiungi un blocco di «Situazioni», per esempio «Quando si avvia mBot(mcore)», e attacca sotto i tuoi blocchi.','err');return}
+    let fn;try{fn=new AF('__m',genCode(ws))}catch(e){log('Errore nel programma: '+e.message,'err');return}
+    main=async()=>{await fn(api);fire('start');fire('flag')};
+  }else{
+    let c;try{c=compileC(pyEl.value)}catch(e){log('Errore di sintassi nel codice Arduino C: '+e.message+'. Controlla parentesi graffe, punti e virgola e virgolette.','err');return}
+    ledPend=['#000000','#000000'];serialBuf='';
+    main=async()=>{const[su,lo]=await c.fn(...c.vals);if(su)await su();if(lo)while(progOn){await lo();await api.tick()}};
+  }
+  resetRobot();acc=0;progOn=true;simOn=true;setUI();log('Avvio ('+(lang==='blk'?'blocchi':'Arduino C')+') — '+new Date().toLocaleTimeString('it-IT'),'sys');
+  mainP=runThread(main);await mainP;mainP=null;checkEnd();
+}
+$('go').onclick=start;
+$('stop').onclick=()=>stopAll('Fermato a '+fmt(simT)+' s');
+$('reset').onclick=()=>{stopAll();resetRobot()};
+$('spd').onchange=e=>speed=Number(e.target.value);
+
+/* ---------- comandi: pulsante, telecomando, tastiera ---------- */
+const obb=$('obb');
+const btnSet=d=>{if(btnDown===d)return;btnDown=d;obb.classList.toggle('on',d);if(progOn)fire(d?'button:pressed':'button:released')};
+obb.addEventListener('pointerdown',e=>{obb.setPointerCapture(e.pointerId);btnSet(true)});obb.addEventListener('pointerup',()=>btnSet(false));obb.addEventListener('pointercancel',()=>btnSet(false));
+obb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();btnSet(true)}});obb.addEventListener('keyup',()=>btnSet(false));
+$('ir').innerHTML=IRK.map(([l,k])=>`<button data-k="${k}" aria-label="Tasto ${esc(l)}">${esc(l==='impostazione'?'⚙':l)}</button>`).join('');
+$('ir').querySelectorAll('button').forEach(b=>{const k=b.dataset.k,on=d=>{b.classList.toggle('on',d);if(d)irDown.add(k);else irDown.delete(k)};
+  b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);on(true)});b.addEventListener('pointerup',()=>on(false));b.addEventListener('pointercancel',()=>on(false))});
+document.addEventListener('keydown',e=>{if(!progOn||e.repeat||e.target.closest('textarea,input,select,[contenteditable]')||e.target.closest('.blocklyWidgetDiv'))return;
+  let k=e.key===' '?'space':e.key.length===1?e.key.toLowerCase():e.key;if((HND['key:'+k]||HND['key:any'])&&k==='space')e.preventDefault();fire('key:'+k);fire('key:any')});
+
+/* ---------- disegno ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');let sc=1;
+function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);sc=cv.width/W}
+const cvRO=new ResizeObserver(fit);cvRO.observe($('fig'));
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function render(){
+  ctx.setTransform(sc,0,0,sc,0,0);ctx.drawImage(floor,0,0,W,H);
+  for(const[x,y]of S.lamps){const g=ctx.createRadialGradient(x,y,0,x,y,70);g.addColorStop(0,'rgba(255,214,10,.45)');g.addColorStop(1,'rgba(255,214,10,0)');ctx.fillStyle=g;ctx.fillRect(x-70,y-70,140,140)}
+  ctx.strokeStyle='#e3e9f2';ctx.lineWidth=.3;ctx.beginPath();for(let x=CELL;x<W;x+=CELL){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=CELL;y<H;y+=CELL){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();
+  for(const g of S.goal){const gx=g%COLS*CELL,gy=Math.floor(g/COLS)*CELL;for(let a=0;a<4;a++)for(let b=0;b<4;b++){ctx.fillStyle=(a+b)%2?'#1d2b3a':'#f4f7fb';ctx.fillRect(gx+a*2.5,gy+b*2.5,2.5,2.5)}}
+  ctx.fillStyle='rgba(10,30,60,.18)';for(let i=0;i<S.walls.length;i++)if(S.walls[i])ctx.fillRect(i%COLS*CELL+1.2,Math.floor(i/COLS)*CELL+1.8,CELL,CELL);
+  for(let i=0;i<S.walls.length;i++)if(S.walls[i]){const x=i%COLS*CELL,y=Math.floor(i/COLS)*CELL;ctx.fillStyle='#3f6ea8';ctx.fillRect(x,y,CELL,CELL);ctx.fillStyle='#5b8cc8';ctx.fillRect(x,y,CELL,2)}
+  for(const[x,y]of S.lamps){ctx.fillStyle='#ffd60a';ctx.strokeStyle='#a07c00';ctx.lineWidth=.6;ctx.beginPath();ctx.arc(x,y,3.2,0,7);ctx.fill();ctx.stroke()}
+  const s=S.start;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a*Math.PI/180);ctx.setLineDash([2,1.5]);ctx.strokeStyle='#ff8a00';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(0,0,RAD+1.5,0,7);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(RAD+4,0);ctx.lineTo(RAD,-3);ctx.lineTo(RAD,3);ctx.fillStyle='#ff8a00';ctx.fill();ctx.restore();
+  if(rb.trail.length>1){ctx.strokeStyle='rgba(255,138,0,.55)';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(...rb.trail[0]);for(const p of rb.trail)ctx.lineTo(...p);ctx.stroke()}
+  const so=sonar(true),ls=lineSensors(),sl=Math.min(so.raw,P.range);
+  ctx.strokeStyle='rgba(76,191,230,.7)';ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(so.sx,so.sy);const ex=so.sx+Math.cos(rb.a)*sl,ey=so.sy+Math.sin(rb.a)*sl;ctx.lineTo(ex,ey);ctx.stroke();ctx.fillStyle='#4cbfe6';ctx.beginPath();ctx.arc(ex,ey,1.2,0,7);ctx.fill();
+  ctx.save();ctx.translate(rb.x,rb.y);ctx.rotate(rb.a);
+  ctx.fillStyle='rgba(0,0,0,.18)';rr(-8,-6+1.2,17,13,2.5);ctx.fill();
+  ctx.fillStyle='#14171c';rr(-5.5,-8.6,8,2.6,1);ctx.fill();rr(-5.5,6,8,2.6,1);ctx.fill();
+  ctx.fillStyle=rb.bumping?'#d64545':'#2d8cf0';rr(-8.5,-6.5,17,13,2.5);ctx.fill();
+  ctx.fillStyle='#7cc0ff';rr(-7,-5,11,10,1.5);ctx.fill();
+  ctx.fillStyle='#0d2f5c';rr(6.5,-4.6,2.6,9.2,.8);ctx.fill();ctx.fillStyle='#d9e1ea';for(const y of[-2.3,2.3]){ctx.beginPath();ctx.arc(8.4,y,1.5,0,7);ctx.fill()}
+  rb.led.forEach((c,i)=>{ctx.fillStyle=c==='#000000'?'#3a4250':c;ctx.beginPath();ctx.arc(2.5,i?3:-3,1.2,0,7);ctx.fill()});
+  ctx.fillStyle=ls.L?'#ff3b30':'#9aa6b4';ctx.beginPath();ctx.arc(6,-1.2,.7,0,7);ctx.fill();ctx.fillStyle=ls.R?'#ff3b30':'#9aa6b4';ctx.beginPath();ctx.arc(6,1.2,.7,0,7);ctx.fill();
+  ctx.restore();
+  if(meas){const[x0,y0,x1,y1]=meas,d=Math.hypot(x1-x0,y1-y0),an=Math.round(Math.atan2(y0-y1,x1-x0)*180/Math.PI);
+    ctx.strokeStyle='#d6336c';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.fillStyle='#d6336c';for(const[x,y]of[[x0,y0],[x1,y1]]){ctx.beginPath();ctx.arc(x,y,1.3,0,7);ctx.fill()}
+    const txt=fmt(d)+' cm · '+an+'°';ctx.font='700 5px Nunito,sans-serif';const tw=ctx.measureText(txt).width,lx=Math.min(W-tw-3,Math.max(1,(x0+x1)/2-tw/2)),ly=Math.max(8,Math.min(H-2,(y0+y1)/2-3));
+    ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(lx-1.5,ly-5.5,tw+3,7.5);ctx.fillStyle='#a3123f';ctx.fillText(txt,lx,ly)}
+  $('rDist').textContent=so.d>=400?'nessuna eco':fmt(so.d)+' cm';$('rLine').textContent=ls.v;$('dL').className=ls.L?'on':'';$('dR').className=ls.R?'on':'';
+  $('rLight').textContent=lightVal(false);$('rTime').textContent=fmt(simT)+' s';$('rBump').textContent=rb.bumps;drawPanel()}
+let last=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(simOn){acc=Math.min(acc+dt*speed,.5);if(!stepping)runSteps()}render()}
+
+/* ---------- editor dello spazio ---------- */
+let tool=null,drawing=null,meas=null,drawingOn=false;
+const HINTTXT={wall:'Trascina per disegnare i muri (un quadretto = 10 cm).',line:'Trascina per tracciare la linea nera (larga 3 cm) per l\'inseguilinea.',goal:'Clicca o trascina sui quadretti del traguardo.',lamp:'Clicca per mettere una lampada: il sensore di luce dà valori più alti quando il robot è vicino.',start:'Clicca dove deve partire il robot; usa «Ruota partenza» per la direzione.',erase:'Trascina per cancellare muri, linee, traguardo e lampade.',ruler:'Trascina per misurare distanza (cm) e angolo (0° = verso destra, positivo in senso antiorario). Funziona anche mentre il robot si muove.'};
+const HINT0='Scegli uno strumento e disegna sull\'arena. Le modifiche sono bloccate mentre il programma gira (tranne il righello).';
+function setTool(t){if(t!=='ruler')meas=null;tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));$('hint').textContent=t?HINTTXT[t]:HINT0;cv.style.cursor=t?'crosshair':'default'}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(tool===b.dataset.tool?null:b.dataset.tool));
+const wpos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+function apply(x,y){if(x<0||y<0||x>=W||y>=H)return;const c=idx(Math.floor(x/CELL),Math.floor(y/CELL));
+  if(tool==='wall'){S.walls[c]=1;S.goal=S.goal.filter(g=>g!==c)}
+  else if(tool==='goal'){if(!S.goal.includes(c)){S.goal.push(c);S.walls[c]=0}}
+  else if(tool==='erase'){S.walls[c]=0;S.goal=S.goal.filter(g=>g!==c);S.lamps=S.lamps.filter(([a,b])=>Math.hypot(a-x,b-y)>6);const n=S.lines.length;S.lines=S.lines.filter(p=>{for(let i=0;i<p.length;i+=2)if(Math.hypot(p[i]-x,p[i+1]-y)<4)return false;return true});if(S.lines.length!==n)redrawFloor()}
+  else if(tool==='line'&&drawing){const p=drawing,l=p.length;if(!l||Math.hypot(p[l-2]-x,p[l-1]-y)>1){p.push(Math.round(x*10)/10,Math.round(y*10)/10);redrawFloor()}}}
+cv.addEventListener('pointerdown',e=>{if(!tool||(simOn&&tool!=='ruler'))return;cv.setPointerCapture(e.pointerId);const[x,y]=wpos(e);
+  if(tool==='ruler'){meas=[x,y,x,y];drawingOn=true;return}
+  if(tool==='start'){S.start={...S.start,x:Math.round(x/2.5)*2.5,y:Math.round(y/2.5)*2.5};resetRobot();save();return}
+  if(tool==='lamp'){if(S.lamps.length>=6)S.lamps.shift();S.lamps.push([Math.round(x),Math.round(y)]);save();return}
+  if(tool==='line'){drawing=[];S.lines.push(drawing)}drawingOn=true;apply(x,y)});
+cv.addEventListener('pointermove',e=>{if(!drawingOn)return;const[x,y]=wpos(e);if(tool==='ruler'&&meas){meas[2]=Math.max(0,Math.min(W,x));meas[3]=Math.max(0,Math.min(H,y))}else apply(x,y)});
+const endDraw=()=>{if(!drawingOn)return;drawingOn=false;if(tool==='ruler')return;if(drawing&&drawing.length<2)S.lines.pop();drawing=null;redrawFloor();save()};
+cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
+$('rot').onclick=()=>{S.start.a=(S.start.a+90)%360;resetRobot();save()};
+$('clear').onclick=()=>{const prev=packScen();setScen(blank());log('Scenario svuotato.','sys',['Annulla',()=>setScen(unpackScen(prev))])};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{setScen(PRESETS[b.dataset.preset]());log('Scenario: '+b.textContent,'sys')});
+
+/* ---------- schede ---------- */
+function showView(v){const prog=v==='prog';$('tProg').setAttribute('aria-selected',String(prog));$('tSpace').setAttribute('aria-selected',String(!prog));$('vProg').hidden=!prog;$('vSpace').hidden=prog;
+  (prog?$('slotProg'):$('slotSpace')).prepend($('arena'));if(prog)setTool(null);else if(!tool)$('hint').textContent=HINT0;if(prog)setTimeout(()=>Blockly.svgResize(ws),0)}
+$('tProg').onclick=()=>showView('prog');$('tSpace').onclick=()=>showView('space');
+function setLang(l,quiet){lang=l;$('lBlk').setAttribute('aria-selected',String(l==='blk'));$('lPy').setAttribute('aria-selected',String(l==='c'));$('paneBlk').hidden=l!=='blk';$('panePy').hidden=l!=='c';$('blkZoom').style.visibility=l==='blk'?'visible':'hidden';
+  if(l==='blk')setTimeout(()=>Blockly.svgResize(ws),0);else highlight();if(!quiet)save()}
+$('lBlk').onclick=()=>setLang('blk');$('lPy').onclick=()=>setLang('c');
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const k=b.dataset.ex,prevS=packScen();
+  if(lang==='blk'){const prevP=Blockly.serialization.workspaces.save(ws);loadProg(EX[k]());setScen(PRESETS[EXSCEN[k]]());log('Caricato l\'esempio a blocchi «'+b.textContent+'» con il suo scenario.','sys',['Ripristina',()=>{loadProg(prevP);setScen(unpackScen(prevS))}])}
+  else{const prev=pyEl.value;setPy(exC(k));setScen(PRESETS[EXSCEN[k]]());log('Caricato l\'esempio Arduino C «'+b.textContent+'» con il suo scenario.','sys',['Ripristina',()=>{setPy(prev);setScen(unpackScen(prevS))}])}});
+
+/* ---------- salvataggio ---------- */
+const packScen=()=>({walls:S.walls.join(''),lines:S.lines.map(p=>p.map(n=>Math.round(n*10)/10)),goal:S.goal,lamps:S.lamps,start:S.start});
+function unpackScen(o){const s=blank();if(typeof o.walls==='string'&&o.walls.length===COLS*ROWS)s.walls=[...o.walls].map(c=>c==='1'?1:0);
+  if(Array.isArray(o.lines))s.lines=o.lines.filter(Array.isArray).map(p=>p.map(Number).filter(Number.isFinite));
+  if(Array.isArray(o.goal))s.goal=o.goal.map(Number).filter(n=>n>=0&&n<COLS*ROWS);
+  if(Array.isArray(o.lamps))s.lamps=o.lamps.filter(a=>Array.isArray(a)&&a.length===2).map(a=>a.map(Number)).slice(0,6);
+  if(o.start)s.start={x:num(o.start.x)||25,y:num(o.start.y)||25,a:num(o.start.a)};return s}
+const project=()=>({v:3,scenario:packScen(),program:Blockly.serialization.workspaces.save(ws),arduino:pyEl.value,lang,params:P,advanced:adv});
+let saveT,booted=false;function save(){if(!booted)return;clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('mbotsim',JSON.stringify(project()))}catch(e){}},400)}
+function setScen(s){S=s;redrawFloor();resetRobot();save()}
+function loadProg(p){p=JSON.parse(JSON.stringify(p));mig(p);ws.clear();Blockly.serialization.workspaces.load(p,ws)}
+ws.addChangeListener(e=>{if(!e.isUiEvent)save()});
+$('share').title='Salva, carica, esporta e importa per mBlock';$('share').onclick=()=>{$('ta').value=JSON.stringify(project());$('dmsg').textContent='';$('dlg').style.display='grid';$('ta').focus();$('ta').select()};
+$('close').onclick=()=>$('dlg').style.display='none';
+$('dlg').addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').style.display='none'});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('ta').value);$('dmsg').textContent='Copiato.'}catch(e){$('ta').select();$('dmsg').textContent='Seleziona il testo e copialo con Ctrl+C.'}};
+$('load').onclick=()=>{try{const o=JSON.parse($('ta').value);if(o.program)loadProg(o.program);if(typeof o.arduino==='string')setPy(o.arduino);if(o.params)setP(o.params);if(o.advanced!==undefined)setAdv(!!o.advanced);if(o.scenario)setScen(unpackScen(o.scenario));if(o.lang)setLang(o.lang==='c'?'c':'blk');$('dmsg').textContent='Progetto caricato.';log('Progetto caricato dal testo.','sys')}catch(e){$('dmsg').textContent='Testo non valido: '+e.message}};
+
+/* ---------- esporta / importa progetti mBlock 5 (.mblock) ---------- */
+const JSZIP_URL='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('impossibile caricare '+src));document.head.append(s)})}
+let jszipP=null;const ensureZip=()=>jszipP||(jszipP=loadScript(JSZIP_URL).catch(e=>{jszipP=null;throw e}));
+const SBC='!#%()*+,-./:;=?@[]^_`{|}~ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+const sbId=()=>Array.from({length:20},()=>SBC[Math.floor(Math.random()*SBC.length)]).join('');
+const inv=o=>Object.fromEntries(Object.entries(o).map(([a,b])=>[b,a]));
+const MC='mcore.mcore_';
+const KEYMAP=Object.fromEntries(KEYS.map(([,k])=>[k,{space:'space',ArrowUp:'up arrow',ArrowDown:'down arrow',ArrowLeft:'left arrow',ArrowRight:'right arrow',any:'any'}[k]||k]));
+const IRMAP=Object.fromEntries(IRK.map(([,k])=>[k,String(IRCODE[IRNAME[k]])]));
+const LEDP={B:'0',R:'1',L:'2'},PORTX={0:'6',1:'1',2:'2',3:'3',4:'4'};
+const P_=['PORT'],TM=['TIME',4];
+const SPEC={
+ mb_flag:{op:'event_whenflagclicked'},mb_start:{op:MC+'when_board_launch'},
+ mb_onbutton:{op:MC+'when_board_button',f:{ST:['IS_PRESS',{pressed:'0',released:'1'}]}},
+ mb_onkey:{op:'event_whenkeypressed',f:{K:['KEY_OPTION',KEYMAP]}},
+ mb_pimg_t:{op:MC+'show_face_time',f:{PORT:P_,IMG:['FACE_PANEL','img']},in:{T:TM}},
+ mb_pimg:{op:MC+'show_face',f:{PORT:P_,IMG:['FACE_PANEL','img']}},
+ mb_pimg_xy:{op:MC+'show_face_position',f:{PORT:P_,IMG:['FACE_PANEL','img']},in:{X:['X',4],Y:['Y',4]}},
+ mb_ptxt:{op:MC+'show_text',f:{PORT:P_},in:{TXT:['TEXT',10]}},
+ mb_ptxt_xy:{op:MC+'show_text_position',f:{PORT:P_},in:{TXT:['TEXT',10],X:['X',4],Y:['Y',4]}},
+ mb_pnum:{op:MC+'show_number',f:{PORT:P_},in:{N:['NUMBER',4]}},
+ mb_ptime:{op:MC+'show_time',f:{PORT:P_},in:{H:['NUMBER1',4],M:['NUMBER2',4]}},
+ mb_pclear:{op:MC+'show_face_off',f:{PORT:P_}},
+ mb_led_t:{op:MC+'show_led_time',f:{W:['LED_POSTION',LEDP],C:['@COLOR']},in:{T:TM}},
+ mb_led:{op:MC+'show_led',f:{W:['LED_POSTION',LEDP],C:['@COLOR']}},
+ mb_led_rgb:{op:MC+'show_led_rgb',f:{W:['LED_POSTION',LEDP]},in:{R:['R',4],G:['G',4],B:['B',4]}},
+ mb_tone:{op:MC+'sound_play_note',f:{N:['NOTE','note']},in:{B:['BEAT',4]}},
+ mb_freq:{op:MC+'sound_play_hz',in:{F:['HZ',4],T:TM}},
+ mb_fwd_t:{op:MC+'forward_time',in:{P:['POWER',4],T:TM}},mb_bwd_t:{op:MC+'backward_time',in:{P:['POWER',4],T:TM}},
+ mb_left_t:{op:MC+'turnleft_time',in:{P:['POWER',4],T:TM}},mb_right_t:{op:MC+'turnright_time',in:{P:['POWER',4],T:TM}},
+ mb_move:{op:MC+'move',f:{D:['MOVE_DIRECTION',{F:'1',B:'2',L:'3',R:'4'}]},in:{P:['POWER',4]}},
+ mb_wheels:{op:MC+'move_wheel_speed',in:{L:['POWER_LEFT',4],R:['POWER_RIGHT',4]}},
+ mb_stop:{op:MC+'move_stop'},
+ mb_light:{op:MC+'detect_external_light',f:{PORT:['PORT',PORTX]}},
+ mb_dist:{op:MC+'detect_external_ultrasonic',f:{PORT:P_}},
+ mb_line:{op:MC+'detect_external_linefollower',f:{PORT:P_}},
+ mb_detect:{op:MC+'event_external_linefollower',f:{PORT:P_,S:['LINEFOLLOW_STATE',{L:'2',R:'1',A:'3',N:'0'}],C:['BLACK_WHITE',{B:'0',W:'1'}]}},
+ mb_button:{op:MC+'event_board_button_pressed',f:{ST:['OPTION',{pressed:'0',released:'1'}]}},
+ mb_ir:{op:MC+'event_ir_remote',f:{K:['REMOTE_KEY',IRMAP]}},
+ mb_irsend:{op:MC+'send_ir',in:{M:['MESSAGE',10]}},mb_irrecv:{op:MC+'detect_ir'},mb_timer:{op:MC+'detect_timer'},mb_rtimer:{op:MC+'reset_timer'},
+ mb_wait:{op:'control_wait',in:{T:['DURATION',4]}},
+ mb_repeat:{op:'control_repeat',in:{N:['TIMES',4]},st:{DO:'SUBSTACK'}},
+ mb_forever:{op:'control_forever',st:{DO:'SUBSTACK'}},
+ mb_if:{op:'control_if',b:{C:'CONDITION'},st:{DO:'SUBSTACK'}},
+ mb_ifelse:{op:'control_if_else',b:{C:'CONDITION'},st:{DO:'SUBSTACK',ELSE:'SUBSTACK2'}},
+ mb_until:{op:'control_wait_until',b:{C:'CONDITION'}},
+ mb_repeat_until:{op:'control_repeat_until',b:{C:'CONDITION'},st:{DO:'SUBSTACK'}},
+ mb_while:{op:'control_if_repeat_new',b:{C:'CONDITION'},st:{DO:'SUBSTACK'}},
+ mb_for:{op:'control_for_new',f:{VAR:['VARIABLE','var']},in:{A:['start',4],B:['end',4],S:['step',4]},st:{DO:'SUBSTACK'}},
+ mb_break:{op:'control_break_new'},mb_continue:{op:'control_continue_new'},
+ mb_stopall:{op:'control_stop',f:{W:['STOP_OPTION',{all:'all',this:'this script'}]},mut:{tagName:'mutation',children:[],hasnext:'false'}},
+ mb_add:{op:'operator_add',in:{A:['NUM1',4],B:['NUM2',4]}},mb_sub:{op:'operator_subtract',in:{A:['NUM1',4],B:['NUM2',4]}},
+ mb_mul:{op:'operator_multiply',in:{A:['NUM1',4],B:['NUM2',4]}},mb_div:{op:'operator_divide',in:{A:['NUM1',4],B:['NUM2',4]}},
+ mb_random:{op:'operator_random',in:{A:['FROM',4],B:['TO',4]}},
+ mb_gt:{op:'operator_gt',in:{A:['OPERAND1',4],B:['OPERAND2',4]}},mb_lt:{op:'operator_lt',in:{A:['OPERAND1',4],B:['OPERAND2',4]}},mb_eq:{op:'operator_equals',in:{A:['OPERAND1',10],B:['OPERAND2',10]}},
+ mb_and:{op:'operator_and',b:{A:'OPERAND1',B:'OPERAND2'}},mb_or:{op:'operator_or',b:{A:'OPERAND1',B:'OPERAND2'}},mb_not:{op:'operator_not',b:{A:'OPERAND'}},
+ mb_join:{op:'operator_join',in:{A:['STRING1',10],B:['STRING2',10]}},mb_letter:{op:'operator_letter_of',in:{A:['LETTER',4],B:['STRING',10]}},
+ mb_len:{op:'operator_length',in:{A:['STRING',10]}},mb_contains:{op:'operator_contains',in:{A:['STRING1',10],B:['STRING2',10]}},
+ mb_mod:{op:'operator_mod',in:{A:['NUM1',4],B:['NUM2',4]}},mb_round:{op:'operator_round',in:{A:['NUM',4]}},
+ mb_mathop:{op:'operator_mathop',f:{OP:['OPERATOR']},in:{A:['NUM',4]}},
+ variables_set:{op:'data_setvariableto',f:{VAR:['VARIABLE','var']},in:{VALUE:['VALUE',10]}},
+ math_change:{op:'data_changevariableby',f:{VAR:['VARIABLE','var']},in:{DELTA:['VALUE',4]}}};
+const TEXTIN=new Set(['mb_ptxt:TXT','mb_ptxt_xy:TXT','mb_irsend:M','mb_join:A','mb_join:B','mb_letter:B','mb_len:A','mb_contains:A','mb_contains:B']);
+const REV={};for(const[t,sp]of Object.entries(SPEC))if(!REV[sp.op])REV[sp.op]=t;REV.event_whenflagclicked='mb_flag';
+const faceBits=n=>{const im=IMGS[n]||IMGS.occhi;let s='';for(let c=0;c<16;c++)for(let r=0;r<8;r++)s+=im[r][c]==='#'?'1':'0';return s};
+const nearestImg=bits=>{let best='occhi',bd=1e9;for(const k of Object.keys(IMGS)){const f=faceBits(k);let d=0;for(let i=0;i<128;i++)if(f[i]!==String(bits)[i])d++;if(d<bd){bd=d;best=k}}return[best,bd]};
+const nearestNote=f=>{let best='C4',bd=1e9;for(const[k,v]of Object.entries(NOTES)){const d=Math.abs(v-num(f));if(d<bd){bd=d;best=k}}return best};
+const BLANK_SVG='<svg width="2" height="2" viewBox="-1 -1 2 2" xmlns="http://www.w3.org/2000/svg"/>';
+const MCORE_SVG='<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2" viewBox="-0.5 -0.5 2 2"><path fill="none" d="M0 0h1v1H0z" stroke-width="1"/></svg>';
+
+/* simulatore → mBlock */
+function toMblock(){
+  const json=Blockly.serialization.workspaces.save(ws),tops=(json.blocks&&json.blocks.blocks)||[];
+  const varName={};(json.variables||[]).forEach(v=>varName[v.id]=v.name);
+  const blocks={},bcasts={},warn=new Set(),procs={},paramIds=new Set();let procParams=null;
+  const bid=m=>{for(const[k,v]of Object.entries(bcasts))if(v===m)return k;const k=sbId();bcasts[k]=m;return k};
+  const primOf=(inp,pt)=>{const sh=inp&&inp.shadow;const v=sh&&sh.fields?(sh.fields.NUM??sh.fields.TEXT??''):'';return[pt,String(v)]};
+  function valueInput(inp,pt,parent){const p=primOf(inp,pt),blk=inp&&inp.block;if(!blk)return[1,p];
+    if(blk.type==='math_number'||blk.type==='text')return[1,[pt,String(blk.fields.NUM??blk.fields.TEXT??'')]];
+    if(blk.type==='variables_get'){const id=blk.fields.VAR.id;if(procParams&&procParams.has(id)){const a=sbId();blocks[a]={opcode:'argument_reporter_string_number',next:null,parent,inputs:{},fields:{VALUE:[varName[id],null]},shadow:false,topLevel:false};return[3,a,p]}return[3,[12,varName[id],id],p]}
+    const c=convOne(blk,parent,null);return c?[3,c,p]:[1,p]}
+  function convStack(b,parent,top){let prev=null,first=null;while(b){const id=convOne(b,prev||parent,!prev?top:null);if(id){if(prev)blocks[prev].next=id;else first=id;prev=id}b=b.next&&b.next.block}return first}
+  function convOne(b,parent,top){
+    const id=sbId(),o={opcode:'',next:null,parent:parent||null,inputs:{},fields:{},shadow:false,topLevel:!!top};if(top){o.x=Math.round(top.x||0);o.y=Math.round(top.y||0)}
+    const ins=b.inputs||{},fl=b.fields||{};
+    if(b.type==='mb_onmsg'){o.opcode='event_whenbroadcastreceived';o.fields.BROADCAST_OPTION=[fl.M,bid(fl.M)];blocks[id]=o;return id}
+    if(b.type==='mb_bcast'||b.type==='mb_bcastw'){o.opcode=b.type==='mb_bcast'?'event_broadcast':'event_broadcastandwait';o.inputs.BROADCAST_INPUT=[1,[11,fl.M,bid(fl.M)]];blocks[id]=o;return id}
+    if(b.type==='procedures_callnoreturn'){const P=procs[b.extraState&&b.extraState.name];if(!P){warn.add('chiamata a un blocco senza definizione');return null}
+      o.opcode='procedures_call';o.mutation={tagName:'mutation',children:[],proccode:P.proccode,argumentids:JSON.stringify(P.argIds),warp:'false'};blocks[id]=o;
+      P.argIds.forEach((a,i)=>{o.inputs[a]=valueInput(ins['ARG'+i],10,id)});return id}
+    if(b.type==='procedures_defnoreturn'){const P=procs[fl.NAME],pid=sbId();o.opcode='procedures_definition';o.inputs.custom_block=[1,pid];blocks[id]=o;
+      blocks[pid]={opcode:'procedures_prototype',next:null,parent:id,inputs:{},fields:{},shadow:true,topLevel:false,mutation:{tagName:'mutation',children:[],proccode:P.proccode,argumentids:JSON.stringify(P.argIds),argumentnames:JSON.stringify(P.names),argumentdefaults:JSON.stringify(P.names.map(()=>'')),warp:'false'}};
+      P.argIds.forEach((a,i)=>{const r=sbId();blocks[r]={opcode:'argument_reporter_string_number',next:null,parent:pid,inputs:{},fields:{VALUE:[P.names[i],null]},shadow:true,topLevel:false};blocks[pid].inputs[a]=[1,r]});
+      procParams=new Set(P.ids);const first=convStack(ins.STACK&&ins.STACK.block,id,null);if(first)o.next=first;procParams=null;return id}
+    const sp=SPEC[b.type];if(!sp){warn.add(b.type);return null}
+    o.opcode=sp.op;blocks[id]=o;if(sp.mut)o.mutation={...sp.mut};
+    for(const[bf,[sf,map]]of Object.entries(sp.f||{})){const v=fl[bf];
+      if(sf==='@COLOR')o.inputs.COLOR=[1,[9,String(v||'#ff0000')]];
+      else if(map==='var'){const vid=v&&v.id;o.fields[sf]=[varName[vid]||'i',vid||null]}
+      else if(map==='img')o.fields[sf]=[faceBits(v),null];
+      else if(map==='note')o.fields[sf]=[String(NOTES[v]||262),null];
+      else o.fields[sf]=[String(map?(map[v]??v):v),null]}
+    for(const[bi,[si,pt]]of Object.entries(sp.in||{}))o.inputs[si]=valueInput(ins[bi],pt,id);
+    for(const[bi,si]of Object.entries(sp.b||{})){const blk=ins[bi]&&ins[bi].block;if(blk){const c=convOne(blk,id,null);if(c)o.inputs[si]=[2,c]}}
+    for(const[bi,si]of Object.entries(sp.st||{})){const blk=ins[bi]&&ins[bi].block;if(blk){const c=convStack(blk,id,null);if(c)o.inputs[si]=[2,c]}}
+    return id}
+  for(const t of tops)if(t.type==='procedures_defnoreturn'){const ps=(t.extraState&&t.extraState.params)||[];ps.forEach(p=>paramIds.add(p.id));
+    procs[t.fields.NAME]={proccode:t.fields.NAME+ps.map(()=>' %s').join(''),argIds:ps.map(()=>sbId()),names:ps.map(p=>p.name),ids:ps.map(p=>p.id)}}
+  const ordered=[...tops.filter(t=>t.type==='procedures_defnoreturn'),...tops.filter(t=>t.type!=='procedures_defnoreturn')];
+  for(const t of ordered){if(t.type==='variables_get')continue;convStack(t,null,{x:t.x,y:t.y})}
+  const vars={};(json.variables||[]).forEach(v=>{if(!paramIds.has(v.id))vars[v.id]=[v.name,0]});
+  const costume=(name,id,cx,cy)=>({name,bitmapResolution:1,dataFormat:'svg',assetId:id,md5ext:id+'.svg',rotationCenterX:cx,rotationCenterY:cy});
+  const sprite={isStage:false,variables:{},lists:{},broadcasts:{},comments:{},currentCostume:0,sounds:[],volume:100,visible:true,x:0,y:0,size:100,direction:90,draggable:false,rotationStyle:'all around',loadedExtIds:[],editorMode:'block',codes:null};
+  const project={targets:[
+    {isStage:true,name:'Stage',variables:vars,lists:{},broadcasts:bcasts,blocks:{},comments:{},currentCostume:0,costumes:[{name:'backdrop1',dataFormat:'svg',assetId:'cd21514d0531fdffb22204e0ec5ed84a',md5ext:'cd21514d0531fdffb22204e0ec5ed84a.svg',rotationCenterX:240,rotationCenterY:180}],sounds:[],volume:100,layerOrder:0,tempo:60,videoTransparency:50,videoState:'off',textToSpeechLanguage:null},
+    {...sprite,name:'Panda',blocks:{},costumes:[costume('costume1','11111111111111111111111111111111',60,60),costume('costume2','22222222222222222222222222222222',60,60)],layerOrder:1,deviceId:null,codeTypes:[]},
+    {...sprite,name:'mcore',blocks,costumes:[costume('mcore','2982fc8705b563ff942c3eba3cb6358b',47,55)],layerOrder:2,visible:false,deviceId:'mcore',codeTypes:'arduinoc',online:true}],
+   monitors:[],extensions:['mcore-mcore'],meta:{semver:'3.0.0',vm:'2.0.14',agent:navigator.userAgent}};
+  const live=!tops.some(t=>t.type==='mb_start')||tops.some(t=>t.type==='mb_flag');project.targets[2].online=live;
+  const mscratch={spritesState:{'1z%Q1Ef@zxuYed{a_5RB':{id:'1z%Q1Ef@zxuYed{a_5RB',name:'Panda',deviceId:null,codeTypes:['python'],editorMode:'block',isEditing:false},'`Ue^%CeY#bysV.69BLL+':{id:'`Ue^%CeY#bysV.69BLL+',name:'Stage',deviceId:null,codeTypes:['python'],editorMode:'block',isEditing:false},'o`hG.~RkA4JRrkp*%p1D':{id:'o`hG.~RkA4JRrkp*%p1D',name:'mcore',deviceId:'mcore',codeTypes:['arduinoc'],editorMode:'block',online:live,isEditing:true}},extensions:{sprites:{isScratch:false},stage:{isScratch:false},mcore:{isScratch:false,version:'0.4.6'}}};
+  return{project,mscratch,warn}}
+async function buildMblockZip(){await ensureZip();const{project,mscratch,warn}=toMblock();const z=new JSZip();
+  z.file('project.json',JSON.stringify(project));z.file('mscratch.json',JSON.stringify(mscratch));z.file('mblock5',JSON.stringify({version:'5.6.1',createdAt:Date.now()}));
+  z.file('cd21514d0531fdffb22204e0ec5ed84a.svg',BLANK_SVG);z.file('11111111111111111111111111111111.svg',BLANK_SVG);z.file('22222222222222222222222222222222.svg',BLANK_SVG);z.file('2982fc8705b563ff942c3eba3cb6358b.svg',MCORE_SVG);
+  return{blob:await z.generateAsync({type:'blob',compression:'DEFLATE'}),warn}}
+const WARNTXT={start:'«Quando si avvia mBot(mcore)» è diventato «quando cliccato 🏳»: in mBlock, per caricare il programma sul robot, sostituiscilo con «Quando si avvia mBot(mcore)».',sim_go:'«muovi di … cm»',sim_turn:'«gira di … gradi»',sim_goal:'«sul traguardo?»',sim_show:'«mostra nella console»',procedures_defreturn:'blocchi personalizzati che restituiscono un valore',procedures_callreturn:'blocchi personalizzati che restituiscono un valore',procedures_ifreturn:'«se … restituisci»'};
+function saveFile(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+$('mbExp').onclick=async()=>{$('dmsg').textContent='';try{const{blob,warn}=await buildMblockZip();
+    const skipped=[...warn].filter(w=>w!=='start').map(w=>WARNTXT[w]||w);
+    if(warn.has('start'))log(WARNTXT.start,'sys');if(skipped.length)log('Non esportati (non esistono in mBlock): '+[...new Set(skipped)].join(', ')+'.','err');
+    saveFile(blob,'progetto-mbot.mblock');$('dmsg').textContent='File salvato: aprilo in mBlock con File › Apri dal computer.';log('Esportato per mBlock: apri «progetto-mbot.mblock» in mBlock con File › Apri dal computer.','win')}
+  catch(e){$('dmsg').textContent='Esportazione non riuscita: '+(e&&e.message||e)}};
+
+/* mBlock → simulatore */
+function fromProject(pj){const tg=pj.targets.find(t=>t.deviceId==='mcore')||pj.targets.find(t=>!t.isStage&&Object.keys(t.blocks||{}).length);if(!tg)throw new Error('nel file non ci sono blocchi dell\'mBot');
+  const SB=tg.blocks,warn=new Set(),vars=[],seen=new Set();let imgApprox=false;
+  for(const t of pj.targets)if(t.isStage||t===tg)for(const[id,[name]]of Object.entries(t.variables||{}))if(!seen.has(id)){seen.add(id);vars.push({name,id})}
+  const argVar={},procDefs={};
+  const argId=name=>{if(!argVar[name]){const id=sbId();argVar[name]=id;vars.push({name:vars.some(v=>v.name===name)?name+'_arg':name,id})}return argVar[name]};
+  for(const b of Object.values(SB))if(b&&b.opcode==='procedures_prototype'&&b.mutation){const names=JSON.parse(b.mutation.argumentnames||'[]');procDefs[b.mutation.proccode]={name:b.mutation.proccode.replace(/\s*%[sbn]/g,'').trim(),names};names.forEach(argId)}
+  const isNum=v=>String(v).trim()!==''&&isFinite(Number(v));
+  const shadowFor=(prim,text)=>{if(!prim||prim[0]===12||prim[0]===11)return undefined;const v=prim[1]??'';return text||(prim[0]===10&&!isNum(v)&&v!=='')?{type:'text',fields:{TEXT:String(v)}}:{type:'math_number',fields:{NUM:isNum(v)?Number(v):0}}};
+  function inputFrom(si,text){if(!si)return undefined;let blk,prim;
+    if(si[0]===1)prim=si[1];else if(si[0]===2)blk=si[1];else{blk=si[1];prim=si[2]}
+    if(Array.isArray(prim)&&prim[0]===12){blk=prim;prim=null}
+    const r={};const sh=shadowFor(prim,text);if(sh)r.shadow=sh;
+    if(blk){if(Array.isArray(blk)){if(blk[0]===12)r.block={type:'variables_get',fields:{VAR:{id:blk[2]}}}}else{const c=convB(blk);if(c)r.block=c}}
+    return Object.keys(r).length?r:undefined}
+  function convChain(id){let first=null,prev=null;while(id){const c=convB(id);if(c){if(prev)prev.next={block:c};else first=c;prev=c;if(c.__noNext)break}id=SB[id]&&SB[id].next}return first}
+  function convB(id){const s=SB[id];if(!s||Array.isArray(s))return null;const op=s.opcode,F=s.fields||{},I=s.inputs||{};
+    if(op==='event_whenbroadcastreceived')return{type:'mb_onmsg',fields:{M:String((F.BROADCAST_OPTION||['message'])[0])}};
+    if(op==='event_broadcast'||op==='event_broadcastandwait'){const bi=I.BROADCAST_INPUT;let m='message';if(bi){const p=bi[0]===1?bi[1]:bi[2];if(Array.isArray(p))m=p[1];const bl=bi[0]!==1&&SB[bi[1]];if(bl&&bl.fields&&bl.fields.BROADCAST_OPTION)m=bl.fields.BROADCAST_OPTION[0]}
+      return{type:op==='event_broadcast'?'mb_bcast':'mb_bcastw',fields:{M:String(m)}}}
+    if(op==='argument_reporter_string_number'||op==='argument_reporter_boolean')return{type:'variables_get',fields:{VAR:{id:argId(F.VALUE[0])}}};
+    if(op==='procedures_definition'){const pr=SB[I.custom_block&&I.custom_block[1]];const d=pr&&procDefs[pr.mutation.proccode];if(!d){warn.add(op);return null}
+      const out={type:'procedures_defnoreturn',fields:{NAME:d.name},extraState:{params:d.names.map(n=>({name:vars.find(v=>v.id===argVar[n]).name,id:argVar[n]}))}};
+      const body=convChain(s.next);if(body)out.inputs={STACK:{block:body}};out.__noNext=true;return out}
+    if(op==='procedures_call'){const d=procDefs[s.mutation&&s.mutation.proccode];if(!d){warn.add(op);return null}const ids=JSON.parse(s.mutation.argumentids||'[]');
+      const out={type:'procedures_callnoreturn',extraState:{name:d.name,params:d.names.map(n=>vars.find(v=>v.id===argVar[n]).name)},inputs:{}};ids.forEach((a,i)=>{const r=inputFrom(I[a],true);if(r)out.inputs['ARG'+i]=r});return out}
+    const type=REV[op];if(!type){warn.add(op);return null}
+    const sp=SPEC[type],out={type,fields:{},inputs:{}};
+    for(const[bf,[sf,map]]of Object.entries(sp.f||{})){
+      if(sf==='@COLOR'){const c=I.COLOR;const p=c&&(c[0]===1?c[1]:c[2]);out.fields[bf]=p&&p[1]?String(p[1]):'#ff0000';continue}
+      const v=F[sf];if(!v)continue;
+      if(map==='var')out.fields[bf]={id:v[1]};
+      else if(map==='img'){const[n,d]=nearestImg(v[0]);if(d)imgApprox=true;out.fields[bf]=n}
+      else if(map==='note')out.fields[bf]=nearestNote(v[0]);
+      else{const r=map?inv(map)[v[0]]:v[0];if(r!==undefined)out.fields[bf]=r}}
+    for(const[bi,[si]]of Object.entries(sp.in||{})){const r=inputFrom(I[si],TEXTIN.has(type+':'+bi));if(r)out.inputs[bi]=r}
+    for(const[bi,si]of Object.entries(sp.b||{})){const x=I[si];if(x&&typeof x[1]==='string'){const c=convB(x[1]);if(c)out.inputs[bi]={block:c}}}
+    for(const[bi,si]of Object.entries(sp.st||{})){const x=I[si];if(x&&typeof x[1]==='string'){const c=convChain(x[1]);if(c)out.inputs[bi]={block:c}}}
+    if(!Object.keys(out.fields).length)delete out.fields;if(!Object.keys(out.inputs).length)delete out.inputs;return out}
+  const tops=[];
+  for(const[id,s]of Object.entries(SB)){if(Array.isArray(s)||!s.topLevel||s.shadow)continue;const c=convChain(id);if(c){c.x=s.x||0;c.y=s.y||0;tops.push(c)}}
+  const strip=o=>{if(o&&typeof o==='object'){delete o.__noNext;for(const k in o)strip(o[k])}};strip(tops);
+  return{json:{variables:vars,blocks:{languageVersion:0,blocks:tops}},warn,imgApprox}}
+$('mbImpBtn').onclick=()=>$('mbImp').click();
+$('mbImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('dmsg').textContent='';
+  try{await ensureZip();const z=await JSZip.loadAsync(f);const pf=z.file('project.json');if(!pf)throw new Error('non trovo project.json: è davvero un file .mblock?');
+    const{json,warn,imgApprox}=fromProject(JSON.parse(await pf.async('string')));
+    const prev=Blockly.serialization.workspaces.save(ws);loadProg(json);setLang('blk');showView('prog');$('dlg').style.display='none';
+    log('Importato da mBlock: «'+f.name+'».','win',['Ripristina il programma di prima',()=>loadProg(prev)]);
+    if(warn.size)log('Blocchi non riconosciuti e quindi saltati: '+[...warn].join(', ')+'.','err');
+    if(imgApprox)log('Le immagini del pannello LED disegnate a mano sono state sostituite con l\'immagine più simile tra quelle del simulatore.','sys')}
+  catch(err){$('dmsg').textContent='Importazione non riuscita: '+(err&&err.message||err);log('Importazione da mBlock non riuscita: '+(err&&err.message||err),'err')}};
+
+/* ---------- modalità avanzata ---------- */
+const PK=['v50','deg50','mis','mot','dead','son','range'];
+function updInfo(){const t90=90/P.deg50;$('pInfo').textContent='Con questi valori, «vai avanti alla potenza 50 % per 1 secondi» percorre circa '+fmt(P.v50)+' cm e per ruotare di 90° alla potenza 50 % servono circa '+fmt(t90,2)+' s (a potenza diversa i valori cambiano in proporzione). Misura il tuo mBot vero con metro e cronometro e inserisci qui i valori. I nuovi errori delle ruote valgono dal prossimo avvio.'}
+function setP(o,quiet){for(const k of PK){const el=$('p_'+k),n=Number(o[k]);if(Number.isFinite(n))P[k]=Math.max(+el.min,Math.min(+el.max,n));el.value=P[k]}updInfo();if(!quiet)save()}
+function setAdv(on,quiet){adv=on;$('adv').setAttribute('aria-pressed',String(on));$('advCard').hidden=!on;if(!quiet)save()}
+PK.forEach(k=>$('p_'+k).addEventListener('change',e=>setP({...P,[k]:e.target.value})));
+$('pIdeal').onclick=()=>{setP({...IDEAL,v50:P.v50,deg50:P.deg50});resetRobot();log('Modalità ideale: niente errori su motori e sensori.','sys')};
+$('pReal').onclick=()=>{setP({...REAL,v50:P.v50,deg50:P.deg50});resetRobot();log('Modalità realistica: ruote leggermente diverse, rumore sui motori e sui sensori.','sys')};
+$('adv').onclick=()=>{setAdv(!adv);if(adv){showView('prog');$('advCard').scrollIntoView({block:'nearest',behavior:'smooth'})}};
+
+/* ---------- avvio della pagina ---------- */
+setP(P,true);setTool(null);
+let saved=null;try{saved=JSON.parse(localStorage.getItem('mbotsim'))}catch(e){}
+if(saved&&saved.params)setP(saved.params,true);if(saved&&saved.advanced)setAdv(true,true);
+S=saved&&saved.scenario?unpackScen(saved.scenario):presetMaze();redrawFloor();resetRobot();
+let progOk=false;if(saved&&saved.program){try{loadProg(saved.program);progOk=true}catch(e){log('Non sono riuscito a ricaricare il programma a blocchi salvato.','err')}}
+if(!progOk)loadProg(EX.maze());
+pyEl.value=saved&&typeof saved.arduino==='string'?saved.arduino:genC(ws);highlight();
+setLang(saved&&saved.lang==='c'?'c':'blk',true);
+log(saved?'Ripreso il lavoro salvato in questo browser.':'Pronto: premi Avvia per vedere l\'mBot cercare l\'uscita del labirinto con il sensore a ultrasuoni.','sys');
+booted=true;fit();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
