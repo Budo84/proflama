@@ -108,7 +108,7 @@ button{ cursor:pointer; }
 .wsbox .tools{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
 
 /* ---------- blocchi ---------- */
-.blk{ --bc:#3B7DDD; --bt:#fff; position:relative; margin:0 0 9px; touch-action:none; user-select:none; -webkit-user-select:none; }
+.blk{ --bc:#3B7DDD; --bt:#fff; position:relative; margin:0 0 9px; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
 .blk-row{ display:flex; align-items:center; flex-wrap:wrap; gap:6px; background:var(--bc); color:var(--bt); border:4px solid var(--ink); border-radius:14px; padding:7px 10px;
   font-weight:700; font-size:1rem; box-shadow:0 4px 0 var(--ink); min-height:46px; cursor:grab; }
 .blk-row::after{ content:""; position:absolute; left:22px; bottom:-12px; width:28px; height:10px; background:var(--bc); border:4px solid var(--ink); border-top:0; border-radius:0 0 10px 10px; z-index:0; }
@@ -175,6 +175,79 @@ html.calm *{ animation:none !important; transition:none !important; }
   .stagebox{ top:4px; }
   .stagebox svg.stage{ max-height:38vh; }
 }
+
+/* ---------- nuove modalità ---------- */
+.startbox{ max-width:1100px; margin:22px auto 0; padding:16px 20px; }
+.startbox h2{ margin:0 0 4px; font-size:1.3rem; } .startbox p{ margin:0 0 12px; font-weight:500; }
+.startrow{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
+.startrow label{ font-weight:700; min-width:11em; }
+.startrow select{ flex:1 1 220px; min-height:46px; border:4px solid var(--ink); border-radius:14px; padding:0 10px; font:inherit; font-weight:600; background:#fff; color:var(--ink); }
+
+.toy.purple{ --c:#8456E8; } .toy.teal{ --c:#12A39A; }
+.dbg{ display:grid; grid-template-columns:minmax(300px,1.15fr) 1fr; gap:16px; align-items:start; }
+.dbg .stagebox{ position:sticky; top:8px; }
+.dcbox{ padding:14px; } .dcbox .note{ margin:0 0 12px; font-weight:500; }
+.dcards{ display:flex; flex-wrap:wrap; gap:12px 10px; padding:6px 4px 14px; }
+.dwrap{ position:relative; }
+.dcard{ width:62px; height:74px; border:4px solid var(--ink); border-radius:16px; background:#fff; box-shadow:0 5px 0 var(--ink); font-size:1.9rem; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; padding:0; font-family:inherit; }
+.dcard small{ font-size:.75rem; font-weight:700; color:#6B5C8E; } .dcard:active{ transform:translateY(3px); box-shadow:0 2px 0 var(--ink); }
+.dcard.on{ background:#FFD23F; transform:translateY(-4px); }
+.dx{ position:absolute; top:-9px; right:-9px; width:28px; height:28px; border-radius:50%; border:3px solid var(--ink); background:#FF5252; color:#fff; font-weight:800; font-size:1rem; line-height:1; cursor:pointer; padding:0; font-family:inherit; }
+.rd{ max-width:760px; margin:0 auto; padding:16px; }
+.rd-top{ display:flex; gap:12px; align-items:center; } .rd-cat{ width:84px; height:84px; flex:none; }
+.rd-q{ font-size:1.25rem; font-weight:700; line-height:1.35; }
+.rseq{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:16px 0 8px; }
+.rtile{ min-width:62px; height:62px; padding:0 10px; font-size:1.9rem; border:4px solid var(--ink); border-radius:16px; background:#fff; display:grid; place-items:center; font-weight:700; box-shadow:0 4px 0 var(--ink); }
+.rtile.q{ background:#FFD23F; animation:pulse 1.6s ease-in-out infinite; } .rtile.q.ok{ background:#9AF0B4; animation:none; }
+@keyframes pulse{ 50%{ transform:scale(1.07); } }
+.ropts{ display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:14px 0 4px; }
+.ropt{ min-width:84px; min-height:68px; font-size:1.7rem; }
+.ropt.good{ --c:#9AF0B4; } .ropt.miss{ opacity:.4; }
+.mu{ max-width:820px; margin:0 auto; padding:14px; }
+.mband{ display:flex; justify-content:center; gap:18px; margin-bottom:8px; } .mband svg{ width:52px; height:52px; }
+.mband svg.hop{ animation:hop .32s ease-out; } @keyframes hop{ 40%{ transform:translateY(-16px) rotate(-6deg); } }
+.mgrid{ max-width:620px; margin:0 auto 12px; display:grid; grid-template-columns:auto repeat(8,minmax(0,1fr)); gap:6px; align-items:stretch; }
+.mlab{ border:3px solid var(--ink); border-radius:10px; font-weight:700; font-size:.85rem; display:grid; place-items:center; padding:0 8px; color:var(--ink); }
+.mc{ aspect-ratio:1/1; min-height:34px; border:3px solid var(--ink); border-radius:12px; background:#fff; cursor:pointer; padding:0; transition:transform .08s; }
+.mc.on{ background:var(--mc); box-shadow:inset 0 -5px 0 rgba(0,0,0,.18); }
+.mc.now{ outline:4px solid #2B1B4E; outline-offset:2px; transform:scale(1.06); }
+@media (max-width:900px){ .dbg{ grid-template-columns:1fr; } .stagebox svg.stage{ max-height:40vh; } }
+@media (max-width:640px){ .mgrid{ gap:4px; } .mc{ border-width:2px; border-radius:8px; } .mlab{ font-size:.7rem; padding:0 4px; } .rd-q{ font-size:1.05rem; } .rd-cat{ width:64px; height:64px; } }
+
+/* ---------- telefoni e tablet ---------- */
+.pop-body{ max-height:75vh; overflow:auto; }
+@media (max-width:640px){
+  .lv-grid{ width:auto; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .lv{ width:100%; height:auto; aspect-ratio:1/1; font-size:1.15rem; border-width:3px; }
+  .lv small{ font-size:.55rem; }
+}
+@media (orientation:landscape) and (max-height:520px){ .lv-grid{ width:min(80vw,560px); grid-template-columns:repeat(auto-fill,minmax(54px,1fr)); gap:8px; } .lv{ width:54px; height:54px; font-size:1.1rem; } .pop-body{ max-height:62vh; } }
+.modal .box{ max-height:92vh; overflow:auto; }
+@media (max-width:640px){
+  .top .logo span{ font-size:1.02rem; }
+  .toy.small{ padding:4px 10px; font-size:.88rem; }
+  .top{ position:relative; } .bar{ position:relative; } .pop{ position:static; }
+  .pop-body, .pop-body.left{ left:8px; right:8px; min-width:0; max-width:none; top:100%; }
+  .startrow label{ min-width:0; width:100%; }
+  .rseq{ gap:6px; } .rtile{ min-width:52px; height:52px; font-size:1.55rem; }
+  .ropt{ min-width:72px; min-height:60px; font-size:1.5rem; }
+  .dcard{ width:56px; height:68px; }
+}
+@media (orientation:landscape) and (max-height:520px){
+  .top{ padding:3px 10px; gap:6px; flex-wrap:nowrap; } .logo svg{ width:30px; height:30px; } .logo{ font-size:1.05rem; }
+  .nav{ width:auto; order:0; margin-left:6px; flex-wrap:nowrap; overflow-x:auto; padding:2px 2px 6px; }
+  .toy.small{ padding:3px 10px; font-size:.82rem; white-space:nowrap; }
+  .page{ padding:2px 10px 12px; } .bar{ margin:0 0 6px; } .bar h2{ font-size:1.1rem; }
+  .work, .dbg{ grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); }
+  .work .stagebox, .dbg .stagebox{ grid-column:1; grid-row:1 / span 2; order:0; top:4px; position:sticky; }
+  .work .palette, .work .wsbox, .dbg .dcbox{ grid-column:2; }
+  .stagebox svg.stage{ max-height:calc(100vh - 130px); }
+  .speech{ margin-top:6px; padding:6px 10px; min-height:0; }
+  .hero{ padding-top:6px; } .hero .mascot{ width:70px; }
+  .mc{ aspect-ratio:auto; height:30px; min-height:30px; } .mband{ display:none; }
+  .modal .box{ padding:10px 16px; } .modal h2{ font-size:1.4rem; }
+}
+@media (min-width:1500px){ html{ font-size:18px; } }
 </style>
 </head>
 <body>
@@ -277,6 +350,10 @@ html.calm *{ animation:none !important; transition:none !important; }
  <circle cx="50" cy="52" r="3" fill="#2B1B4E"/>
  <path d="M26 58 v22 M74 58 v22" stroke="#8A5A2B" stroke-width="3" opacity=".6"/>
 </symbol>
+<symbol id="s-key" viewBox="0 0 100 100"><g stroke="#2B1B4E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><circle cx="30" cy="34" r="18" fill="#FFD23F"/><circle cx="30" cy="34" r="7" fill="#fff"/><path d="M42 47 L80 85 L90 75 L82 67 L90 59 L80 49 L72 57 L56 41" fill="#FFD23F"/></g><path d="M22 24 q4 -6 10 -6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="s-door" viewBox="0 0 100 100"><rect x="14" y="8" width="72" height="88" rx="30" ry="30" fill="#B5733A" stroke="#2B1B4E" stroke-width="5"/><path d="M50 12 V92 M14 52 H86" stroke="#7A4A22" stroke-width="4"/><rect x="36" y="44" width="28" height="26" rx="6" fill="#FFD23F" stroke="#2B1B4E" stroke-width="4.5"/><circle cx="50" cy="55" r="4" fill="#2B1B4E"/><rect x="48" y="55" width="4" height="10" fill="#2B1B4E"/></symbol>
+<symbol id="s-gate" viewBox="0 0 100 100"><rect x="8" y="16" width="84" height="76" rx="8" fill="#7C4DFF" fill-opacity=".35" stroke="#2B1B4E" stroke-width="5"/><g stroke="#2B1B4E" stroke-width="5" stroke-linecap="round" fill="#C9B3FF"><path d="M30 20 V88 M50 20 V88 M70 20 V88"/></g><path d="M50 30 l5 11 l12 2 l-9 8 l3 12 l-11 -6 l-11 6 l3 -12 l-9 -8 l12 -2 Z" fill="#FFD23F" stroke="#2B1B4E" stroke-width="3.5" stroke-linejoin="round"/></symbol>
+<symbol id="s-portal" viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="38" ry="34" fill="#3B2E8F" stroke="#2B1B4E" stroke-width="5"/><ellipse cx="50" cy="56" rx="27" ry="23" fill="#6E5BFF"/><ellipse cx="50" cy="56" rx="16" ry="12" fill="#B9ECFF"/><path d="M26 56 q12 -22 36 -14 M74 58 q-12 22 -36 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></symbol>
 <symbol id="s-star" viewBox="0 0 100 100"><path d="M50 6 L63 36 L96 38 L70 58 L79 92 L50 73 L21 92 L30 58 L4 38 L37 36 Z" stroke="#2B1B4E" stroke-width="5" stroke-linejoin="round"/></symbol>
 <symbol id="s-cloud" viewBox="0 0 120 60"><path d="M22 52 Q4 52 6 38 Q8 26 24 28 Q26 10 46 12 Q58 0 74 12 Q96 8 98 28 Q116 30 112 42 Q110 52 94 52 Z" fill="#fff" stroke="#2B1B4E" stroke-width="3.6" stroke-linejoin="round"/></symbol>
 <symbol id="s-water" viewBox="0 0 100 100"><rect width="100" height="100" fill="#4FC3F7"/><path d="M10 38 q10 -12 20 0 t20 0 t20 0 M30 72 q10 -12 20 0 t20 0" fill="none" stroke="#BDEBFF" stroke-width="5" stroke-linecap="round"/></symbol>
@@ -288,7 +365,10 @@ html.calm *{ animation:none !important; transition:none !important; }
   </button>
   <nav class="nav" aria-label="Attività">
     <button class="toy small orange" data-go="missions" type="button">🗺️ Missioni</button>
+    <button class="toy small blue" data-go="debug" type="button">🔧 Ripara</button>
+    <button class="toy small purple" data-go="riddles" type="button">🔮 Enigmi</button>
     <button class="toy small pink" data-go="studio" type="button">🎬 Studio</button>
+    <button class="toy small teal" data-go="music" type="button">🎵 Orchestra</button>
     <button class="toy small green" data-go="draw" type="button">🪄 Disegna</button>
   </nav>
   <span class="spacer"></span>
@@ -344,6 +424,48 @@ html.calm *{ animation:none !important; transition:none !important; }
       </svg></div>
       <div class="txt"><h2>🪄 Bacchetta Magica</h2><p>Disegna quadrati, stelle e fiori dando ordini alla bacchetta. La matematica diventa magia!</p><span class="toy green">Disegna ▶</span></div>
     </button>
+    <button class="card act" data-go="debug" type="button">
+      <div class="pic"><svg viewBox="0 0 300 150" aria-hidden="true"><rect width="300" height="150" fill="#CFE8FF"/><rect y="96" width="300" height="54" fill="#7ED957"/><rect y="96" width="300" height="5" fill="#5FC443"/>
+        <g transform="translate(16 40)"><svg width="90" height="90" viewBox="0 0 100 100"><use href="#s-robot"/></svg></g>
+        <g transform="translate(120 20)"><rect x="0" y="6" width="150" height="62" rx="14" fill="#fff" stroke="#2B1B4E" stroke-width="4"/>
+        <g font-size="28" text-anchor="middle"><text x="22" y="48">➡️</text><text x="56" y="48">➡️</text><text x="92" y="48">⬆️</text><text x="126" y="48">➡️</text></g>
+        <circle cx="92" cy="8" r="13" fill="#FF5252" stroke="#2B1B4E" stroke-width="3.5"/><text x="92" y="14" font-family="Fredoka,Trebuchet MS,sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="#fff">!</text></g>
+        <g transform="translate(214 78)"><svg width="62" height="62" viewBox="0 0 100 100"><use href="#s-chest"/></svg></g></svg></div>
+      <div class="txt"><h2>🔧 Ripara il robot</h2><p>Il programma di Bip ha un errore! Tocca le carte, trova il bug e aggiustalo.</p><span class="toy blue">Ripara ▶</span></div>
+    </button>
+    <button class="card act" data-go="riddles" type="button">
+      <div class="pic"><svg viewBox="0 0 300 150" aria-hidden="true"><rect width="300" height="150" fill="#E6DAFF"/>
+        <g font-size="26" text-anchor="middle"><rect x="18" y="82" width="46" height="46" rx="10" fill="#fff" stroke="#2B1B4E" stroke-width="4"/><text x="41" y="114">🔴</text>
+        <rect x="72" y="82" width="46" height="46" rx="10" fill="#fff" stroke="#2B1B4E" stroke-width="4"/><text x="95" y="114">🔵</text>
+        <rect x="126" y="82" width="46" height="46" rx="10" fill="#fff" stroke="#2B1B4E" stroke-width="4"/><text x="149" y="114">🔴</text>
+        <rect x="180" y="82" width="46" height="46" rx="10" fill="#FFD23F" stroke="#2B1B4E" stroke-width="4"/><text x="203" y="115" font-family="Fredoka,Trebuchet MS,sans-serif" font-weight="700" font-size="30" fill="#2B1B4E">?</text></g>
+        <g transform="translate(200 4)"><svg width="86" height="86" viewBox="0 0 100 100"><use href="#s-cat"/></svg></g></svg></div>
+      <div class="txt"><h2>🔮 Enigmi di Miao</h2><p>Sequenze, giri e ripetizioni: scopri la regola nascosta e indovina cosa viene dopo.</p><span class="toy purple">Indovina ▶</span></div>
+    </button>
+    <button class="card act" data-go="music" type="button">
+      <div class="pic"><svg viewBox="0 0 300 150" aria-hidden="true"><rect width="300" height="150" fill="#FFF1D6"/>
+        <g stroke="#2B1B4E" stroke-width="3">
+        <rect x="20" y="20" width="30" height="30" rx="7" fill="#FF5D8F"/><rect x="58" y="58" width="30" height="30" rx="7" fill="#FFD23F"/><rect x="96" y="96" width="30" height="30" rx="7" fill="#3FCB6B"/>
+        <rect x="134" y="58" width="30" height="30" rx="7" fill="#3B9DFF"/><rect x="172" y="20" width="30" height="30" rx="7" fill="#FF9F1C"/><rect x="20" y="96" width="30" height="30" rx="7" fill="#8456E8"/>
+        <rect x="58" y="20" width="30" height="30" rx="7" fill="#fff"/><rect x="96" y="20" width="30" height="30" rx="7" fill="#fff"/><rect x="134" y="96" width="30" height="30" rx="7" fill="#fff"/></g>
+        <g transform="translate(206 48)"><svg width="86" height="86" viewBox="0 0 100 100"><use href="#s-dragon"/></svg></g>
+        <text x="236" y="38" font-size="26">🎵</text><text x="270" y="64" font-size="22">🎶</text></svg></div>
+      <div class="txt"><h2>🎵 Orchestra</h2><p>Scrivi una musica toccando i quadretti colorati e falla ripetere, con gli amici che ballano.</p><span class="toy teal">Suona ▶</span></div>
+    </button>
+  </div>
+  <div class="card startbox">
+    <h2>🎚️ Da che livello vuoi partire?</h2>
+    <p>Hai già fatto le prime avventure? Salta direttamente al livello che vuoi: puoi cambiarlo quando vuoi anche dentro il gioco.</p>
+    <div class="startrow">
+      <label for="startMis">🗺️ Missioni di Zip</label>
+      <select id="startMis"></select>
+      <button class="toy small orange" id="startMisGo" type="button">Parti ▶</button>
+    </div>
+    <div class="startrow">
+      <label for="startDbg">🔧 Ripara il robot</label>
+      <select id="startDbg"></select>
+      <button class="toy small blue" id="startDbgGo" type="button">Parti ▶</button>
+    </div>
   </div>
 </section>
 
@@ -351,9 +473,10 @@ html.calm *{ animation:none !important; transition:none !important; }
 <section class="page" id="page-missions" aria-label="Missioni di Zip">
   <div class="bar">
     <h2>🗺️ Missioni di Zip</h2>
-    <details class="pop" id="lvPop"><summary class="toy small yellow" role="button" id="lvSummary">🎚️ Livello 1</summary>
+    <details class="pop" id="lvPop"><summary class="toy small yellow" role="button" id="lvSummary">🎚️ Scegli il livello</summary>
       <div class="pop-body card left"><div class="lv-grid" id="lvGrid"></div></div></details>
     <span class="chip" id="qGems" aria-live="polite">💎 0 / 0</span>
+    <span class="chip" id="qKeys" aria-live="polite" style="display:none">🗝️ 0</span>
     <span class="chip" id="qPar"></span>
   </div>
   <div class="work">
@@ -431,6 +554,69 @@ html.calm *{ animation:none !important; transition:none !important; }
   </div>
 </section>
 </main>
+
+
+<!-- ====== RIPARA ====== -->
+<section class="page" id="page-debug" aria-label="Ripara il robot">
+  <div class="bar">
+    <h2>🔧 Ripara il robot</h2>
+    <details class="pop" id="dbPop"><summary class="toy small yellow" role="button" id="dbSummary">🎚️ Livello 1</summary>
+      <div class="pop-body card left"><div class="lv-grid" id="dbGrid"></div></div></details>
+  </div>
+  <div class="dbg">
+    <div class="card stagebox">
+      <svg class="stage" id="dbStage" role="img" aria-label="Mappa del robot" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="ctrl">
+        <button class="toy green" id="dbRun" type="button">▶ Vai!</button>
+        <button class="toy small blue" id="dbReset" type="button">🔄 Ricomincia</button>
+        <label class="chip" style="box-shadow:none">Velocità
+          <select id="dbSpeed" style="border:none;font-weight:700;background:transparent"><option value="1.7">Lenta</option><option value="1" selected>Normale</option><option value="0.5">Veloce</option></select></label>
+      </div>
+      <div class="speech" id="dbMsg" aria-live="polite"></div>
+    </div>
+    <div class="card dcbox"><h3>🃏 Le carte di Bip</h3>
+      <p class="note">Bip segue le carte in ordine. Tocca una carta per cambiare la direzione, oppure tocca la × per toglierla.</p>
+      <div class="dcards" id="dbCards"></div>
+      <div class="tools"><button class="toy small white" id="dbAdd" type="button">➕ Aggiungi carta</button><button class="toy small orange" id="dbNext" type="button" style="display:none">Livello dopo ▶</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== ENIGMI ====== -->
+<section class="page" id="page-riddles" aria-label="Enigmi di Miao">
+  <div class="bar"><h2>🔮 Enigmi di Miao</h2><span class="chip" id="rdProg" aria-live="polite">🧩 1 / 16</span></div>
+  <div class="card rd">
+    <div class="rd-top"><svg class="rd-cat" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-cat"/></svg><div class="rd-q" id="rdQ" aria-live="polite"></div></div>
+    <div class="rseq" id="rdSeq"></div>
+    <div class="ropts" id="rdOpts"></div>
+    <div class="speech" id="rdMsg" aria-live="polite"></div>
+    <div class="tools"><button class="toy green" id="rdNext" type="button" style="display:none">Avanti ▶</button></div>
+  </div>
+</section>
+
+<!-- ====== ORCHESTRA ====== -->
+<section class="page" id="page-music" aria-label="Orchestra">
+  <div class="bar">
+    <h2>🎵 Orchestra</h2>
+    <details class="pop"><summary class="toy small yellow" role="button">🎼 Canzoni pronte</summary>
+      <div class="pop-body card left" id="muEx" style="display:flex;flex-direction:column;gap:8px"></div></details>
+  </div>
+  <div class="card mu">
+    <div class="mband" id="muBand" aria-hidden="true">
+      <svg viewBox="0 0 100 100"><use href="#s-cat"/></svg><svg viewBox="0 0 100 100"><use href="#s-dragon"/></svg><svg viewBox="0 0 100 100"><use href="#s-robot"/></svg>
+    </div>
+    <div class="mgrid" id="muGrid" role="group" aria-label="Griglia delle note"></div>
+    <div class="ctrl">
+      <button class="toy green" id="muPlay" type="button">▶ Suona</button>
+      <button class="toy small white" id="muClear" type="button">🗑️ Svuota</button>
+      <label class="chip" style="box-shadow:none">🔁 Ripeti
+        <select id="muLoops" style="border:none;font-weight:700;background:transparent"><option value="1">1 volta</option><option value="2" selected>2 volte</option><option value="4">4 volte</option></select></label>
+      <label class="chip" style="box-shadow:none">Tempo
+        <select id="muTempo" style="border:none;font-weight:700;background:transparent"><option value="650">Lento</option><option value="420" selected>Normale</option><option value="260">Veloce</option></select></label>
+    </div>
+    <div class="speech" id="muMsg" aria-live="polite">Tocca i quadretti colorati per scrivere la musica, poi premi «Suona».</div>
+  </div>
+</section>
 
 <div class="modal" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
   <div class="box">
@@ -529,9 +715,15 @@ function autoMap(path, o){
     if (o.style === "mix") ch = h < 3 ? "#" : (h === 3 ? "~" : ".");
     grid[j].push(seen[i + "," + j] ? "." : ch); } }
   var st = uniq[0], last = cells[cells.length - 1], gl = [last[0]-minx, last[1]-miny];
-  var n = o.gems || 0, inner = [];
+  var n = o.gems || 0, inner = [], used = {}, L, kp = o.keys || 0, gateIdx = -1;
   uniq.forEach(function(c){ if (!(c[0]===st[0]&&c[1]===st[1]) && !(c[0]===gl[0]&&c[1]===gl[1])) inner.push(c); });
-  for (var g = 0; g < n; g++){ var c = inner[Math.floor((g + 0.5) * inner.length / n)]; grid[c[1]][c[0]] = "B"; }
+  L = inner.length;
+  function put(i, ch){ used[i] = 1; grid[inner[i][1]][inner[i][0]] = ch; }
+  if (o.gate){ gateIdx = Math.floor(L * 0.92); put(gateIdx, "X"); }
+  for (var j = 0; j < kp; j++){ put(Math.floor(L * 0.7 * (j + 0.15) / kp) + 1, "K"); put(Math.floor(L * 0.7 * (j + 0.75) / kp) + 1, "D"); }
+  var lim = gateIdx >= 0 ? gateIdx : L, cand = [];
+  for (var i2 = 0; i2 < lim; i2++) if (!used[i2]) cand.push(i2);
+  for (var g = 0; g < n; g++) put(cand[Math.floor((g + 0.5) * cand.length / n)], "B");
   grid[st[1]][st[0]] = "R"; grid[gl[1]][gl[0]] = "G";
   return grid.map(function(r){ return r.join(""); });
 }
@@ -582,33 +774,96 @@ more("La doppia onda", "Scale che salgono e poi scale che scendono, due volte. C
   function(){ return REP(2, cat(REP(3, cat(F(), Rr(), F(), L())), REP(3, cat(F(), L(), F(), Rr())))); }, null, { gems:6, style:"mix" });
 more("La sfida del drago", "L’ultima sfida! Ci sono ripetizioni dentro ripetizioni. Ce la fai, Zip!", ALL,
   function(){ return REP(2, cat(REP(2, cat(REP(2, F()), Rr(), F(), L())), Rr(), F(2), Rr(), REP(2, cat(REP(2, F()), L(), F(), Rr())), L(), F(2), L())); }, null, { gems:7, rot:1 });
+
+/* ---- Enigmi: chiavi 🗝️, porte 🚪, cancello magico ✨, portali 🌀 (soluzione trovata dal risolutore) ---- */
+var PZB = ["mu","mr","md","ml","rep"];
+function puzzle(name, hint, rows){
+  var lv = { name:name, dir:1, blocks:PZB, hint:hint, map:rows, puzzle:true };
+  lv.solution = function(){ return lv._s || (lv._s = solveAbs(lv) || []); };
+  QUEST.push(lv);
+}
+puzzle("La prima chiave", "Prendi la chiave 🗝️, poi cammina contro la porta 🚪: si apre! Ogni chiave apre una sola porta.",
+  ["R..#...",".#.###.",".#K..DG"]);
+puzzle("Il portale", "Il muro è lungo! Entra nel portale 🌀: ti porta nell’altro portale.",
+  ["R.#...",".P#Q..","..#..G"]);
+more("Spirale con chiave", "Una porta 🚪 sulla spirale! La chiave 🗝️ è lungo la strada: prendila passandoci sopra.", ALL,
+  function(){ return spiralPath(9, Rr); }, SP, { gems:2, keys:1 });
+puzzle("Chiavi e porte", "Due porte e due chiavi nascoste nei vicoli. Pensa all’ordine giusto!",
+  ["#K#######","#.#######","R..D..D.G","####.####","####K####"]);
+puzzle("Il cancello magico", "Il cancello ✨ si apre da solo quando hai tutte le gemme 💎. Cercale tutte!",
+  ["B.#####","..#####","R..X..G","#.#####","B.#####"]);
+more("Il serpentone chiuso", "Un serpentone con due porte 🚪 e un cancello magico ✨. Raccogli chiavi e gemme lungo la strada!", REPB,
+  function(){ return SNAKE(8, 3); }, null, { gems:3, keys:2, gate:true, rot:1 });
+puzzle("Salta e raccogli", "Un portale ti porta dall’altra parte, dove c’è la chiave. Poi torna a prendere il tesoro!",
+  ["R.K#.....",".##P.###.","...#.#D.G",".###.#...","....Q..#."]);
+puzzle("Il labirinto delle porte", "Due porte 🚪 e due chiavi 🗝️ nascoste nei vicoli. Esplora e pensa all’ordine giusto!",
+  ["R..#...","##.#D#.","K#.#.#.",".#.#.#.",".K.D.#G"]);
+puzzle("Il portale nel labirinto", "Il muro blocca la strada: usa il portale 🌀 per saltare dall’altra parte, e raccogli le gemme 💎.",
+  ["RP..#..","######.",".....#.","B###.#.","..B#.QG"]);
+puzzle("Il labirinto magico", "Il cancello ✨ si apre solo con tutte le gemme 💎: cercale in ogni angolo!",
+  ["R..#...","##.#.#.","B#.#.#X","B#.#.#.","B....#G"]);
+puzzle("Tre ostacoli", "Porte, chiavi, gemme e un cancello magico tutti insieme. Fai un piano prima di muoverti!",
+  ["R..#.....","##.#.#D#.","B#.#B#.#X","K#.###.#.","K..D...#G"]);
+puzzle("Il grande enigma", "Un portale 🌀, una porta 🚪 e tante gemme. Qual è l’ordine giusto?",
+  ["R#B......",".###D###.","...#Q#...","##.###.##","B#.#P#...","K#.#.###.",".....#B.G"]);
+puzzle("Il tempio del drago", "L’enigma più difficile: porte, chiavi, portale e cancello magico. Ce la puoi fare!",
+  ["R..#..Q..","##.#####.","B#P#....D","B#.#D###.","K#.###...","K#.#.#.##","BK.D.#X.G"]);
+more("Il fiore magico", "Quattro petali con una porta, delle gemme e un cancello magico. Un Ripeti dentro l’altro basta!", REPB,
+  function(){ return cat(REP(4, cat(REP(3, F()), Rr(), Rr(), REP(3, F()), Rr())), F(3)); }, null, { gems:4, keys:1, gate:true });
+more("La sfida finale", "Ripetizioni dentro ripetizioni, chiavi, porte e cancello magico. Sei diventato un vero programmatore!", ALL,
+  function(){ return REP(2, cat(REP(3, cat(REP(2, F()), Rr(), F(), L())), Rr(), F(2), Rr(), REP(3, cat(REP(2, F()), L(), F(), Rr())), L(), F(2), L())); }, null, { gems:5, keys:2, gate:true, rot:1 });
 function parseQuest(level){
-  var rows = level.map, o = { W:rows[0].length, H:rows.length, obst:{}, kind:{}, gems:[], goal:null, start:null };
+  var rows = level.map, o = { W:rows[0].length, H:rows.length, obst:{}, kind:{}, gems:[], keys:[], doors:[], gates:[], portals:[], goal:null, start:null };
   for (var y = 0; y < o.H; y++) for (var x = 0; x < o.W; x++){
-    var c = rows[y][x];
-    if (c === "#"){ o.obst[x + "," + y] = true; o.kind[x + "," + y] = ((x * 7 + y * 3) % 3 === 0) ? "rock" : "tree"; }
-    else if (c === "~"){ o.obst[x + "," + y] = true; o.kind[x + "," + y] = "water"; }
+    var c = rows[y][x], k = x + "," + y;
+    if (c === "#"){ o.obst[k] = true; o.kind[k] = ((x * 7 + y * 3) % 3 === 0) ? "rock" : "tree"; }
+    else if (c === "~"){ o.obst[k] = true; o.kind[k] = "water"; }
     else if (c === "B") o.gems.push({ x:x, y:y });
+    else if (c === "K") o.keys.push({ x:x, y:y });
+    else if (c === "D") o.doors.push({ x:x, y:y });
+    else if (c === "X") o.gates.push({ x:x, y:y });
+    else if (c === "P" || c === "Q") o.portals.push({ x:x, y:y, c:c });
     else if (c === "G") o.goal = { x:x, y:y };
     else if (c === "R") o.start = { x:x, y:y };
   }
   return o;
 }
+function idxAt(list, x, y){ for (var i = 0; i < list.length; i++) if (list[i].x === x && list[i].y === y) return i; return -1; }
 var ABS = { mu:0, mr:1, md:2, ml:3 };
-function questRun(level, prog){
-  var m = parseQuest(level), s = { x:m.start.x, y:m.start.y, dir:level.dir == null ? 1 : level.dir, got:[] }, trace = [];
-  function blocked(x, y){ return x < 0 || y < 0 || x >= m.W || y >= m.H || m.obst[x + "," + y]; }
-  function snap(uid, extra){ var f = { uid:uid, x:s.x, y:s.y, dir:s.dir, got:s.got.slice(), bump:false, gem:-1 }; if (extra) for (var k in extra) f[k] = extra[k]; trace.push(f); }
-  function stepTo(uid, d){
-    s.dir = d; var v = DIRS[d], nx = s.x + v[0], ny = s.y + v[1];
-    if (blocked(nx, ny)){ snap(uid, { bump:true }); return false; }
-    s.x = nx; s.y = ny; var gi = -1;
-    m.gems.forEach(function(g, i){ if (g.x === nx && g.y === ny && s.got.indexOf(i) < 0){ s.got.push(i); gi = i; } });
-    snap(uid, { gem:gi }); return true;
+/* Regole del mondo: usate sia dal gioco sia dal risolutore automatico */
+function makeSim(level){
+  var m = parseQuest(level);
+  function init(){ return { x:m.start.x, y:m.start.y, dir:level.dir == null ? 1 : level.dir, got:[], kgot:[], keys:0, open:[], why:null }; }
+  function clone(s){ return { x:s.x, y:s.y, dir:s.dir, got:s.got.slice(), kgot:s.kgot.slice(), keys:s.keys, open:s.open.slice(), why:null }; }
+  function wallAt(s, x, y){
+    if (x < 0 || y < 0 || x >= m.W || y >= m.H || m.obst[x + "," + y]) return true;
+    if (idxAt(m.doors, x, y) >= 0 && !s.open[idxAt(m.doors, x, y)] && s.keys < 1) return true;
+    if (idxAt(m.gates, x, y) >= 0 && s.got.length < m.gems.length) return true;
+    return false;
   }
+  function move(s, d, ev){
+    s.dir = d; var v = DIRS[d], nx = s.x + v[0], ny = s.y + v[1];
+    if (nx < 0 || ny < 0 || nx >= m.W || ny >= m.H || m.obst[nx + "," + ny]){ s.why = "wall"; ev.bump = true; return false; }
+    var di = idxAt(m.doors, nx, ny);
+    if (di >= 0 && !s.open[di]){ if (s.keys > 0){ s.keys--; s.open[di] = 1; ev.door = di; } else { s.why = "door"; ev.bump = true; return false; } }
+    if (idxAt(m.gates, nx, ny) >= 0 && s.got.length < m.gems.length){ s.why = "gate"; ev.bump = true; return false; }
+    s.x = nx; s.y = ny;
+    var gi = idxAt(m.gems, nx, ny); if (gi >= 0 && s.got.indexOf(gi) < 0){ s.got.push(gi); ev.gem = gi; }
+    var ki = idxAt(m.keys, nx, ny); if (ki >= 0 && s.kgot.indexOf(ki) < 0){ s.kgot.push(ki); s.keys++; ev.key = ki; }
+    var pi = idxAt(m.portals, nx, ny);
+    if (pi >= 0){ for (var j = 0; j < m.portals.length; j++) if (j !== pi){ ev.tp = { x:m.portals[j].x, y:m.portals[j].y, fx:nx, fy:ny }; s.x = m.portals[j].x; s.y = m.portals[j].y; break; } }
+    return true;
+  }
+  function done(s){ return s.x === m.goal.x && s.y === m.goal.y && s.got.length === m.gems.length; }
+  return { m:m, init:init, clone:clone, move:move, wallAt:wallAt, done:done };
+}
+function questRun(level, prog){
+  var sim = makeSim(level), m = sim.m, s = sim.init(), trace = [];
+  function snap(uid, extra){ var f = { uid:uid, x:s.x, y:s.y, dir:s.dir, got:s.got.slice(), keys:s.keys, bump:false, gem:-1, key:-1, door:-1, tp:null }; if (extra) for (var k in extra) f[k] = extra[k]; trace.push(f); }
+  function stepTo(uid, d){ var ev = {}; var ok = sim.move(s, d, ev); snap(uid, ev); return ok; }
   var reason = runTree(prog, {
     atGoal:function(){ return s.x === m.goal.x && s.y === m.goal.y; },
-    wallAhead:function(){ var v = DIRS[s.dir]; return !!blocked(s.x + v[0], s.y + v[1]); },
+    wallAhead:function(){ var v = DIRS[s.dir]; return sim.wallAt(s, s.x + v[0], s.y + v[1]); },
     exec:function(n){
       if (n.t === "f") return stepTo(n.uid, s.dir);
       if (n.t in ABS) return stepTo(n.uid, ABS[n.t]);
@@ -618,12 +873,33 @@ function questRun(level, prog){
     }
   });
   var atGoal = s.x === m.goal.x && s.y === m.goal.y, missing = m.gems.length - s.got.length, ok = false, msg;
-  if (reason === "blocked") msg = "Ops! Zip ha trovato un ostacolo e si è fermato. Guarda dov’è e prova a cambiare i blocchi.";
+  if (reason === "blocked"){
+    if (s.why === "door") msg = "La porta 🚪 è chiusa! Serve una chiave 🗝️: passa a prenderla prima di arrivare qui.";
+    else if (s.why === "gate") msg = "Il cancello magico ✨ è chiuso: si apre quando hai raccolto tutte le gemme 💎!";
+    else msg = "Ops! Zip ha trovato un ostacolo e si è fermato. Guarda dov’è e prova a cambiare i blocchi.";
+  }
   else if (reason === "loop") msg = "Il programma va avanti troppo a lungo: forse Zip gira in tondo. Controlla i blocchi.";
   else if (atGoal && missing === 0){ ok = true; msg = "Evviva! Zip ha trovato il tesoro!"; }
   else if (atGoal) msg = "Zip è arrivato al tesoro, ma " + (missing === 1 ? "manca ancora 1 gemma 💎." : "mancano ancora " + missing + " gemme 💎.") + " Passa sopra le gemme lungo la strada!";
   else msg = "Zip non è ancora arrivato al tesoro 🧰. Aggiungi altri blocchi o cambia quelli che hai.";
   return { trace:trace, ok:ok, msg:msg, reason:reason, gems:m.gems.length };
+}
+/* Risolutore (ricerca in ampiezza) con mosse assolute: serve per gli enigmi */
+function solveAbs(level){
+  var sim = makeSim(level), start = sim.init(), q = [{ s:start, p:[] }], seen = {}, names = ["mu","mr","md","ml"], head = 0;
+  function key(s){ return s.x + "," + s.y + "|" + s.keys + "|" + s.got.slice().sort().join("") + "|" + s.kgot.slice().sort().join("") + "|" + s.open.map(function(v, i){ return v ? i : ""; }).join(""); }
+  seen[key(start)] = 1;
+  while (head < q.length && head < 300000){
+    var cur = q[head++];
+    if (sim.done(cur.s)) return cur.p.map(function(d){ return mk(names[d]); });
+    for (var d = 0; d < 4; d++){
+      var n = sim.clone(cur.s), ev = {};
+      if (!sim.move(n, d, ev)) continue;
+      var k = key(n); if (seen[k]) continue; seen[k] = 1;
+      q.push({ s:n, p:cur.p.concat([d]) });
+    }
+  }
+  return null;
 }
 /*ENGINE-END*/
 /*UI-START*/
@@ -782,7 +1058,8 @@ function Editor(cfg){
   function onDown(e, src){
     if (locked || e.button > 0) return;
     if (e.target.closest && e.target.closest("input,select,button,textarea")) return;
-    drag = { src:src, x0:e.clientX, y0:e.clientY, on:false, ghost:null, line:null, pid:e.pointerId };
+    drag = { src:src, x0:e.clientX, y0:e.clientY, on:false, ghost:null, line:null, pid:e.pointerId, touch:e.pointerType === "touch", holdOn:e.pointerType !== "touch", hold:null };
+    if (drag.touch){ var dd = drag; dd.hold = setTimeout(function(){ dd.holdOn = true; try { if (navigator.vibrate) navigator.vibrate(12); } catch (x) {} }, 280); document.addEventListener("touchmove", blockScroll, { passive:false }); }
     window.addEventListener("pointermove", onMove); window.addEventListener("pointerup", onUp); window.addEventListener("pointercancel", onCancel);
   }
   function dropInfo(x, y){
@@ -795,10 +1072,12 @@ function Editor(cfg){
     for (var i = 0; i < kids.length; i++){ var r = kids[i].getBoundingClientRect(); if (y < r.top + Math.min(r.height, 52) / 2 + (r.height > 52 ? 0 : 0)){ idx = i; break; } }
     return { kind:"ws", c:c, idx:idx, kids:kids, uid:c.classList.contains("body") ? c.getAttribute("data-uid") : "main" };
   }
+  function blockScroll(ev){ if (drag && drag.holdOn && drag.touch && ev.cancelable) ev.preventDefault(); }
   function onMove(e){
     if (!drag) return;
     if (!drag.on){
       if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 7) return;
+      if (!drag.holdOn){ onCancel(); return; }   /* col dito: un gesto veloce è scorrimento, serve tenere premuto per trascinare */
       drag.on = true; document.body.classList.add("dragging");
       var t = drag.src.new || findNode(drag.src.move).node.t, d = defs[t];
       drag.ghost = he("div", "blk ghost c-" + d.cat, null, document.body);
@@ -817,6 +1096,7 @@ function Editor(cfg){
     e.preventDefault();
   }
   function endDrag(){
+    if (drag && drag.hold) clearTimeout(drag.hold); document.removeEventListener("touchmove", blockScroll);
     window.removeEventListener("pointermove", onMove); window.removeEventListener("pointerup", onUp); window.removeEventListener("pointercancel", onCancel);
     document.body.classList.remove("dragging");
     if (drag){ if (drag.ghost) drag.ghost.remove(); if (drag.line) drag.line.remove(); }
@@ -913,8 +1193,8 @@ function buildLvGrid(){
   $("#lvSummary").textContent = "🎚️ Livello " + (Q.idx + 1) + " · " + QUEST[Q.idx].name;
 }
 function tileHash(x, y){ return (x * 13 + y * 7 + x * y) % 11; }
-function drawQuest(){
-  var lv = QUEST[Q.idx], m = parseQuest(lv), svg = $("#qStage"); Q.m = m;
+function drawMap(C, svg, lv){
+  var m = parseQuest(lv); C.m = m;
   svg.innerHTML = ""; svg.setAttribute("viewBox", "0 0 " + (m.W * 100) + " " + (m.H * 100));
   var x, y;
   for (y = 0; y < m.H; y++) for (x = 0; x < m.W; x++)
@@ -928,28 +1208,36 @@ function drawQuest(){
     if (k === "rock") se("use", { href:"#s-rock", x:px - 2, y:py - 4, width:104, height:104 }, svg);
   }
   se("use", { href:"#s-chest", x:m.goal.x * 100 + 4, y:m.goal.y * 100 + 4, width:92, height:92 }, svg);
-  Q.gemEls = m.gems.map(function(g){
+  m.portals.forEach(function(pt){ var g = se("g", {}, svg); se("use", { href:"#s-portal", x:pt.x * 100 + 2, y:pt.y * 100 + 2, width:96, height:96 }, g);
+    var cx = pt.x * 100 + 50, cy = pt.y * 100 + 56;
+    var sw = se("path", { d:"M" + (cx - 16) + " " + cy + " a16 16 0 1 1 16 16", fill:"none", stroke:"#fff", "stroke-width":5, "stroke-linecap":"round" }, g);
+    if (motionScale() > 0.5) se("animateTransform", { attributeName:"transform", type:"rotate", from:"0 " + cx + " " + cy, to:"360 " + cx + " " + cy, dur:"3s", repeatCount:"indefinite" }, sw); });
+  C.gateEls = m.gates.map(function(g){ var e = se("g", {}, svg); se("use", { href:"#s-gate", x:g.x * 100 + 2, y:g.y * 100 + 2, width:96, height:96 }, e); return e; });
+  C.doorEls = m.doors.map(function(g){ var e = se("g", {}, svg); se("use", { href:"#s-door", x:g.x * 100 + 4, y:g.y * 100 + 2, width:92, height:96 }, e); return e; });
+  C.keyEls = m.keys.map(function(g){ var e = se("g", { transform:"translate(" + (g.x * 100 + 50) + " " + (g.y * 100 + 50) + ")" }, svg); var i2 = se("g", {}, e); se("use", { href:"#s-key", x:-36, y:-40, width:72, height:72 }, i2); return i2; });
+  C.gemEls = m.gems.map(function(g){
     var el = se("g", { transform:"translate(" + (g.x * 100 + 50) + " " + (g.y * 100 + 50) + ")" }, svg);
     var inner = se("g", {}, el); se("use", { href:"#s-gem", x:-34, y:-38, width:68, height:68 }, inner);
     se("path", { d:"M26 -30 l4 -9 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 Z", fill:"#fff", stroke:"#2B1B4E", "stroke-width":2 }, inner);
     return inner;
   });
-  var sp = se("g", {}, svg); Q.sp = sp;
+  var sp = se("g", {}, svg); C.sp = sp;
   se("ellipse", { cx:0, cy:36, rx:30, ry:9, fill:"rgba(43,27,78,.28)" }, sp);
-  Q.flipG = se("g", {}, sp); se("use", { href:"#s-dragon", x:-48, y:-62, width:96, height:96 }, Q.flipG);
-  Q.arrow = se("g", {}, sp); se("polygon", { points:"0,-70 -13,-52 13,-52", fill:"#FF9F1C", stroke:"#2B1B4E", "stroke-width":4, "stroke-linejoin":"round" }, Q.arrow);
-  Q.arrow.style.display = lv.blocks.indexOf("f") >= 0 ? "" : "none";
-  Q.left = false;
-  setSprite(m.start.x, m.start.y, lv.dir == null ? 1 : lv.dir, 0, 0, 1);
-  Q.pop = se("text", { "text-anchor":"middle", "font-size":60, opacity:0 }, svg, "💥");
-  updateGemChip(0);
+  C.flipG = se("g", {}, sp); se("use", { href:C.sym || "#s-dragon", x:-48, y:-62, width:96, height:96 }, C.flipG);
+  C.arrow = se("g", {}, sp); se("polygon", { points:"0,-70 -13,-52 13,-52", fill:"#FF9F1C", stroke:"#2B1B4E", "stroke-width":4, "stroke-linejoin":"round" }, C.arrow);
+  C.arrow.style.display = lv.blocks.indexOf("f") >= 0 ? "" : "none";
+  C.left = false;
+  setSprite(C, m.start.x, m.start.y, lv.dir == null ? 1 : lv.dir, 0, 0, 1);
+  C.pop = se("text", { "text-anchor":"middle", "font-size":60, opacity:0 }, svg, "💥");
 }
-function setSprite(x, y, dir, dy, dx, sc){
-  if (dir === 3) Q.left = true; else if (dir === 1) Q.left = false;
-  Q.sp.setAttribute("transform", "translate(" + (x * 100 + 50 + (dx || 0)) + " " + (y * 100 + 52 - (dy || 0)) + ") scale(" + (sc || 1) + ")");
-  Q.flipG.setAttribute("transform", Q.left ? "scale(-1 1)" : "");
-  Q.arrow.setAttribute("transform", "rotate(" + (dir * 90) + ")");
+function drawQuest(){ drawMap(Q, $("#qStage"), QUEST[Q.idx]); updateGemChip(0); updateKeyChip(0); }
+function setSprite(C, x, y, dir, dy, dx, sc){
+  if (dir === 3) C.left = true; else if (dir === 1) C.left = false;
+  C.sp.setAttribute("transform", "translate(" + (x * 100 + 50 + (dx || 0)) + " " + (y * 100 + 52 - (dy || 0)) + ") scale(" + (sc || 1) + ")");
+  C.flipG.setAttribute("transform", C.left ? "scale(-1 1)" : "");
+  C.arrow.setAttribute("transform", "rotate(" + (dir * 90) + ")");
 }
+function updateKeyChip(n){ var c = $("#qKeys"); c.style.display = Q.m.keys.length ? "" : "none"; c.textContent = "🗝️ " + n; }
 function updateGemChip(n){ $("#qGems").textContent = "💎 " + n + " / " + Q.m.gems.length; }
 function resetQuest(){
   Q.tok++; Q.flag.stop = true; Q.flag = { stop:false };
@@ -966,38 +1254,61 @@ function loadQuest(i){
   qSetMsg(lv.hint);
   buildLvGrid();
 }
-async function playQuest(res){
-  var tok = ++Q.tok, flag = Q.flag, lv = QUEST[Q.idx], m = Q.m, sp = parseFloat($("#qSpeed").value) * motionScale();
+async function animateTrace(C, res, lv, sp, hk){
+  var tok = ++C.tok, flag = C.flag, m = C.m;
   var prev = { x:m.start.x, y:m.start.y, dir:lv.dir == null ? 1 : lv.dir };
   var gemsGot = 0;
   for (var i = 0; i < res.trace.length; i++){
-    if (tok !== Q.tok || flag.stop) return;
-    var f = res.trace[i]; Q.ed.highlight(f.uid);
+    if (tok !== C.tok || flag.stop) return false;
+    var f = res.trace[i]; hk.frame(f);
     if (f.bump){
-      var v = DIRS[f.dir]; setSprite(prev.x, prev.y, f.dir, 0, 0, 1);
-      Q.pop.setAttribute("x", (prev.x + v[0]) * 100 + 50 - v[0] * 18); Q.pop.setAttribute("y", (prev.y + v[1]) * 100 + 72 - v[1] * 18);
+      var v = DIRS[f.dir]; setSprite(C, prev.x, prev.y, f.dir, 0, 0, 1);
+      C.pop.setAttribute("x", (prev.x + v[0]) * 100 + 50 - v[0] * 18); C.pop.setAttribute("y", (prev.y + v[1]) * 100 + 72 - v[1] * 18);
       tone(110, 0.25, "square");
-      await tween(480 * sp, function(k){ var d = Math.sin(k * Math.PI) * 22; setSprite(prev.x, prev.y, f.dir, 0, v[0] * d + Math.sin(k * 30) * 3, 1); Q.pop.setAttribute("opacity", k < 0.9 ? 1 : 0); }, flag);
-      Q.pop.setAttribute("opacity", 0);
+      await tween(480 * sp, function(k){ var d = Math.sin(k * Math.PI) * 22; setSprite(C, prev.x, prev.y, f.dir, 0, v[0] * d + Math.sin(k * 30) * 3, 1); C.pop.setAttribute("opacity", k < 0.9 ? 1 : 0); }, flag);
+      C.pop.setAttribute("opacity", 0);
     } else if (f.x !== prev.x || f.y !== prev.y){
+      var tx = f.tp ? f.tp.fx : f.x, ty = f.tp ? f.tp.fy : f.y;
       tone(300 + (i % 4) * 40, 0.12, "triangle");
       await tween(430 * sp, function(k){
         var e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-        setSprite(prev.x + (f.x - prev.x) * e, prev.y + (f.y - prev.y) * e, f.dir, Math.sin(k * Math.PI) * 16, 0, 1 + Math.sin(k * Math.PI) * 0.06);
+        setSprite(C, prev.x + (tx - prev.x) * e, prev.y + (ty - prev.y) * e, f.dir, Math.sin(k * Math.PI) * 16, 0, 1 + Math.sin(k * Math.PI) * 0.06);
       }, flag);
+      if (f.door >= 0){
+        tone(200, 0.1, "square"); setTimeout(function(){ tone(420, 0.2, "triangle"); }, 100);
+        (function(el){ tween(450 * sp, function(k){ el.setAttribute("opacity", 1 - k); el.setAttribute("transform", "translate(" + (k * 18) + " 0)"); }, null); })(C.doorEls[f.door]);
+      }
+      if (f.key >= 0){
+        tone(988, 0.1, "sine"); setTimeout(function(){ tone(1319, 0.2, "sine"); }, 90);
+        (function(el){ tween(380 * sp, function(k){ el.setAttribute("transform", "translate(0 " + (-k * 30) + ") scale(" + (1 + k * 0.6) + ")"); el.setAttribute("opacity", 1 - k); }, null); })(C.keyEls[f.key]);
+      }
+      hk.keys(f.keys);
       if (f.gem >= 0){
-        gemsGot++; updateGemChip(gemsGot); tone(880, 0.12, "sine"); setTimeout(function(){ tone(1175, 0.18, "sine"); }, 90);
-        (function(el){ tween(380 * sp, function(k){ el.setAttribute("transform", "scale(" + (1 + k * 0.9) + ")"); el.setAttribute("opacity", 1 - k); }, null); })(Q.gemEls[f.gem]);
+        gemsGot++; hk.gems(gemsGot); tone(880, 0.12, "sine"); setTimeout(function(){ tone(1175, 0.18, "sine"); }, 90);
+        (function(el){ tween(380 * sp, function(k){ el.setAttribute("transform", "scale(" + (1 + k * 0.9) + ")"); el.setAttribute("opacity", 1 - k); }, null); })(C.gemEls[f.gem]);
+        if (gemsGot === m.gems.length) C.gateEls.forEach(function(el){ tone(660, 0.3, "triangle"); tween(500 * sp, function(k){ el.setAttribute("opacity", 1 - k); }, null); });
+      }
+      if (f.tp){
+        tone(260, 0.3, "sine", 900);
+        await tween(260 * sp, function(k){ setSprite(C, f.tp.fx, f.tp.fy, f.dir, 0, 0, 1 - k); }, flag);
+        setSprite(C, f.x, f.y, f.dir, 0, 0, 0.01);
+        await tween(260 * sp, function(k){ setSprite(C, f.x, f.y, f.dir, 0, 0, k); }, flag);
+        setSprite(C, f.x, f.y, f.dir, 0, 0, 1);
       }
     } else {
       var d0 = prev.dir * 90, d1 = f.dir * 90; if (d1 - d0 > 180) d0 += 360; if (d0 - d1 > 180) d1 += 360;
       tone(500, 0.06, "sine");
-      await tween(260 * sp, function(k){ Q.arrow.setAttribute("transform", "rotate(" + (d0 + (d1 - d0) * k) + ")"); if (k > 0.5) setSprite(f.x, f.y, f.dir, 0, 0, 1), Q.arrow.setAttribute("transform", "rotate(" + (d0 + (d1 - d0) * k) + ")"); }, flag);
-      setSprite(f.x, f.y, f.dir, 0, 0, 1);
+      await tween(260 * sp, function(k){ C.arrow.setAttribute("transform", "rotate(" + (d0 + (d1 - d0) * k) + ")"); if (k > 0.5) setSprite(C, f.x, f.y, f.dir, 0, 0, 1), C.arrow.setAttribute("transform", "rotate(" + (d0 + (d1 - d0) * k) + ")"); }, flag);
+      setSprite(C, f.x, f.y, f.dir, 0, 0, 1);
     }
     prev = f;
   }
-  if (tok !== Q.tok || flag.stop) return;
+  return !(tok !== C.tok || flag.stop);
+}
+async function playQuest(res){
+  var lv = QUEST[Q.idx], sp = parseFloat($("#qSpeed").value) * motionScale(), tok0 = Q.tok + 1;
+  var done = await animateTrace(Q, res, lv, sp, { frame:function(f){ Q.ed.highlight(f.uid); }, keys:updateKeyChip, gems:updateGemChip });
+  if (!done) return;
   Q.ed.highlight(null); Q.ed.setLocked(false); $("#qRun").textContent = "▶ Vai!"; Q.running = false;
   if (res.ok){
     var used = countBlocks(Q.ed.prog()), par = countBlocks(lv.solution()), stars = used <= par ? 3 : used <= par + 3 ? 2 : 1;
@@ -1227,10 +1538,209 @@ pageInit.draw = function(){
   $("#drUndo").addEventListener("click", function(){ ed.undo(); }); $("#drClear").addEventListener("click", function(){ ed.clear(); });
 };
 
+/*GAMES-END*/
+/*MODES-START*/
+/* ===================== RIPARA IL ROBOT ===================== */
+var BUGS = [{"name": "Il primo errore", "hint": "Bip deve arrivare al tesoro, ma un comando è sbagliato. Tocca una carta per cambiare la direzione!", "map": ["R..#.", "...#.", "....G"], "bug": "rrdurr"}, {"name": "Il lago", "hint": "Qualcosa fa andare Bip nel posto sbagliato vicino all’acqua. Guarda dove si ferma!", "map": ["R.~...", "..~.#.", "....~G"], "bug": "rddrrurrrdd"}, {"name": "Gemma dimenticata", "hint": "Bip deve raccogliere tutte le gemme 💎. Una carta lo fa sbagliare strada.", "map": ["R.B..", "##.#.", "B...G"], "bug": "rrddlurrrr"}, {"name": "La chiave giusta", "hint": "Serve la chiave 🗝️ prima della porta 🚪. Trova il comando che sbaglia.", "map": ["R..#...", ".#.###.", ".#K..DG"], "bug": "rrddurrr"}, {"name": "Il portale rotto", "hint": "Il portale 🌀 porta dall’altra parte. Una carta lo manda nel posto sbagliato.", "map": ["R.#...", ".P#Q..", "..#..G"], "bug": "rdurd"}, {"name": "Il cancello", "hint": "Raccogli tutte le gemme per aprire il cancello ✨. C’è un errore nel programma.", "map": ["B.#####", "..#####", "R..X..G", "#.#####", "B.#####"], "bug": "uurddddluuurrrrr"}, {"name": "Due errori", "hint": "Questa volta gli errori sono due! Controlla le carte una alla volta.", "map": ["#K#######", "#.#######", "R..D..D.G", "####.####", "####K####"], "bug": "ruudurrrddurrrrr"}, {"name": "Il labirinto", "hint": "Il programma più lungo: due errori nascosti. Guarda dove si ferma Bip e ragiona.", "map": ["R..#...", "##.#D#.", "K#.#.#.", ".#.#.#.", ".K.D.#G"], "bug": "rrddddluuuddrrrruururrdddd"}];
+var DB = { sym:"#s-robot", idx:0, tok:0, flag:{ stop:false }, cards:[], running:false, solved:{} };
+try { DB.solved = JSON.parse(localStorage.getItem("cav.dbg") || "{}") || {}; } catch (e) {}
+var DB_ARROW = { u:"⬆️", r:"➡️", d:"⬇️", l:"⬅️" }, DB_ORDER = "urdl", DB_T = { u:"mu", r:"mr", d:"md", l:"ml" }, DB_NAME = { u:"Su", r:"Destra", d:"Giù", l:"Sinistra" };
+function dbLevel(){ var b = BUGS[DB.idx]; return { map:b.map, dir:1, blocks:["mu"], name:b.name }; }
+function dbMsg(t, cls){ var m = $("#dbMsg"); m.textContent = t; m.className = "speech" + (cls ? " " + cls : ""); }
+function dbGrid(){
+  var g = $("#dbGrid"); g.innerHTML = "";
+  BUGS.forEach(function(b, i){
+    var x = he("button", "lv", null, g); x.type = "button"; x.setAttribute("aria-current", i === DB.idx ? "true" : "false");
+    x.setAttribute("aria-label", "Livello " + (i + 1) + ", " + b.name + (DB.solved[i] ? ", risolto" : ""));
+    he("span", null, String(i + 1), x); he("small", null, DB.solved[i] ? "★" : "☆", x);
+    x.addEventListener("click", function(){ $("#dbPop").removeAttribute("open"); dbLoad(i); });
+  });
+  $("#dbSummary").textContent = "🎚️ Livello " + (DB.idx + 1) + " · " + BUGS[DB.idx].name;
+}
+function dbCards(hl){
+  var box = $("#dbCards"); box.innerHTML = "";
+  DB.cards.forEach(function(c, i){
+    var w = he("div", "dwrap", null, box), b = he("button", "dcard" + (hl === i ? " on" : ""), null, w); b.type = "button";
+    b.setAttribute("aria-label", "Carta " + (i + 1) + ": " + DB_NAME[c] + ". Tocca per cambiare direzione");
+    he("small", null, String(i + 1), b); he("span", null, DB_ARROW[c], b);
+    b.addEventListener("click", function(){ if (DB.running) return; DB.cards[i] = DB_ORDER[(DB_ORDER.indexOf(c) + 1) % 4]; tone(400 + i * 12, 0.08, "triangle"); dbReset(false); dbCards(); });
+    var x = he("button", "dx", "×", w); x.type = "button"; x.setAttribute("aria-label", "Togli la carta " + (i + 1));
+    x.addEventListener("click", function(){ if (DB.running) return; DB.cards.splice(i, 1); dbReset(false); dbCards(); });
+  });
+  if (!DB.cards.length) he("p", null, "Nessuna carta: premi «Aggiungi».", box);
+}
+function dbReset(msg){
+  DB.tok++; DB.flag.stop = true; DB.flag = { stop:false }; DB.running = false;
+  $("#dbRun").textContent = "▶ Vai!"; $("#dbNext").style.display = "none";
+  drawMap(DB, $("#dbStage"), dbLevel());
+  if (msg) dbMsg(BUGS[DB.idx].hint);
+}
+function dbLoad(i){
+  DB.idx = i; try { localStorage.setItem("cav.dbgIdx", String(i)); } catch (e) {}
+  DB.cards = BUGS[i].bug.split(""); dbReset(true); dbCards(); dbGrid();
+}
+async function dbPlay(){
+  var lv = dbLevel(), nodes = DB.cards.map(function(c, i){ return { uid:i, t:DB_T[c] }; }), res = questRun(lv, nodes);
+  DB.running = true; $("#dbRun").textContent = "■ Stop"; dbMsg("Bip esegue le carte…");
+  var sp = parseFloat($("#dbSpeed").value) * motionScale();
+  var done = await animateTrace(DB, res, lv, sp, { frame:function(f){ dbCards(f.uid); }, keys:function(){}, gems:function(){} });
+  if (!done) return;
+  DB.running = false; $("#dbRun").textContent = "▶ Vai!"; dbCards();
+  if (res.ok){
+    DB.solved[DB.idx] = 1; try { localStorage.setItem("cav.dbg", JSON.stringify(DB.solved)); } catch (e) {}
+    dbGrid(); dbMsg("Bravo! Hai trovato l’errore e riparato il programma! 🛠️", "ok"); confetti();
+    tone(523, 0.15, "triangle"); setTimeout(function(){ tone(659, 0.15, "triangle"); }, 150); setTimeout(function(){ tone(784, 0.3, "triangle"); }, 300);
+    if (DB.idx < BUGS.length - 1) $("#dbNext").style.display = "";
+  } else dbMsg(res.msg.replace(/Zip/g, "Bip").replace(/ Guarda dov’è e prova a cambiare i blocchi\./, " Guarda dov’è.").replace(/Aggiungi altri blocchi o cambia quelli che hai\./, "Controlla le carte.") + " Tocca una carta per cambiarla.", "warn");
+}
+pageInit.debug = function(){
+  $("#dbRun").addEventListener("click", function(){
+    audio();
+    if (DB.running){ DB.flag.stop = true; DB.tok++; DB.running = false; $("#dbRun").textContent = "▶ Vai!"; dbCards(); dbMsg("Fermato. Premi «Vai!» per ripartire."); return; }
+    if (!DB.cards.length){ dbMsg("Non ci sono carte: premi «Aggiungi».", "warn"); return; }
+    drawMap(DB, $("#dbStage"), dbLevel()); dbPlay();
+  });
+  $("#dbReset").addEventListener("click", function(){ DB.cards = BUGS[DB.idx].bug.split(""); dbReset(true); dbCards(); });
+  $("#dbAdd").addEventListener("click", function(){ if (DB.running) return; if (DB.cards.length < 40) DB.cards.push("r"); dbReset(false); dbCards(); });
+  $("#dbNext").addEventListener("click", function(){ dbLoad(DB.idx + 1); });
+  var st = 0; try { st = clamp(parseInt(localStorage.getItem("cav.dbgIdx") || "0", 10) || 0, 0, BUGS.length - 1); } catch (e) {}
+  dbLoad(st);
+};
+
+/* ===================== ENIGMI DI MIAO ===================== */
+var RID = [
+  { q:"Che cosa viene dopo?", seq:["🔴","🔵","🔴","🔵","🔴",null], opts:["🔵","🔴","🟢"], a:0, hint:"Guarda: rosso, blu, rosso, blu… si ripete!" },
+  { q:"Che cosa viene dopo?", seq:["⭐","⭐","🌙","⭐","⭐","🌙","⭐","⭐",null], opts:["🌙","⭐","☀️"], a:0, hint:"Due stelle e poi una luna, sempre uguale." },
+  { q:"Quale numero manca?", seq:["1","2","3","4",null], opts:["5","6","4"], a:0, hint:"Ogni numero è uno in più del precedente." },
+  { q:"Che cosa viene dopo?", seq:["🍎","🍎🍎","🍎🍎🍎",null], opts:["🍎🍎🍎🍎","🍎🍎","🍎"], a:0, hint:"Ogni volta c’è una mela in più." },
+  { q:"Quale numero manca?", seq:["2","4","6","8",null], opts:["9","10","12"], a:1, hint:"Si salta di due in due." },
+  { q:"Zip guarda in alto ⬆️ e gira a destra ↻. Dove guarda adesso?", opts:["⬆️","➡️","⬇️","⬅️"], a:1, hint:"Girare a destra è come girare come le lancette dell’orologio." },
+  { q:"Il programma: 🔁 Ripeti 3 volte [ 👏 poi 🎵 ]. Quante 🎵 si sentono in tutto?", seq:["👏","🎵","👏","🎵","👏","🎵"], opts:["2","3","6"], a:1, hint:"Ogni giro c’è una 🎵: i giri sono 3." },
+  { q:"Il programma: 🔁 Ripeti 4 volte [ 🐾 🐾 poi ⭐ ]. Quante 🐾 ci sono in tutto?", opts:["4","8","6"], a:1, hint:"Ogni giro ha 2 🐾, i giri sono 4: 2 + 2 + 2 + 2." },
+  { q:"Zip guarda a destra ➡️ e gira a sinistra ↺ due volte. Dove guarda?", opts:["⬆️","➡️","⬇️","⬅️"], a:3, hint:"Due giri a sinistra = mezzo giro. Dalla destra si va a sinistra!" },
+  { q:"Il programma: 🔁 Ripeti 2 volte [ 👏 ? ]. Il risultato è: 👏 🎵 👏 🎵. Cosa c’è al posto del ? ", seq:["🔁 × 2","👏",null], opts:["🎵","👏","⭐"], a:0, hint:"Il risultato mostra che dopo 👏 arriva sempre 🎵." },
+  { q:"Che cosa viene dopo?", seq:["🔺","🟦","🔺","🟦","🟦","🔺","🟦","🟦","🟦","🔺",null], opts:["🟦","🔺","🟢"], a:0, hint:"Dopo ogni 🔺 ci sono sempre più 🟦: 1, 2, 3 e adesso 4!" },
+  { q:"Zip parte dalla casella 1 e fa 3 passi avanti. In che casella arriva?", seq:["1","2","3","4","5","6"], opts:["3","4","5"], a:1, hint:"Parti da 1: un passo → 2, due passi → 3, tre passi → 4." },
+  { q:"Il programma: 🔁 Ripeti 2 volte [ 🔁 Ripeti 3 volte ⭐ , poi 🌙 ]. Quante ⭐ ci sono?", opts:["5","6","8"], a:1, hint:"In ogni giro grande ci sono 3 ⭐. I giri grandi sono 2." },
+  { q:"Stesso programma: 🔁 ×2 [ 🔁 ×3 ⭐ , poi 🌙 ]. Quanti simboli ci sono in tutto (⭐ e 🌙)?", opts:["6","8","9"], a:1, hint:"Ogni giro grande: 3 stelle + 1 luna = 4. Due giri: 4 + 4." },
+  { q:"Zip deve andare a destra 3 volte, ma il programma è: ➡️ ➡️ ⬆️. Quale carta è sbagliata?", seq:["➡️","➡️","⬆️"], opts:["la 1ª","la 2ª","la 3ª"], a:2, hint:"Le prime due vanno a destra, l’ultima va in alto." },
+  { q:"Regola: SE c’è un albero davanti 🌳 ALLORA gira. Zip ha un 🌳 davanti. Cosa fa?", opts:["Gira ↻","Va avanti"], a:0, hint:"La regola dice: se c’è l’albero, Zip gira." }
+];
+var RD = { i:0, wrong:0, first:0, done:false, locked:false };
+function rdMsg(t, cls){ var m = $("#rdMsg"); m.textContent = t; m.className = "speech" + (cls ? " " + cls : ""); }
+function rdShow(){
+  var r = RID[RD.i], seq = $("#rdSeq"), op = $("#rdOpts"); RD.wrong = 0; RD.locked = false;
+  $("#rdProg").textContent = "🧩 " + (RD.i + 1) + " / " + RID.length; $("#rdNext").style.display = "none";
+  $("#rdQ").textContent = r.q; seq.innerHTML = ""; op.innerHTML = "";
+  (r.seq || []).forEach(function(t){ he("span", "rtile" + (t === null ? " q" : ""), t === null ? "?" : t, seq); });
+  seq.style.display = r.seq ? "" : "none";
+  r.opts.forEach(function(t, i){
+    var b = he("button", "toy white ropt", t, op); b.type = "button"; b.setAttribute("aria-label", "Risposta: " + t);
+    b.addEventListener("click", function(){
+      if (RD.locked || b.disabled) return; audio();
+      if (i === r.a){
+        RD.locked = true; if (RD.wrong === 0) RD.first++;
+        b.classList.add("good"); $$(".q", seq).forEach(function(q){ q.textContent = t; q.classList.add("ok"); });
+        rdMsg(["Esatto! Bravissimo!","Giusto! Che occhio!","Perfetto, ci sei arrivato!"][RD.i % 3], "ok"); confetti();
+        tone(523, 0.12, "triangle"); setTimeout(function(){ tone(784, 0.25, "triangle"); }, 130);
+        $("#rdNext").textContent = RD.i < RID.length - 1 ? "Avanti ▶" : "Fine 🎉"; $("#rdNext").style.display = ""; $("#rdNext").focus();
+      } else {
+        RD.wrong++; b.disabled = true; b.classList.add("miss"); tone(200, 0.2, "sine");
+        rdMsg(RD.wrong >= 2 ? "Quasi! Un aiutino: " + r.hint : "Non è questa, ma niente paura: riprova! 😺", "warn");
+      }
+    });
+  });
+  rdMsg("Guarda bene e scegli la risposta giusta. Non c’è fretta!");
+}
+function rdEnd(){
+  RD.done = true; $("#rdProg").textContent = "🏆"; $("#rdSeq").style.display = "none"; $("#rdOpts").innerHTML = ""; $("#rdNext").style.display = "none";
+  $("#rdQ").textContent = "Hai finito tutti gli enigmi!";
+  rdMsg("Hai indovinato " + RD.first + " enigmi su " + RID.length + " al primo tentativo. Gli altri li hai risolti riprovando: è così che si impara! Vuoi rifarli?", "ok");
+  var b = he("button", "toy green", "🔄 Ricomincia", $("#rdOpts")); b.type = "button";
+  b.addEventListener("click", function(){ RD.i = 0; RD.first = 0; RD.done = false; rdShow(); }); confetti();
+}
+pageInit.riddles = function(){
+  $("#rdNext").addEventListener("click", function(){ if (RD.i < RID.length - 1){ RD.i++; rdShow(); } else rdEnd(); });
+  rdShow();
+};
+
+/* ===================== ORCHESTRA ===================== */
+var MROWS = [ { n:"Do ↑", f:523, c:"#FF5D8F" }, { n:"La", f:440, c:"#FF9F1C" }, { n:"Sol", f:392, c:"#FFD23F" }, { n:"Mi", f:330, c:"#3FCB6B" }, { n:"Re", f:294, c:"#3B9DFF" }, { n:"Do", f:262, c:"#8456E8" } ];
+var MCOLS = 8, MU = { on:[], playing:false, flag:{ stop:false }, cells:[] };
+var MEX = {
+  scala:{ name:"🪜 Scala", pts:[[0,5],[1,4],[2,3],[3,2],[4,1],[5,0],[6,1],[7,2]] },
+  salto:{ name:"🐇 Saltello", pts:[[0,3],[1,3],[2,2],[3,2],[4,1],[5,1],[6,2],[7,3],[0,5],[4,5]] },
+  ninna:{ name:"🌙 Ninna nanna", pts:[[0,3],[1,3],[2,2],[4,3],[5,3],[6,2],[0,5],[3,4],[6,5]] },
+  mare:{ name:"🌊 Onde", pts:[[0,5],[1,4],[2,3],[3,4],[4,5],[5,4],[6,3],[7,4],[0,3],[4,1]] }
+};
+function muBuild(){
+  var g = $("#muGrid"); g.innerHTML = ""; MU.cells = []; MU.on = [];
+  for (var r = 0; r < MROWS.length; r++){
+    MU.on.push([]); MU.cells.push([]);
+    var lab = he("div", "mlab", MROWS[r].n, g); lab.style.background = MROWS[r].c;
+    for (var c = 0; c < MCOLS; c++){
+      MU.on[r].push(false);
+      var b = he("button", "mc", null, g); b.type = "button"; b.style.setProperty("--mc", MROWS[r].c); b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", "Nota " + MROWS[r].n.replace("↑", "alto") + ", battito " + (c + 1));
+      (function(rr, cc, bb){ bb.addEventListener("click", function(){ audio(); muSet(rr, cc, !MU.on[rr][cc]); if (MU.on[rr][cc]) tone(MROWS[rr].f, 0.25, "triangle"); }); })(r, c, b);
+      MU.cells[r].push(b);
+    }
+  }
+}
+function muSet(r, c, v){ MU.on[r][c] = v; MU.cells[r][c].classList.toggle("on", v); MU.cells[r][c].setAttribute("aria-pressed", v ? "true" : "false"); }
+function muClear(){ for (var r = 0; r < MROWS.length; r++) for (var c = 0; c < MCOLS; c++) muSet(r, c, false); }
+function muWait(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+function muMark(col){ for (var r = 0; r < MROWS.length; r++) for (var c = 0; c < MCOLS; c++) MU.cells[r][c].classList.toggle("now", c === col); }
+function muStop(){ MU.flag.stop = true; MU.playing = false; muMark(-1); $("#muPlay").textContent = "▶ Suona"; $$("#muBand svg").forEach(function(s){ s.classList.remove("hop"); }); }
+async function muPlay(){
+  var flag = MU.flag = { stop:false }, loops = parseInt($("#muLoops").value, 10), beat = parseFloat($("#muTempo").value), any = false;
+  for (var r = 0; r < MROWS.length; r++) for (var c = 0; c < MCOLS; c++) if (MU.on[r][c]) any = true;
+  if (!any){ $("#muMsg").textContent = "Tocca qualche quadretto colorato per scrivere la musica, poi premi «Suona»."; return; }
+  MU.playing = true; $("#muPlay").textContent = "■ Stop"; $("#muMsg").textContent = "Suona la tua musica!";
+  var band = $$("#muBand svg");
+  for (var l = 0; l < loops && !flag.stop; l++){
+    for (var col = 0; col < MCOLS && !flag.stop; col++){
+      muMark(col); var hit = false;
+      for (var r2 = 0; r2 < MROWS.length; r2++) if (MU.on[r2][col]){ tone(MROWS[r2].f, beat / 1000 * 1.4, "triangle"); hit = true; }
+      if (hit && motionScale() > 0.5) band.forEach(function(s, i){ s.classList.remove("hop"); void s.getBoundingClientRect(); if ((col + i) % 2 === 0 || true) s.classList.add("hop"); });
+      await muWait(beat);
+    }
+  }
+  if (!flag.stop){ muStop(); $("#muMsg").textContent = "Bravo, che bella musica! Prova a cambiare qualche nota o a ripeterla più volte."; }
+}
+pageInit.music = function(){
+  muBuild();
+  $("#muPlay").addEventListener("click", function(){ audio(); if (MU.playing) muStop(); else muPlay(); });
+  $("#muClear").addEventListener("click", function(){ muStop(); muClear(); $("#muMsg").textContent = "Pagina pulita. Tocca i quadretti per scrivere una nuova musica!"; });
+  var ex = $("#muEx");
+  Object.keys(MEX).forEach(function(k){
+    var b = he("button", "toy small white", MEX[k].name, ex); b.type = "button";
+    b.addEventListener("click", function(){ muStop(); muClear(); MEX[k].pts.forEach(function(p){ muSet(p[1], p[0], true); }); $("#muMsg").textContent = "Ho scritto «" + MEX[k].name.replace(/^\S+\s/, "") + "». Premi «Suona» e poi cambiala come vuoi!"; $$("details.pop[open]").forEach(function(d){ d.removeAttribute("open"); }); });
+  });
+  MEX.salto.pts.forEach(function(p){ muSet(p[1], p[0], true); });
+};
+
+/* ---------- scelta del livello di partenza (pagina iniziale) ---------- */
+(function(){
+  var sm = $("#startMis"), sd = $("#startDbg");
+  function grp(label, from, to){ var g = he("optgroup", null, null, sm); g.label = label; for (var i = from; i <= to && i < QUEST.length; i++){ var o = he("option", null, "Livello " + (i + 1) + " · " + QUEST[i].name, g); o.value = String(i); } }
+  grp("🌱 Primi passi (1–11)", 0, 10); grp("🌳 Esperti (12–23)", 11, 22); grp("🔮 Enigmi, chiavi e portali (24–" + QUEST.length + ")", 23, QUEST.length - 1);
+  BUGS.forEach(function(b, i){ var o = he("option", null, "Livello " + (i + 1) + " · " + b.name, sd); o.value = String(i); });
+  try { sm.value = localStorage.getItem("cav.questIdx") || "0"; sd.value = localStorage.getItem("cav.dbgIdx") || "0"; } catch (e) {}
+  $("#startMisGo").addEventListener("click", function(){
+    var i = parseInt(sm.value, 10) || 0; try { localStorage.setItem("cav.questIdx", String(i)); } catch (e) {}
+    if (inited.missions) loadQuest(i); showPage("missions");
+  });
+  $("#startDbgGo").addEventListener("click", function(){
+    var i = parseInt(sd.value, 10) || 0; try { localStorage.setItem("cav.dbgIdx", String(i)); } catch (e) {}
+    if (inited.debug) dbLoad(i); showPage("debug");
+  });
+})();
+
 /* ---------- avvio ---------- */
 var first = (location.hash || "#hub").slice(1);
-showPage(["hub","missions","studio","draw"].indexOf(first) >= 0 ? first : "hub");
-/*GAMES-END*/
+showPage(["hub","missions","studio","draw","debug","riddles","music"].indexOf(first) >= 0 ? first : "hub");
+/*MODES-END*/
 })();
 </script>
 </body>
