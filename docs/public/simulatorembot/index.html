@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulatore mBot</title>
+<!--
+  Simulatore mBot — © 2026 Fabio Lamantea
+  Quest'opera è distribuita con licenza Creative Commons
+  Attribuzione - Non commerciale - Condividi allo stesso modo 4.0 Internazionale (CC BY-NC-SA 4.0).
+  Testo della licenza: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.it
+  Componenti di terze parti caricati da CDN: Blockly (Apache 2.0, Google), JSZip (MIT o GPLv3, Stuart Knightley).
+  mBot e mBlock sono marchi di Makeblock; questo simulatore non è affiliato a Makeblock.
+-->
+<meta name="author" content="Fabio Lamantea">
+<meta name="copyright" content="© 2026 Fabio Lamantea – CC BY-NC-SA 4.0">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -103,6 +114,7 @@ textarea#ta{width:100%;height:240px;font:13px "JetBrains Mono",monospace;border:
 @media(max-width:1250px){#panePy{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.4fr) minmax(0,1fr)}.ed{border-right:0;border-bottom:1px solid var(--line)}}
 @media(max-width:900px){#vProg,#vSpace{grid-template-columns:minmax(0,1fr)}#blk,#panePy{height:66vh;min-height:440px}.side{order:-1}.run{margin-left:0}}
 @media(max-width:560px){.read{grid-template-columns:repeat(3,minmax(0,1fr))}.read div{border-bottom:1px solid var(--line)}h1{font-size:24px}.dev{grid-template-columns:minmax(0,1fr)}.adv{grid-template-columns:minmax(0,1fr)}}
+footer.lic{padding:4px max(2vw,14px) 18px;color:var(--mute);font-size:13px;line-height:1.5}footer.lic a{color:inherit}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -217,6 +229,8 @@ textarea#ta{width:100%;height:240px;font:13px "JetBrains Mono",monospace;border:
     </section>
   </div>
 </main>
+
+<footer class="lic">Simulatore mBot © 2026 Fabio Lamantea · Licenza <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.it" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a>: puoi usarlo, condividerlo e modificarlo citando l'autore, senza scopo di lucro e con la stessa licenza. Usa <a href="https://developers.google.com/blockly" target="_blank" rel="noopener">Blockly</a> (Apache 2.0) e <a href="https://stuk.github.io/jszip/" target="_blank" rel="noopener">JSZip</a> (MIT). mBot e mBlock sono marchi di Makeblock; questo simulatore non è affiliato a Makeblock.</footer>
 
 <div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="card">
   <h2 id="dlgT">Salva, carica, mBlock</h2>
