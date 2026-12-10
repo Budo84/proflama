@@ -66,7 +66,8 @@ export default defineConfig({
         items: [
           { text: 'Coding e Robotica per Tutti', link: 'https://www.proflama.it/attivita/' },
           { text: 'Avventura', link: 'https://www.proflama.it/avventura/' },
-          { text: 'Simulatore Mbot', link:'https://www.proflama.it/simulatorembot/' }
+          { text: 'Simulatore Mbot', link:'https://www.proflama.it/simulatorembot/' },
+          { text: 'Attività Pregrafismo', link:'https://www.proflama.it/pregrafismo/' }
         ]},
       {
         text: 'Officina-Robotica',
