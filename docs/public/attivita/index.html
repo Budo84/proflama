@@ -1,250 +1,3133 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pregrafismo">
-<title>Pregrafismo</title>
-<meta name="claude:search" content="Pagina per il pregrafismo da usare su tablet: il bambino ricalca col dito lettere maiuscole in stampatello, numeri e tracce (onde, zig-zag, ponti, cerchi). Ogni tratto mostra punto di partenza, numero e freccia di direzione e si colora quando è completato. Interfaccia calma con impostazioni per l'insegnante.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coding e Robotica per Tutti — 4 giochi inclusivi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calmo, prevedibile, pochi stimoli: pensato per un'alunna autistica
-   IDEA: il foglio a righe della scuola su cui si ricalca col dito
-   PICTURE: la lettera grande tratteggiata, un tratto alla volta
-   COLOUR and TYPE: sabbia tenue, carta bianca, verde per "parti da qui"; Andika (font per chi impara a leggere)
-   LAYOUT: barra in alto (tipo + sequenza), foglio a tutto schermo, comandi grandi in basso */
-:root,:root[data-theme=light]{color-scheme:light;--bg:#ece7dd;--paper:#fffefb;--ink:#26313a;--soft:#dfd8cb;--cor:#eeeae2;--dot:#8b8375;--rule:#d7e2ec;--go:#2e9661;--ok:#86a0dc;--acc:#3b67c9}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#151a1f;--paper:#1f262d;--ink:#e7ecf0;--soft:#2c353e;--cor:#28313a;--dot:#8f9ba6;--rule:#2f3d4a;--ok:#8ea7e4;--acc:#86a6ef}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#151a1f;--paper:#1f262d;--ink:#e7ecf0;--soft:#2c353e;--cor:#28313a;--dot:#8f9ba6;--rule:#2f3d4a;--ok:#8ea7e4;--acc:#86a6ef}
-html,body,button{touch-action:manipulation}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:var(--bg);color:var(--ink);font:17px/1.4 Andika,"Trebuchet MS",system-ui,sans-serif;display:grid;grid-template-rows:auto auto 1fr auto;height:100dvh;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:48px;min-width:48px;border-radius:14px}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-svg.i{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  :root{
+    --bg:#F5F6FB;
+    --surface:#FFFFFF;
+    --surface-soft:#F0F1F8;
+    --ink:#232336;
+    --ink-soft:#55566B;
+    --border:#DADCE8;
+    --radius:18px;
+    --radius-sm:10px;
+    --accent-1:#E76F51;
+    --accent-2:#3A86A8;
+    --accent-3:#D69A22;
+    --accent-4:#4C9A6B;
+    --accent-5:#7B67A6;
+    --accent-6:#C1447E;
+    --focus:#1D4ED8;
+    --scale:1;
+  }
+  html{ font-size: calc(100% * var(--scale)); }
+  html.contrast{
+    --bg:#0E0E14; --surface:#1B1B26; --surface-soft:#262636;
+    --ink:#FFFFFF; --ink-soft:#DEDEF0; --border:#4A4A5C;
+    --accent-1:#FF8266; --accent-2:#5CB3DA; --accent-3:#F0BE4E; --accent-4:#6FC090; --accent-5:#A491D6; --accent-6:#E267A0;
+  }
+  html.readable body{ letter-spacing:0.02em; word-spacing:0.08em; text-transform:uppercase; }
+  html.readable button, html.readable select, html.readable option, html.readable input, html.readable label{ text-transform:uppercase; }
+  html.readable p, html.readable li{ line-height:1.85; }
+  *{ box-sizing:border-box; }
+  @media (prefers-reduced-motion: reduce){ *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; } }
+  html,body{ height:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
+    line-height:1.55; font-size:1.05rem; min-height:100vh; display:flex; flex-direction:column;
+  }
+  h1,h2,h3{ font-family:'Baloo 2', 'Atkinson Hyperlegible', sans-serif; font-weight:700; line-height:1.25; margin:0; }
+  button{ font-family:inherit; cursor:pointer; }
+  select,input{ font-family:inherit; }
+  :focus-visible{ outline:3px solid var(--focus); outline-offset:2px; border-radius:4px; }
+  .skip-link{ position:absolute; left:-999px; top:0; background:var(--ink); color:var(--bg); padding:10px 16px; z-index:200; border-radius:0 0 8px 0; }
+  .skip-link:focus{ left:0; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    background:var(--surface); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:100;
+  }
+  .topbar-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 18px; flex-wrap:wrap; }
+  .brand{ font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.15rem; white-space:nowrap; }
+  .a11y-controls{ display:flex; gap:8px; flex-wrap:wrap; }
+  .tbtn{ background:var(--surface-soft); border:1px solid var(--border); color:var(--ink); padding:6px 12px; border-radius:999px; font-size:0.85rem; font-weight:700; }
+  .tbtn[aria-pressed="true"]{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+
+  nav.tabs{ display:flex; gap:6px; padding:0 18px 10px; flex-wrap:wrap; }
+  nav.tabs button{
+    border:2px solid var(--border); background:var(--surface-soft); color:var(--ink);
+    padding:12px 20px; border-radius:14px 14px 0 0; font-weight:700; font-size:1.02rem;
+    display:flex; align-items:center; gap:8px;
+  }
+  nav.tabs button[aria-selected="true"]{
+    background:var(--tab-color, var(--accent-1)); color:#fff; border-color:var(--tab-color, var(--accent-1));
+  }
+
+  /* ---------- Pages ---------- */
+  main{ flex:1; display:flex; flex-direction:column; }
+  .page{ display:none; flex:1; flex-direction:column; padding:22px 26px 40px; max-width:1280px; margin:0 auto; width:100%; }
+  .page.active{ display:flex; }
+  .page-header{ margin-bottom:14px; border-left:8px solid var(--page-color, var(--accent-1)); padding-left:16px; }
+  .page-header h1{ font-size:1.7rem; }
+  .page-header p{ color:var(--ink-soft); margin:6px 0 0; max-width:75ch; }
+  .page-body{ flex:1; display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start; margin-top:14px; }
+  .panel{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; }
+  .controls-panel{ flex:0 0 300px; min-width:260px; }
+  .stage-panel{ flex:1; min-width:320px; display:flex; flex-direction:column; align-items:center; }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-weight:700; margin-bottom:6px; font-size:0.92rem; }
+  .field select, .field input[type=number]{ width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink); }
+  .btn{ background:var(--page-color, var(--accent-1)); color:#fff; border:none; border-radius:999px; padding:10px 18px; font-weight:700; font-size:0.95rem; }
+  .btn.secondary{ background:transparent; color:var(--ink); border:2px solid var(--border); }
+  .btn.block{ width:100%; margin-bottom:10px; }
+  .btn:disabled{ opacity:0.45; cursor:not-allowed; }
+  .row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .msg{ margin-top:12px; font-weight:700; min-height:1.4em; }
+  .msg.ok{ color:var(--accent-4); }
+  .msg.warn{ color:var(--accent-1); }
+  details.adapt{ margin-top:20px; background:var(--surface-soft); border-radius:var(--radius-sm); padding:12px 16px; }
+  details.adapt summary{ font-weight:700; cursor:pointer; }
+  details.adapt ul{ margin:10px 0 0; padding-left:20px; }
+  details.adapt li{ margin-bottom:6px; }
+  .hidden-input{ position:absolute; width:1px; height:1px; overflow:hidden; opacity:0; }
+
+  /* Pixel art */
+  #pixelGrid{ display:grid; gap:0; background:transparent; border:2px solid var(--border); width:100%; max-width:520px; aspect-ratio:1/1; position:relative; z-index:1; }
+  #pixelGrid .px{ background:#fff; border:0.5px solid rgba(0,0,0,0.12); }
+  .pixel-stage{ position:relative; width:100%; max-width:520px; }
+  #pixelWatermarkImg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.38; border-radius:8px; display:none; z-index:0; pointer-events:none; }
+  #pixelDragLayer{ position:absolute; inset:0; z-index:2; display:none; cursor:grab; border-radius:8px; }
+  #pixelDragLayer.active{ display:block; background:rgba(29,78,216,0.06); border:2px dashed var(--focus); }
+  #pixelDragLayer.dragging{ cursor:grabbing; }
+  .watermark-align-controls{ display:none; margin-top:8px; }
+  .watermark-align-controls.visible{ display:block; }
+  .zoom-label{ display:block; font-size:0.85rem; font-weight:700; margin:8px 0 4px; }
+  #zoomImg{ width:100%; }
+  .img-mode-picker{ display:flex; flex-direction:column; gap:6px; margin:10px 0 4px; }
+  .img-mode-opt{ display:flex; align-items:center; gap:8px; font-size:0.9rem; font-weight:600; cursor:pointer; }
+  .img-mode-opt input{ width:18px; height:18px; }
+  .pixel-side-image{ display:none; margin-top:22px; width:100%; max-width:420px; text-align:center; }
+  .pixel-side-image.active{ display:block; }
+  .pixel-side-label{ font-weight:700; margin:0 0 8px; color:var(--ink-soft); font-size:0.9rem; }
+  .pixel-side-image img{ width:100%; border-radius:var(--radius-sm); border:2px solid var(--border); display:block; }
+  .gallery-details summary{ font-weight:700; cursor:pointer; }
+  .gallery-note{ font-size:0.82rem; color:var(--ink-soft); margin:8px 0; }
+  .gallery-group-title{ font-weight:700; font-size:0.85rem; margin:10px 0 6px; color:var(--ink-soft); }
+  .gallery-grid{ display:flex; flex-wrap:wrap; gap:8px; }
+  .gallery-thumb{ width:56px; height:56px; border-radius:8px; border:2px solid var(--border); padding:0; overflow:hidden; background:#fff; }
+  .gallery-thumb img{ width:100%; height:100%; display:block; }
+  .gallery-thumb:hover{ border-color:var(--page-color, var(--accent-1)); }
+  .palette{ display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 14px; }
+  .swatch{ width:32px; height:32px; border-radius:8px; border:2px solid var(--border); padding:0; }
+  .swatch[aria-pressed="true"]{ outline:3px solid var(--ink); outline-offset:2px; }
+  .swatch.eraser{ background:repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 50% / 10px 10px; }
+  .color-add{ display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+  .color-add input[type=color]{ width:40px; height:36px; border:1px solid var(--border); border-radius:8px; padding:2px; background:var(--surface); }
+
+  /* Maze */
+  .level-picker{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:6px; }
+  .level-btn{ border:2px solid var(--border); background:var(--surface-soft); border-radius:14px; padding:10px 14px; text-align:left; min-width:150px; }
+  .level-btn[aria-current="true"]{ border-color:var(--page-color); background:var(--surface); }
+  .level-btn .lt{ font-weight:700; display:block; }
+  .level-btn .le{ font-size:1.5rem; }
+  .level-btn:disabled{ opacity:0.5; }
+  .story-box{ background:var(--surface-soft); border-radius:var(--radius-sm); padding:14px 16px; margin:14px 0; max-width:640px; }
+  #mazeGrid{ display:grid; gap:4px; margin:0 auto; width:100%; aspect-ratio:1/1; }
+  #mazeGrid .cell{ background:var(--surface); border:2px solid var(--border); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:clamp(1rem, 6vw, 2rem); }
+  #mazeGrid .cell.wall{ background:var(--ink-soft); }
+  .arrow-pad{ display:grid; grid-template-columns:repeat(3,64px); grid-template-rows:repeat(2,64px); gap:8px; margin:0 auto; }
+  .arrow-pad button{ font-size:1.8rem; border-radius:12px; border:1px solid var(--border); background:var(--surface-soft); }
+  .row[role="group"] .btn.secondary[aria-pressed="true"]{ background:var(--page-color, var(--accent-2)); color:#fff; border-color:var(--page-color, var(--accent-2)); }
+  #btnMoveImg[aria-pressed="true"]{ background:var(--accent-1); color:#fff; border-color:var(--accent-1); }
+  .queue{ display:flex; flex-wrap:wrap; gap:6px; min-height:40px; margin:10px 0; justify-content:center; }
+  .queue span{ background:var(--surface-soft); border-radius:8px; padding:6px 10px; font-size:1rem; }
+  .queue span button{ background:none; border:none; margin-left:6px; font-weight:700; }
+
+  /* Ordering */
+  .scenario-picker{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .scenario-picker .picker-group-label{ flex-basis:100%; font-weight:700; font-size:0.85rem; color:var(--ink-soft); margin-top:4px; }
+  .scenario-picker button{ border:2px solid var(--border); background:var(--surface-soft); border-radius:12px; padding:8px 14px; font-weight:700; font-size:0.9rem; }
+  .scenario-picker button[aria-current="true"]{ background:var(--page-color); color:#fff; border-color:var(--page-color); }
+  .order-list{ list-style:none; padding:0; margin:0; display:grid; gap:10px; width:100%; max-width:620px; }
+  .order-list li{ background:var(--surface-soft); border-radius:var(--radius-sm); padding:10px 14px; display:flex; align-items:center; gap:14px; }
+  .order-list li .step-emoji{ font-size:2rem; width:50px; text-align:center; flex:none; }
+  .order-list li .step-text{ flex:1; font-size:1.02rem; }
+  .order-list li .step-btns{ display:flex; flex-direction:column; gap:4px; }
+  .order-list li .step-btns button{ background:var(--surface); border:1px solid var(--border); border-radius:6px; padding:2px 8px; }
+  .order-list li.correct{ outline:3px solid var(--accent-4); }
+  .order-list li.wrong{ outline:3px solid var(--accent-1); }
+
+  /* Memory */
+  #memoryGrid{ display:grid; gap:8px; margin:0 auto; width:100%; }
+  .mcard{ width:100%; aspect-ratio:1/1; border-radius:10px; background:var(--surface-soft); border:1px solid var(--border); font-size:clamp(1.1rem, 5.5vw, 1.8rem); display:flex; align-items:center; justify-content:center; }
+  .mcard-empty{ width:100%; aspect-ratio:1/1; }
+  .mcard.matched{ background:var(--accent-4); opacity:0.55; }
+  .stat-line{ font-weight:700; margin-bottom:8px; }
+
+  /* Dobble */
+  .dobble-wrap{ display:flex; flex-wrap:wrap; gap:28px; justify-content:center; width:100%; }
+  .dobble-card{ background:var(--surface); border:3px solid var(--border); border-radius:50%; width:400px; height:400px; position:relative; }
+  .dobble-card.reference{ background:var(--surface-soft); }
+  .dobble-card .sym{ font-size:3.4rem; background:none; border:none; padding:8px; line-height:1; }
+  .dobble-card .sym.clickable{ cursor:pointer; border-radius:12px; }
+  .dobble-card .sym.clickable:hover{ background:var(--surface-soft); }
+  .dobble-card .sym.found{ background:rgba(76,154,107,0.28); outline:3px solid var(--accent-4); }
+  .dobble-card-label{ position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:var(--page-color); color:#fff; font-size:0.78rem; font-weight:700; padding:3px 12px; border-radius:999px; white-space:nowrap; }
+
+  /* Sorting */
+  .sort-tray{ display:flex; flex-wrap:wrap; gap:16px; justify-content:center; max-width:720px; margin:0 auto 26px; min-height:110px; }
+  .sort-item{ font-size:4.2rem; background:var(--surface-soft); border:3px solid var(--border); border-radius:18px; width:130px; height:130px; cursor:grab; }
+  .sort-item[aria-pressed="true"]{ outline:4px solid var(--page-color); }
+  .sort-item.dragging{ opacity:0.4; }
+  .sort-bins{ display:flex; flex-wrap:wrap; gap:22px; justify-content:center; width:100%; }
+  .sort-bin{ background:var(--surface); border:4px dashed var(--border); border-radius:var(--radius); padding:20px; min-width:270px; min-height:250px; text-align:center; cursor:pointer; }
+  .sort-bin.dragover{ border-color:var(--page-color); background:var(--surface-soft); }
+  .sort-bin .bin-title{ font-weight:700; margin-bottom:14px; font-size:1.25rem; }
+  .sort-bin .bin-items{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; min-height:56px; }
+  .sort-bin .bin-items span{ font-size:2.8rem; }
+
+  /* Rush hour puzzle */
+  #rushGrid{ display:grid; gap:2px; background:var(--border); border:3px solid var(--border); border-radius:10px; margin:0 auto; width:min(90vw,420px); aspect-ratio:1/1; }
+  #rushGrid .bgcell{ background:var(--surface); }
+  #rushGrid .bgcell.exit{ background:var(--surface-soft); font-size:1.4rem; display:flex; align-items:center; justify-content:center; }
+  .rush-piece{ border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.6rem; border:2px solid rgba(0,0,0,0.15); z-index:2; background:var(--accent-3); }
+  .rush-piece.target{ background:var(--accent-1); }
+  .rush-piece.selected{ outline:4px solid var(--ink); outline-offset:-4px; }
+
+
+  /* Blocchi: robot e tartaruga */
+  .bstage{ width:min(100%,560px); height:auto; max-height:var(--avail-h); background:var(--surface); border:3px solid var(--border); border-radius:12px; display:block; margin:0 auto; }
+  .block-panel{ flex:1 1 380px; min-width:300px; }
+  .blk-title{ font-weight:700; margin:0 0 8px; }
+  .blk-info{ margin:0 0 8px; color:var(--ink-soft); font-size:0.92rem; }
+  .blk-palette{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .blk-pal, .blk{ --blk-c:var(--accent-2); }
+  .t-f{ --blk-c:var(--accent-2); } .t-l, .t-r{ --blk-c:var(--accent-5); } .t-c{ --blk-c:var(--accent-3); }
+  .t-rep{ --blk-c:var(--accent-4); } .t-until, .t-ifwall{ --blk-c:var(--accent-1); }
+  .t-pu, .t-pd{ --blk-c:var(--accent-6); } .t-col{ --blk-c:var(--accent-3); }
+  .blk-pal{ background:var(--surface); color:var(--ink); border:2px solid var(--border); border-left:10px solid var(--blk-c); border-radius:12px; padding:10px 14px; min-height:48px; font-weight:700; font-size:1rem; text-align:left; }
+  .blk-pal:hover:not(:disabled){ border-color:var(--blk-c); }
+  .blk-pal:disabled{ opacity:0.5; cursor:not-allowed; }
+  .blk-program{ min-height:170px; max-height:55vh; overflow:auto; border:2px dashed var(--border); border-radius:12px; padding:10px; background:var(--surface-soft); }
+  .blk-program.target{ border-color:var(--accent-2); }
+  .blk-main-head{ display:block; width:100%; text-align:left; background:transparent; border:none; font-weight:700; color:var(--ink-soft); padding:4px 2px 8px; }
+  .blk-empty{ color:var(--ink-soft); font-style:italic; padding:8px 6px; }
+  .blk{ background:var(--surface); border:2px solid var(--border); border-left:10px solid var(--blk-c); border-radius:10px; margin:6px 0; padding:6px 8px; }
+  .blk.running{ outline:4px solid var(--accent-3); outline-offset:1px; background:var(--surface-soft); }
+  .blk-head{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .blk-text{ font-weight:700; }
+  .blk-num{ min-width:4.5em; text-align:center; }
+  .blk-step{ width:40px; height:40px; border-radius:50%; border:2px solid var(--border); background:var(--surface-soft); font-size:1.3rem; font-weight:700; color:var(--ink); }
+  .blk-step:disabled{ opacity:0.4; }
+  .blk-in{ border:2px solid var(--border); background:var(--surface-soft); color:var(--ink); border-radius:999px; padding:6px 12px; font-weight:700; font-size:0.85rem; min-height:40px; }
+  .blk-in.on{ border-color:var(--accent-2); }
+  .blk-x{ margin-left:auto; width:40px; height:40px; border:none; background:transparent; font-size:1.2rem; color:var(--ink); }
+  .blk-x:disabled{ opacity:0.3; }
+  .blk-body{ margin:8px 0 4px 12px; padding:6px; border:2px dashed var(--border); border-radius:10px; min-height:44px; }
+  .blk-body.target{ border-color:var(--accent-2); background:rgba(58,134,168,0.10); }
+
+
+  /* Pixel art codificata */
+  .pc-grid{ display:grid; gap:2px; width:min(100%,460px); background:var(--border); border:3px solid var(--border); border-radius:10px; padding:2px; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .pc-cell{ aspect-ratio:1/1; border:none; border-radius:3px; padding:0; font-weight:800; font-size:1.2rem; min-width:0; box-shadow:inset 0 0 0 1px rgba(0,0,0,0.12); }
+  .pc-grid.big .pc-cell{ font-size:0.95rem; }
+  .pc-cell.wrong{ outline:4px solid var(--accent-1); outline-offset:-4px; }
+  .pc-lab{ display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.85rem; background:var(--surface); color:var(--ink); padding:2px 4px; }
+  .pc-lab.left{ font-size:0.9rem; }
+  .pc-swatch{ display:inline-flex; align-items:center; gap:8px; background:var(--surface); color:var(--ink); border:2px solid var(--border); border-radius:12px; padding:10px 14px; min-height:48px; font-weight:700; }
+  .pc-swatch[aria-pressed="true"]{ border-color:var(--ink); box-shadow:0 0 0 3px var(--accent-3); }
+  .pc-dot{ width:26px; height:26px; border-radius:6px; border:2px solid var(--ink); display:inline-block; }
+  .pc-codebox{ margin-top:16px; border-top:2px dashed var(--border); padding-top:14px; }
+  .pc-code-title{ font-weight:700; margin:0 0 8px; }
+  .pc-code-grid{ display:grid; gap:4px; width:min(100%,360px); font-family:ui-monospace,Menlo,Consolas,monospace; font-size:1.35rem; font-weight:700; }
+  .pc-code-grid span{ text-align:center; background:var(--surface-soft); border-radius:6px; padding:4px 0; }
+  .pc-legend{ margin:10px 0 0; color:var(--ink-soft); font-size:0.92rem; }
+  .pc-runs{ margin:0; padding-left:0; list-style:none; }
+  .pc-runs li{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); }
+  .pc-rowlab{ font-weight:700; min-width:4.5em; color:var(--ink-soft); }
+  .run{ background:var(--surface-soft); border-radius:8px; padding:4px 8px; font-weight:700; font-size:1.1rem; white-space:nowrap; }
+  .pc-dec{ font-size:1.4rem; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .pc-coords{ margin:0 0 10px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .pc-chip-head{ font-weight:700; }
+  .chip{ background:var(--surface-soft); border:1px solid var(--border); border-radius:8px; padding:3px 8px; font-weight:700; font-family:ui-monospace,Menlo,Consolas,monospace; }
+  .pc-model{ display:grid; width:min(70%,220px); gap:2px; background:var(--border); border:3px solid var(--border); padding:2px; margin-bottom:10px; aspect-ratio:1/1; }
+  .pc-model span{ display:block; }
+
+
+  /* ===== Layout compatto: menù a scomparsa e griglie che stanno nello schermo ===== */
+  :root{ --avail-h:max(300px, calc(100vh - 190px)); }
+  .topbar{ position:relative; z-index:120; }
+  .topbar-row{ padding:6px 16px; justify-content:flex-start; gap:8px 14px; }
+  .a11y-controls{ margin-left:auto; }
+  .game-menu{ padding:0; }
+  .game-menu > summary, .fold > summary{
+    list-style:none; cursor:pointer; display:inline-flex; align-items:center; gap:8px; min-height:40px;
+    background:var(--surface-soft); border:2px solid var(--border); border-radius:999px; padding:6px 16px; font-weight:700; font-size:0.95rem;
+  }
+  .game-menu > summary::-webkit-details-marker, .fold > summary::-webkit-details-marker{ display:none; }
+  .game-menu > summary::after, .fold > summary::after{ content:"▾"; font-size:0.9em; }
+  .game-menu[open] > summary::after, .fold[open] > summary::after{ content:"▴"; }
+  .game-menu > summary{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  .game-menu[open] nav.tabs{
+    position:absolute; left:0; right:0; top:100%; background:var(--surface); padding:12px 16px 16px;
+    border-bottom:2px solid var(--border); box-shadow:0 14px 26px rgba(0,0,0,0.22); max-height:75vh; overflow:auto;
+  }
+  nav.tabs{ padding:8px 0 0; gap:8px; }
+  nav.tabs button{ border-radius:12px; padding:10px 14px; font-size:0.98rem; }
+  .page{ padding:10px 22px 28px; }
+  .page-header{ margin-bottom:8px; padding-left:12px; border-left-width:6px; }
+  .page-header h1{ font-size:1.4rem; }
+  .page-head-row{ position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin-bottom:8px; }
+  .page-head-row .page-header{ margin:0; }
+  .page-tools{ display:flex; flex-wrap:wrap; gap:8px; margin:0; align-items:center; }
+  .fold{ position:static; }
+  .fold > summary{ font-size:0.9rem; }
+  .fold[open] > summary{ border-color:var(--page-color, var(--accent-2)); }
+  .fold-body{
+    position:absolute; z-index:60; left:0; top:calc(100% + 6px); width:min(100%,760px); max-height:70vh; overflow:auto;
+    background:var(--surface); border:2px solid var(--border); border-radius:14px; box-shadow:0 14px 30px rgba(0,0,0,0.25); padding:14px;
+  }
+  .fold-body p{ margin:0; max-width:70ch; }
+  .fold-body .story-box{ margin:0; padding:0; background:transparent; max-width:none; }
+  .fold-body .level-picker, .fold-body .scenario-picker{ margin:0; }
+  .level-btn{ min-width:0; padding:8px 12px; }
+  .page .btn{ background:var(--page-color, var(--accent-1)); }
+  .btn.secondary{ background:transparent; }
+  .scenario-picker button[aria-current="true"]{ background:var(--page-color); color:#fff; }
+  /* griglie adattate all'altezza dello schermo */
+  .pixel-stage{ max-width:min(520px, var(--avail-h)); }
+  #pixelGrid{ max-width:min(520px, var(--avail-h)); }
+  #mazeGrid{ width:min(100%, var(--avail-h)); }
+  #memoryGrid{ max-width:min(100%, max(300px, calc(100vh - 250px))); }
+  #rushGrid{ width:min(90vw, 420px, var(--avail-h)); }
+  .pc-grid{ width:min(100%, 460px, var(--avail-h)); }
+  .sort-item{ width:clamp(84px, 14vh, 130px); height:clamp(84px, 14vh, 130px); font-size:clamp(2.6rem, 7vh, 4.2rem); }
+  .sort-tray{ gap:12px; margin-bottom:14px; min-height:90px; }
+  .sort-bin{ min-height:clamp(150px, 26vh, 250px); padding:14px; }
+  .sort-bins{ gap:14px; }
+  .sort-bin .bin-items span{ font-size:clamp(1.8rem, 5vh, 2.8rem); }
+  .order-list{ max-width:1000px; grid-template-columns:repeat(auto-fit, minmax(min(100%,420px), 1fr)); gap:8px; }
+  .order-list li{ padding:8px 12px; }
+  .order-list li .step-emoji{ font-size:1.7rem; width:44px; }
+  .page-body{ margin-top:6px; gap:20px; }
+  details.adapt{ margin-top:12px; }
+  @media (max-width:760px){
+    .page{ padding:8px 12px 24px; }
+    .topbar-row{ padding:6px 12px; }
+    :root{ --avail-h:max(260px, 46vh); }
+    .fold > summary, .game-menu > summary{ font-size:0.82rem; padding:4px 10px; min-height:36px; }
+    .page-head-row{ gap:4px 8px; }
+    .page-tools{ gap:6px; }
+    .tbtn{ padding:4px 9px; font-size:0.78rem; }
+  }
+
+  footer{ text-align:center; padding:16px; color:var(--ink-soft); font-size:0.85rem; }
+  html,body{ overflow-x:hidden; }
+
+  #page-pixelart .stage-panel, #page-robot .stage-panel, #page-turtle .stage-panel, #page-pixcode .stage-panel{
+    position:sticky; top:var(--toolbar-h, 90px); align-self:flex-start;
+    z-index:5; background:var(--bg); box-shadow:0 10px 14px -12px rgba(0,0,0,0.28);
+    border-radius:12px; max-height:calc(100vh - var(--toolbar-h, 90px) - 16px); overflow:auto;
+  }
+
+  @media (max-width:760px){
+    .page-body{ flex-direction:column; }
+    .controls-panel{ flex:none !important; width:100%; }
+    .stage-panel{ min-width:0; width:100%; }
+    .page{ padding:16px 14px 32px; }
+    .page-header{ padding-left:12px; border-left-width:6px; }
+    .page-header h1{ font-size:1.35rem; }
+    .dobble-wrap{ gap:16px; }
+    #page-pixelart .stage-panel, #page-robot .stage-panel, #page-turtle .stage-panel, #page-pixcode .stage-panel{
+      order:-1; padding:10px 0 14px; margin-bottom:6px;
+    }
+    #page-robot .bstage, #page-turtle .bstage{ max-height:42vh; }
+    #page-pixcode .pc-grid{ width:min(100%,40vh); margin:0 auto; }
+
+  }
+  @media (max-width:480px){
+    .brand{ font-size:1rem; }
+    .a11y-controls .tbtn{ font-size:0.78rem; padding:5px 10px; }
+    nav.tabs button{ padding:9px 14px; font-size:0.9rem; }
+    .page-header p{ font-size:0.95rem; }
+    .arrow-pad{ grid-template-columns:repeat(3,50px); grid-template-rows:repeat(2,50px); }
+    .arrow-pad button{ font-size:1.4rem; }
+    .swatch{ width:28px; height:28px; }
+    .sort-item{ width:96px; height:96px; font-size:3.2rem; }
+    .sort-bin{ min-width:100%; }
+    .level-btn{ min-width:120px; padding:8px 10px; }
+    .btn, .btn.secondary{ padding:9px 14px; font-size:0.9rem; }
+  }
 </style>
 </head>
 <body>
-<style>
-.top{display:flex;align-items:center;gap:8px;padding:10px 14px 4px}
-.tabs{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:18px}
-.tabs button{padding:0 18px;font-size:18px}
-.tabs button.on{background:var(--paper);font-weight:700;box-shadow:0 1px 3px #0002}
-.sp{flex:1}
-.ib{display:grid;place-items:center;background:var(--soft)}
-#gear{position:relative;overflow:hidden}
-#gear::after{content:"";position:absolute;inset:0;background:var(--acc);opacity:.25;transform:scaleX(0);transform-origin:left;transition:transform .9s linear}
-#gear.hold::after{transform:scaleX(1)}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 14px 8px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;background:var(--paper);font-size:20px;font-weight:700;padding:0 12px;position:relative;opacity:.75}
-.chips button.on{opacity:1;outline:3px solid var(--acc)}
-.chips button.ok::after{content:"";position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--go)}
-</style>
-<header class="top">
-  <div class="tabs" role="tablist">
-    <button data-c="tracce">Tracce</button><button data-c="lettere">Lettere</button><button data-c="numeri">Numeri</button>
-  </div>
-  <span class="sp"></span>
-  <button class="ib" id="hear" hidden aria-label="Ascolta"><svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
-  <button class="ib" id="fs" aria-label="Schermo intero"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button class="ib" id="gear" aria-label="Impostazioni insegnante (tieni premuto)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
-</header>
-<nav class="chips" id="chips"></nav>
+<a class="skip-link" href="#main">Vai al contenuto principale</a>
 
-<style>
-#st{position:relative;margin:0 14px;background:var(--paper);border-radius:24px;box-shadow:0 2px 10px #0000001a;touch-action:none;overflow:hidden}
-#st>svg,#st>canvas{position:absolute;inset:0;width:100%;height:100%}
-#st>svg{pointer-events:none}
-.c{fill:none;stroke:var(--cor);stroke-width:24;stroke-linecap:round;stroke-linejoin:round}
-.noc .c{display:none}
-.d{fill:none;stroke:var(--dot);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.1 9}
-.d.ok{stroke:var(--ok);stroke-dasharray:none;stroke-width:5}
-.d.later{opacity:.3}
-.r{stroke:var(--rule);stroke-width:1.2}
-.go{fill:var(--go)}.gt{fill:#fff;font:700 11px Andika,sans-serif;text-anchor:middle;dominant-baseline:central}
-.ar{fill:none;stroke:var(--go);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-#star{position:absolute;right:4%;top:6%;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;transition:opacity .8s;pointer-events:none}
-#star.on{opacity:1}
-#star svg{width:clamp(64px,10vw,110px);height:auto}
-#star b{font-size:clamp(22px,3vw,34px);color:var(--ink)}
-</style>
-<main id="st">
-  <svg id="sv" xmlns="http://www.w3.org/2000/svg"></svg>
-  <canvas id="cv"></canvas>
-  <div id="star"><svg viewBox="0 0 100 96"><path d="M50 4l13.5 29 31.5 3.5-23.5 21.5 6.5 31L50 73 22 89l6.5-31L5 36.5 36.5 33z" fill="#f2c14e" stroke="#d9a32c" stroke-width="3" stroke-linejoin="round"/></svg><b id="praise">Brava!</b></div>
-</main>
-
-<style>
-.bot{display:flex;align-items:center;gap:10px;padding:10px 14px 14px;flex-wrap:wrap;justify-content:center}
-.big{display:flex;align-items:center;gap:8px;padding:0 20px;min-height:60px;background:var(--soft);font-size:19px;font-weight:700}
-.nx{background:var(--acc);color:#fff}
-.cols{display:flex;gap:10px;padding:0 6px}
-.cols button{width:48px;height:48px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 3px #ffffff55}
-.cols button.on{outline:4px solid var(--ink);outline-offset:3px}
-@media(max-width:600px){.big span{display:none}.big{padding:0 14px}.tabs button{padding:0 10px;font-size:16px}}
-</style>
-<footer class="bot">
-  <button class="big" id="prev"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Indietro</span></button>
-  <button class="big" id="undo"><svg class="i" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-2" transform="translate(0 -6)"/></svg><span>Annulla</span></button>
-  <button class="big" id="clr"><svg class="i" viewBox="0 0 24 24"><path d="M7 20h11M5 14l8-8 6 6-6 6H9z"/></svg><span>Cancella</span></button>
-  <div class="cols" id="cols"></div>
-  <button class="big nx" id="next"><span>Avanti</span><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-</footer>
-
-<style>
-#dlg{position:fixed;inset:0;background:#0006;display:grid;place-items:center;padding:16px;z-index:5}
-#dlg[hidden]{display:none}
-.box{background:var(--paper);border-radius:22px;padding:22px 24px;width:min(520px,100%);max-height:90dvh;overflow:auto;-webkit-user-select:text;user-select:text}
-.box h2{margin:0 0 4px;font-size:26px}.box p{margin:0 0 14px;opacity:.75;font-size:15px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--soft)}
-.row input[type=checkbox]{width:30px;height:30px;accent-color:var(--acc)}
-.row input[type=text]{font:inherit;font-size:17px;width:12em;padding:8px 10px;border-radius:10px;border:2px solid var(--soft);background:var(--bg);color:var(--ink)}
-.row input[type=range]{width:12em;accent-color:var(--acc)}
-#close{margin-top:14px;width:100%;background:var(--acc);color:#fff;font-weight:700;min-height:54px}
-</style>
-<div id="dlg" hidden>
-  <div class="box">
-    <h2>Impostazioni insegnante</h2>
-    <p>Si aprono tenendo premuto l'ingranaggio per circa un secondo.</p>
-    <label class="row">Un tratto alla volta<input type="checkbox" id="o-step"></label>
-    <label class="row">Numeri dei tratti<input type="checkbox" id="o-nums"></label>
-    <label class="row">Corridoio grigio di aiuto<input type="checkbox" id="o-cor"></label>
-    <label class="row">Stella alla fine<input type="checkbox" id="o-fb"></label>
-    <label class="row">Parola di rinforzo<input type="text" id="o-word" maxlength="20"></label>
-    <label class="row">Voce (dice il nome della lettera)<input type="checkbox" id="o-voice"></label>
-    <label class="row">Lettere da usare (vuoto = tutte)<input type="text" id="o-only" placeholder="es. AEIOU"></label>
-    <label class="row">Spessore del dito<input type="range" id="o-brush" min="8" max="24" step="2"></label>
-    <label class="row">Tolleranza (più alta = più facile)<input type="range" id="o-tol" min="3" max="12" step="1"></label>
-    <button id="close">Fatto</button>
+<div class="topbar">
+  <div class="topbar-row">
+    <div class="brand">🤖 Coding &amp; Robotica per Tutti</div>
+    <details class="game-menu" id="gameMenu"><summary id="gameMenuSummary">🎮 Cambia gioco</summary><nav class="tabs" role="tablist" aria-label="Scegli il gioco" id="tabNav"></nav></details>
+    <div class="a11y-controls" role="group" aria-label="Impostazioni di accessibilità">
+      <button class="tbtn" id="btnTextSize" aria-pressed="false">🔤 Testo: Normale</button>
+      <button class="tbtn" id="btnContrast" aria-pressed="false">🌗 Alto contrasto</button>
+      <button class="tbtn" id="btnReadable" aria-pressed="false">📖 Lettura facilitata</button>
+    </div>
   </div>
 </div>
 
+<main id="main">
+
+  <!-- PIXEL ART -->
+  <section class="page" id="page-pixelart" data-color="var(--accent-1)" role="tabpanel" aria-labelledby="tab-pixelart">
+    <div class="page-header">
+      <h1>🎨 Pixel art</h1>
+      <p>Disegna sulla griglia oppure importa un'immagine da usare come riferimento: puoi vederla in filigrana sotto la griglia, oppure affiancata, e ricrearla colorando i quadretti.</p>
+    </div>
+    <div class="page-body">
+      <div class="panel controls-panel">
+        <div class="field">
+          <label>Tavolozza colori</label>
+          <div class="palette" id="palette" role="group" aria-label="Scegli un colore"></div>
+          <div class="color-add">
+            <input type="color" id="colorPicker" value="#e76f51" aria-label="Scegli un colore personalizzato">
+            <button class="btn secondary" id="btnAddColor">Aggiungi colore</button>
+          </div>
+        </div>
+
+        <div class="row" style="gap:8px; margin-bottom:10px;">
+          <button class="btn secondary" id="btnUndo" disabled>↶ Annulla</button>
+          <button class="btn secondary" id="btnRedo" disabled>↷ Ripeti</button>
+        </div>
+        <button class="btn secondary block" id="btnClearPixel">🧹 Pulisci griglia</button>
+        <button class="btn block" id="btnDownloadPixel">💾 Scarica disegno</button>
+
+        <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;">
+
+        <div class="field">
+          <label for="gridSize">Dimensione griglia</label>
+          <select id="gridSize">
+            <option value="8">8 × 8 (più semplice)</option>
+            <option value="12">12 × 12</option>
+            <option value="16" selected>16 × 16</option>
+            <option value="20">20 × 20</option>
+            <option value="24">24 × 24</option>
+            <option value="32">32 × 32 (più dettagliata)</option>
+          </select>
+        </div>
+        <button class="btn block" id="btnApplySize">Applica dimensione (pulisce la griglia)</button>
+
+        <div class="field">
+          <label>Immagine di riferimento</label>
+          <button class="btn secondary block" id="btnImportImg">📁 Scegli immagine dal dispositivo</button>
+          <input class="hidden-input" type="file" id="fileImg" accept="image/*">
+          <div class="img-mode-picker" role="radiogroup" aria-label="Come mostrare l'immagine importata">
+            <label class="img-mode-opt">
+              <input type="radio" name="imgMode" value="watermark" checked>
+              <span>🖼️ In filigrana sotto la griglia</span>
+            </label>
+            <label class="img-mode-opt">
+              <input type="radio" name="imgMode" value="side">
+              <span>📎 Affiancata alla griglia</span>
+            </label>
+          </div>
+          <button class="btn secondary block" id="btnRemoveImg" style="margin-top:8px;">🗑️ Rimuovi immagine</button>
+          <div class="watermark-align-controls" id="watermarkAlignControls">
+            <button class="btn secondary block" id="btnMoveImg" aria-pressed="false">🖐️ Sposta immagine per allinearla</button>
+            <label class="zoom-label" for="zoomImg">🔍 Zoom immagine</label>
+            <input type="range" id="zoomImg" min="50" max="250" value="100">
+            <button class="btn secondary block" id="btnResetAlign">↺ Reimposta posizione e zoom</button>
+          </div>
+          <p style="font-size:0.85rem; color:var(--ink-soft); margin:4px 0 0;">Usa l'immagine come guida e ricreala colorando i quadretti della griglia.</p>
+        </div>
+
+        <div class="field">
+          <details class="gallery-details">
+            <summary>🖼️ Immagini pronte da riprodurre (20)</summary>
+            <p class="gallery-note">Sono disegni originali creati apposta per questa pagina (non personaggi con diritti d'autore). Cliccane uno per caricarlo come riferimento.</p>
+            <p class="gallery-group-title">Forme e oggetti</p>
+            <div class="gallery-grid" id="galleryShapes"></div>
+            <p class="gallery-group-title">Personaggi</p>
+            <div class="gallery-grid" id="galleryCharacters"></div>
+          </details>
+        </div>
+
+        <details class="adapt">
+          <summary>Adattamenti (DSA / BES / Autismo)</summary>
+          <ul>
+            <li>🧩 Parti da una griglia 8×8: meno quadretti da gestire, più facile da completare.</li>
+            <li>🌈 Prova entrambe le modalità immagine: la filigrana aiuta chi ha difficoltà a "saltare lo sguardo" tra due immagini separate, l'affiancata aiuta chi si distrae se ci sono troppi elementi sovrapposti.</li>
+            <li>⭐ "Pulisci griglia" è sempre disponibile: nessun errore è definitivo, si può ricominciare quando si vuole.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="stage-panel">
+        <div class="pixel-stage" id="pixelStage">
+          <img id="pixelWatermarkImg" alt="" aria-hidden="true">
+          <div id="pixelGrid" role="group" aria-label="Griglia pixel art"></div>
+          <div id="pixelDragLayer" aria-hidden="true"></div>
+        </div>
+        <div class="pixel-side-image" id="pixelSideImage">
+          <p class="pixel-side-label">Immagine di riferimento</p>
+          <img id="pixelSideImg" alt="Immagine importata come riferimento">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LABIRINTO -->
+  <section class="page" id="page-maze" data-color="var(--accent-2)" role="tabpanel" aria-labelledby="tab-maze">
+    <div class="page-header">
+      <h1>🧭 Il viaggio di Pixel</h1>
+      <p>Pixel è un piccolo robot esploratore che vuole scoprire dieci mondi diversi, cambiando forma e amici lungo il cammino. Scegli come giocare: muovi Pixel subito ad ogni clic, oppure componi tutta la sequenza di comandi e falla eseguire in un secondo momento.</p>
+    </div>
+    <div class="level-picker" id="levelPicker"></div>
+    <div class="story-box" id="mazeStory"></div>
+    <div class="page-body" style="justify-content:center;">
+      <div class="stage-panel" style="flex:1; min-width:0;">
+        <div id="mazeStarBar" class="stat-line" style="text-align:center; min-height:1.4em;"></div>
+        <div id="mazeGrid" role="img" aria-label="Griglia del labirinto"></div>
+      </div>
+      <div class="panel controls-panel" style="flex:0 0 260px;">
+        <div class="row" role="group" aria-label="Modalità di gioco" style="justify-content:center; margin-bottom:14px;">
+          <button class="btn secondary" id="btnModeImmediate" aria-pressed="false">⚡ Movimento immediato</button>
+          <button class="btn secondary" id="btnModeQueue" aria-pressed="true">📝 Costruisci sequenza</button>
+        </div>
+        <div class="arrow-pad">
+          <span></span><button data-dir="up" aria-label="Su">⬆️</button><span></span>
+          <button data-dir="left" aria-label="Sinistra">⬅️</button>
+          <button data-dir="down" aria-label="Giù">⬇️</button>
+          <button data-dir="right" aria-label="Destra">➡️</button>
+        </div>
+        <div id="queueSection">
+          <p style="font-weight:700; margin:14px 0 4px;">Comandi:</p>
+          <div class="queue" id="mazeQueue" aria-live="polite"></div>
+          <div class="row" style="justify-content:center;">
+            <button class="btn" id="btnRunMaze">▶️ Esegui percorso</button>
+            <button class="btn secondary" id="btnResetMaze">Cancella comandi</button>
+          </div>
+        </div>
+        <div class="row" id="immediateResetRow" style="justify-content:center; display:none;">
+          <button class="btn secondary" id="btnResetImmediate">🔄 Ricomincia livello</button>
+        </div>
+        <div class="msg" id="mazeMsg" aria-live="polite" style="text-align:center;"></div>
+      </div>
+    </div>
+    <details class="adapt">
+      <summary>Adattamenti (DSA / BES / Autismo)</summary>
+      <ul>
+        <li>🧩 Inizia sempre dal livello 1: meno passaggi da tenere a mente riduce il carico di memoria di lavoro.</li>
+        <li>🌈 Fai raccontare a voce alta la sequenza prima di cliccare, così chi fatica con la scrittura può comunque partecipare.</li>
+        <li>⭐ Ogni mondo ha una storia breve e prevedibile, senza suoni improvvisi né limiti di tempo: si può fermare e riprendere quando serve.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- METTI IN ORDINE -->
+  <section class="page" id="page-order" data-color="var(--accent-3)" role="tabpanel" aria-labelledby="tab-order">
+    <div class="page-header">
+      <h1>🧩 Metti in ordine i passaggi</h1>
+      <p>Un algoritmo è una sequenza di istruzioni chiare. Osserva le immagini e rimetti i passaggi nell'ordine giusto usando le frecce ▲▼.</p>
+    </div>
+    <div class="scenario-picker" id="scenarioPicker"></div>
+    <div class="page-body" style="flex-direction:column; align-items:center;">
+      <ol class="order-list" id="orderList"></ol>
+      <div class="row" style="margin-top:16px;">
+        <button class="btn" id="btnCheckOrder">✅ Controlla ordine</button>
+        <button class="btn secondary" id="btnShuffleOrder">🔀 Rimescola</button>
+      </div>
+      <div class="msg" id="orderMsg" aria-live="polite"></div>
+    </div>
+    <details class="adapt">
+      <summary>Adattamenti (DSA / BES / Autismo)</summary>
+      <ul>
+        <li>🧩 Le immagini accanto al testo aiutano chi fatica con la lettura a riconoscere subito ogni passaggio.</li>
+        <li>🌈 Scegli scenari diversi in base agli interessi del bambino: routine di cura personale, cucina, giardinaggio...</li>
+        <li>⭐ Usa i bottoni ▲▼ invece del trascinamento: più semplice per chi ha difficoltà motorie fini.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- MEMORY -->
+  <section class="page" id="page-memory" data-color="var(--accent-4)" role="tabpanel" aria-labelledby="tab-memory">
+    <div class="page-header">
+      <h1>🃏 Memory dei simboli del coding</h1>
+      <p>Trova le coppie di simboli usati spesso in programmazione e robotica. Scegli tu quante coppie usare.</p>
+    </div>
+    <div class="page-body" style="flex-direction:column; align-items:center;">
+      <div class="row" style="margin-bottom:14px;">
+        <label for="pairCount" style="font-weight:700;">Numero di coppie:</label>
+        <select id="pairCount">
+          <option value="3">3 coppie (6 carte)</option>
+          <option value="4">4 coppie (8 carte)</option>
+          <option value="6" selected>6 coppie (12 carte)</option>
+          <option value="8">8 coppie (16 carte)</option>
+          <option value="10">10 coppie (20 carte)</option>
+          <option value="12">12 coppie (24 carte)</option>
+          <option value="15">15 coppie (30 carte)</option>
+          <option value="18">18 coppie (36 carte)</option>
+          <option value="24">24 coppie (48 carte)</option>
+          <option value="32">32 coppie (64 carte, sfida!)</option>
+        </select>
+        <button class="btn" id="btnMemoryNew">🔄 Nuovo gioco</button>
+      </div>
+      <p class="stat-line" id="memoryStats"></p>
+      <div id="memoryGrid" role="group" aria-label="Gioco del memory"></div>
+      <div class="msg" id="memoryMsg" aria-live="polite"></div>
+    </div>
+    <details class="adapt">
+      <summary>Adattamenti (DSA / BES / Autismo)</summary>
+      <ul>
+        <li>🧩 Inizia con 3 coppie per non sovraccaricare la memoria di lavoro, poi aumenta gradualmente.</li>
+        <li>🌈 Gioca a turni con un compagno: chi trova una coppia spiega a cosa serve quel simbolo.</li>
+        <li>⭐ Nessun cronometro: le carte restano scoperte finché non si decide di girarle di nuovo.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- TROVA L'UGUALE (DOBBLE) -->
+  <section class="page" id="page-dobble" data-color="var(--accent-5)" role="tabpanel" aria-labelledby="tab-dobble">
+    <div class="page-header">
+      <h1>🔎 Trova l'uguale</h1>
+      <p>Due carte, un solo simbolo in comune. Osserva la carta di riferimento e clicca, sull'altra carta, il simbolo che ritrovi su entrambe.</p>
+    </div>
+    <div class="page-body" style="flex-direction:column; align-items:center;">
+      <div class="row" style="margin-bottom:6px;">
+        <label for="dobbleSize" style="font-weight:700;">Simboli per carta:</label>
+        <select id="dobbleSize">
+          <option value="4">4 (più semplice)</option>
+          <option value="5" selected>5</option>
+          <option value="6">6</option>
+          <option value="8">8</option>
+          <option value="10">10</option>
+          <option value="12">12</option>
+          <option value="16">16</option>
+          <option value="20">20 (più difficile)</option>
+        </select>
+        <label for="dobbleCommon" style="font-weight:700;">Simboli uguali da trovare:</label>
+        <select id="dobbleCommon">
+          <option value="1" selected>1</option>
+          <option value="2">2</option>
+          <option value="3">3 (più difficile)</option>
+        </select>
+        <button class="btn" id="btnDobbleNew">🔄 Nuova coppia di carte</button>
+      </div>
+      <p class="stat-line" id="dobbleStats"></p>
+      <div class="dobble-wrap">
+        <div class="dobble-card reference" id="dobbleCardB"><span class="dobble-card-label">Carta di riferimento</span></div>
+        <div class="dobble-card" id="dobbleCardA"><span class="dobble-card-label">Trova il simbolo uguale qui</span></div>
+      </div>
+      <div class="msg" id="dobbleMsg" aria-live="polite" style="text-align:center;"></div>
+    </div>
+    <details class="adapt">
+      <summary>Adattamenti (DSA / BES / Autismo)</summary>
+      <ul>
+        <li>🧩 Inizia con 4 simboli per carta: meno elementi da confrontare, più facile individuare la coppia.</li>
+        <li>🌈 Nomina ad alta voce ogni simbolo mentre lo cerchi, per collegare parola e immagine.</li>
+        <li>⭐ Nessun tempo limite: le due carte restano ferme finché non si trova la coppia, si può osservare con calma.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ORDINA PER CATEGORIA -->
+  <section class="page" id="page-sort" data-color="var(--accent-6)" role="tabpanel" aria-labelledby="tab-sort">
+    <div class="page-header">
+      <h1>🗂️ Ordina per categoria</h1>
+      <p>Trascina un elemento nella categoria giusta, oppure selezionalo con un clic e poi clicca sulla categoria a cui appartiene. Riordinare per categorie aiuta a riconoscere schemi e somiglianze, proprio come fa un computer quando organizza i dati.</p>
+    </div>
+    <div class="scenario-picker" id="sortScenarioPicker"></div>
+    <div class="page-body" style="flex-direction:column; align-items:center;">
+      <p class="stat-line" id="sortStats"></p>
+      <div class="sort-tray" id="sortTray" role="group" aria-label="Elementi da sistemare"></div>
+      <div class="sort-bins" id="sortBins" role="group" aria-label="Categorie"></div>
+      <div class="msg" id="sortMsg" aria-live="polite" style="text-align:center;"></div>
+    </div>
+    <details class="adapt">
+      <summary>Adattamenti (DSA / BES / Autismo)</summary>
+      <ul>
+        <li>🧩 Inizia dallo scenario "Grande o piccolo": solo due categorie molto distinguibili tra loro.</li>
+        <li>🌈 Fai nominare ad alta voce categoria e oggetto prima di confermare la scelta.</li>
+        <li>⭐ Un elemento sbagliato torna semplicemente nell'elenco, senza penalità: si può sempre riprovare.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- PUZZLE LOGICO (RUSH HOUR) -->
+  <section class="page" id="page-rush" data-color="var(--accent-1)" role="tabpanel" aria-labelledby="tab-rush">
+    <div class="page-header">
+      <h1>🚦 Sblocca la strada</h1>
+      <p>Un piccolo puzzle di logica, senza limiti di tempo: sposta gli altri veicoli per liberare la strada al veicolo colorato e farlo uscire dal lato destro.</p>
+    </div>
+    <div class="level-picker" id="rushLevelPicker"></div>
+    <div class="page-body" style="justify-content:center;">
+      <div class="stage-panel" style="flex:none;">
+        <div id="rushGrid" role="img" aria-label="Griglia del puzzle del traffico"></div>
+      </div>
+      <div class="panel controls-panel" style="flex:0 0 260px;">
+        <p style="font-weight:700; margin:0 0 8px;">1. Clicca un veicolo per selezionarlo.</p>
+        <p style="font-weight:700; margin:0 0 10px;">2. Usa le frecce per spostarlo.</p>
+        <div class="arrow-pad">
+          <span></span><button data-dir="up" id="rushUp" aria-label="Su">⬆️</button><span></span>
+          <button data-dir="left" id="rushLeft" aria-label="Sinistra">⬅️</button>
+          <button data-dir="down" id="rushDown" aria-label="Giù">⬇️</button>
+          <button data-dir="right" id="rushRight" aria-label="Destra">➡️</button>
+        </div>
+        <div class="row" style="justify-content:center; margin-top:14px;">
+          <button class="btn secondary" id="btnRushReset">🔄 Ricomincia livello</button>
+        </div>
+        <div class="msg" id="rushMsg" aria-live="polite" style="text-align:center;"></div>
+      </div>
+    </div>
+    <details class="adapt">
+      <summary>Adattamenti (DSA / BES / Autismo)</summary>
+      <ul>
+        <li>🧩 Inizia dal livello 1, con un solo veicolo da spostare.</li>
+        <li>🌈 Lascia esplorare liberamente i movimenti possibili prima di puntare alla soluzione.</li>
+        <li>⭐ Nessun punteggio, nessun tempo: è un puzzle solitario che si può riprendere quando si vuole, anche più volte.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 🤖 Robot a blocchi -->
+  <section class="page" id="page-robot" data-color="var(--accent-2)" role="tabpanel" aria-labelledby="tab-robot">
+    <div class="page-header">
+      <h1>🤖 Robot a blocchi</h1>
+      <p>Programma il robot Bip mettendo in fila dei blocchi: lui eseguirà i comandi uno alla volta. Nessun tempo, puoi provare e riprovare quante volte vuoi.</p>
+    </div>
+    <div class="level-picker" id="rbLevelPicker"></div>
+    <div class="story-box" id="rbStory" aria-live="polite"></div>
+    <div class="page-body">
+      <div class="stage-panel">
+        <svg class="bstage" id="rbStage" role="img" aria-label="Scena del gioco" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="panel block-panel">
+        <p class="blk-title">1. Scegli i blocchi:</p>
+        <div class="blk-palette" id="rbPalette"></div>
+        <p class="blk-title">2. Il tuo programma:</p>
+        <p class="blk-info" id="rbInfo"></p>
+        <div class="blk-program" id="rbProgram"></div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn" id="rbRun" type="button">▶️ Esegui</button>
+          <button class="btn secondary" id="rbStep" type="button">👣 Passo passo</button>
+          <button class="btn secondary" id="rbUndo" type="button">↩️ Annulla</button>
+          <button class="btn secondary" id="rbClear" type="button">🗑️ Svuota</button>
+          <button class="btn secondary" id="rbReset" type="button">🔄 Dall’inizio</button>
+        </div>
+        <div class="field" style="margin-top:12px; max-width:260px;">
+          <label for="rbSpeed">Velocità dell’animazione</label>
+          <select id="rbSpeed">
+            <option value="1000">Lenta</option>
+            <option value="550" selected>Normale</option>
+            <option value="220">Veloce</option>
+          </select>
+        </div>
+        <div class="msg" id="rbMsg" aria-live="polite"></div>
+        <button class="btn" id="rbNext" type="button" hidden>➡️ Livello successivo</button>
+      </div>
+    </div>
+    <details class="adapt">
+      <summary>Adattamenti (DSA / BES / Autismo)</summary>
+      <ul>
+        <li>👣 «Passo passo» fa eseguire un blocco alla volta: il blocco in uso si evidenzia, così si vede cosa fa ogni comando.</li>
+        <li>🐢 La velocità dell’animazione si può rallentare; con «movimento ridotto» attivo sul dispositivo il risultato appare subito.</li>
+        <li>🌈 Ogni tipo di blocco ha un’icona e un colore costante sul bordo: non serve leggere per riconoscerli.</li>
+        <li>🤝 Gli errori non hanno penalità: il robot si ferma e un messaggio gentile spiega cosa controllare.</li>
+        <li>🔁 I blocchi Ripeti sono introdotti gradualmente (dal livello 2) e si usano solo quando serve.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 🐢 La tartaruga che disegna -->
+  <section class="page" id="page-turtle" data-color="var(--accent-4)" role="tabpanel" aria-labelledby="tab-turtle">
+    <div class="page-header">
+      <h1>🐢 La tartaruga che disegna</h1>
+      <p>Fai muovere la tartaruga con i blocchi per disegnare la stessa figura del modello grigio. Disegnare è il modo migliore per scoprire come si ripetono le cose!</p>
+    </div>
+    <div class="level-picker" id="ttLevelPicker"></div>
+    <div class="story-box" id="ttStory" aria-live="polite"></div>
+    <div class="page-body">
+      <div class="stage-panel">
+        <svg class="bstage" id="ttStage" role="img" aria-label="Scena del gioco" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="panel block-panel">
+        <p class="blk-title">1. Scegli i blocchi:</p>
+        <div class="blk-palette" id="ttPalette"></div>
+        <p class="blk-title">2. Il tuo programma:</p>
+        <p class="blk-info" id="ttInfo"></p>
+        <div class="blk-program" id="ttProgram"></div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn" id="ttRun" type="button">▶️ Esegui</button>
+          <button class="btn secondary" id="ttStep" type="button">👣 Passo passo</button>
+          <button class="btn secondary" id="ttUndo" type="button">↩️ Annulla</button>
+          <button class="btn secondary" id="ttClear" type="button">🗑️ Svuota</button>
+          <button class="btn secondary" id="ttReset" type="button">🔄 Dall’inizio</button>
+        </div>
+        <div class="field" style="margin-top:12px; max-width:260px;">
+          <label for="ttSpeed">Velocità dell’animazione</label>
+          <select id="ttSpeed">
+            <option value="1000">Lenta</option>
+            <option value="550" selected>Normale</option>
+            <option value="220">Veloce</option>
+          </select>
+        </div>
+        <div class="msg" id="ttMsg" aria-live="polite"></div>
+        <button class="btn" id="ttNext" type="button" hidden>➡️ Livello successivo</button>
+      </div>
+    </div>
+    <details class="adapt">
+      <summary>Adattamenti (DSA / BES / Autismo)</summary>
+      <ul>
+        <li>🩶 Il modello da copiare è sempre visibile sotto il disegno, con linee grigie larghe e ben distinguibili.</li>
+        <li>💬 Se il disegno non è uguale, il messaggio dice quante linee mancano o sono in più, senza giudizi.</li>
+        <li>👣 «Passo passo» permette di seguire la tartaruga un movimento alla volta.</li>
+        <li>🎨 I colori hanno anche il nome scritto e un pallino colorato (non solo il colore).</li>
+        <li>🔁 Le figure con lati uguali sono pensate per scoprire il concetto di ripetizione da soli.</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- PIXEL ART CODIFICATA -->
+  <section class="page" id="page-pixcode" data-color="var(--accent-5)" role="tabpanel" aria-labelledby="tab-pixcode">
+    <div class="page-header">
+      <h1>🧬 Pixel art codificata</h1>
+      <p>I computer descrivono le immagini con dei codici fatti di numeri. Qui sei un detective: leggi il codice e ricostruisci il disegno, quadretto per quadretto. Nessun tempo, puoi correggere quando vuoi.</p>
+    </div>
+    <div class="level-picker" id="pcLevelPicker"></div>
+    <div class="story-box" id="pcStory" aria-live="polite"></div>
+    <div class="page-body">
+      <div class="stage-panel">
+        <div class="pc-grid" id="pcGrid" role="group" aria-label="Griglia da colorare"></div>
+      </div>
+      <div class="panel block-panel">
+        <div id="pcBrushWrap">
+          <p class="blk-title">1. Scegli il colore:</p>
+          <div class="blk-palette" id="pcPalette"></div>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="btn" id="pcCheck" type="button">✅ Controlla</button>
+          <button class="btn secondary" id="pcHelp" type="button">💡 Aiuto</button>
+          <button class="btn secondary" id="pcUndo" type="button">↩️ Annulla</button>
+          <button class="btn secondary" id="pcClear" type="button">🗑️ Svuota</button>
+          <button class="btn secondary" id="pcSolution" type="button">🖼️ Mostra soluzione</button>
+        </div>
+        <div class="msg" id="pcMsg" aria-live="polite"></div>
+        <button class="btn" id="pcNext" type="button" hidden>➡️ Livello successivo</button>
+        <div class="pc-codebox">
+          <div id="pcModelWrap" hidden><div class="pc-model" id="pcModel" aria-label="Disegno da trasformare in codice" role="img"></div></div>
+          <div id="pcCode"></div>
+        </div>
+      </div>
+    </div>
+    <details class="adapt">
+      <summary>Adattamenti (DSA / BES / Autismo)</summary>
+      <ul>
+        <li>🔍 Il codice è sempre visibile accanto alla griglia: non bisogna ricordarlo a memoria.</li>
+        <li>📏 I livelli partono da griglie piccole (5×5) e crescono gradualmente fino a 8×8; i tipi di codice cambiano uno alla volta.</li>
+        <li>💡 «Aiuto» indica le righe da rivedere e bordi arancioni sui quadretti da sistemare, senza dare la soluzione.</li>
+        <li>🖱️ Si può colorare anche trascinando il dito o il mouse; c’è sempre «Annulla».</li>
+        <li>🚫 Nessun tempo e nessun punteggio: gli errori sono solo un’occasione per rileggere il codice.</li>
+        <li>⌨️ Ogni quadretto è un pulsante usabile anche da tastiera (Tab, Invio).</li>
+      </ul>
+    </details>
+  </section>
+
+</main>
+
+<footer>Pagina pensata come punto di partenza: adatta liberamente tempi, materiali e difficoltà. 🌟</footer>
+
 <script>
-{
-const $=s=>document.querySelector(s);
-const LET={A:['M50 10 L15 130','M50 10 L85 130','M29 88 L71 88'],B:['M20 10 L20 130','M20 10 L52 10 C82 10 82 70 50 70 C90 70 90 130 52 130 L20 130'],C:['M82 30 A42 60 0 1 0 82 110'],D:['M20 10 L20 130','M20 10 L42 10 C98 10 98 130 42 130 L20 130'],E:['M20 10 L20 130','M20 10 L80 10','M20 70 L70 70','M20 130 L80 130'],F:['M20 10 L20 130','M20 10 L80 10','M20 70 L70 70'],G:['M82 30 A42 60 0 1 0 84 100 L84 76 L58 76'],H:['M20 10 L20 130','M80 10 L80 130','M20 70 L80 70'],I:['M50 10 L50 130'],J:['M72 10 L72 98 A26 30 0 0 1 20 98'],K:['M20 10 L20 130','M80 10 L22 74 L80 130'],L:['M20 10 L20 130 L80 130'],M:['M15 130 L15 10 L50 85 L85 10 L85 130'],N:['M20 130 L20 10 L80 130 L80 10'],O:['M50 10 A38 60 0 1 0 50 130 A38 60 0 1 0 50 10'],P:['M20 10 L20 130','M20 10 L55 10 C90 10 90 72 55 72 L20 72'],Q:['M50 10 A38 60 0 1 0 50 130 A38 60 0 1 0 50 10','M60 100 L88 135'],R:['M20 10 L20 130','M20 10 L55 10 C90 10 90 72 55 72 L20 72','M48 72 L82 130'],S:['M80 28 C72 8 22 6 22 38 C22 68 80 62 80 98 C80 134 26 136 18 110'],T:['M15 10 L85 10','M50 10 L50 130'],U:['M20 10 L20 92 A30 36 0 0 0 80 92 L80 10'],V:['M15 10 L50 130 L85 10'],W:['M5 10 L28 130 L50 40 L72 130 L95 10'],X:['M18 10 L82 130','M82 10 L18 130'],Y:['M18 10 L50 70 L82 10','M50 70 L50 130'],Z:['M18 10 L82 10 L18 130 L82 130']};
-const LN={A:'a',B:'bi',C:'ci',D:'di',E:'e',F:'effe',G:'gi',H:'acca',I:'i',J:'i lunga',K:'cappa',L:'elle',M:'emme',N:'enne',O:'o',P:'pi',Q:'cu',R:'erre',S:'esse',T:'ti',U:'u',V:'vu',W:'doppia vu',X:'ics',Y:'ipsilon',Z:'zeta'};
-const NUM=[['M50 10 A32 60 0 1 0 50 130 A32 60 0 1 0 50 10'],['M28 36 L56 10 L56 130'],['M22 40 C22 2 82 2 80 42 C78 72 30 100 18 130 L84 130'],['M22 26 C34 2 82 4 78 38 C75 60 58 68 44 68 C92 68 92 132 50 130 C36 130 26 124 20 112'],['M58 10 L16 92 L86 92','M64 48 L64 130'],['M30 10 L26 60 C56 42 86 58 82 94 C78 134 30 134 20 112','M30 10 L78 10'],['M74 18 C62 2 22 6 20 72 C18 134 80 136 80 96 C80 58 26 58 20 90'],['M18 10 L82 10 L38 130'],['M50 70 C10 65 15 10 50 10 C85 10 90 65 50 70 C5 75 10 130 50 130 C90 130 95 75 50 70'],['M78 44 C78 4 22 4 22 44 C22 84 78 84 78 44 L78 130']];
-const NN=['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove'];
-const r5=f=>[0,1,2,3,4].map(f);
-const TR=[
- ['Verticali','linee verticali',260,r5(i=>`M${30+50*i} 20 L${30+50*i} 120`)],
- ['Orizzontali','linee orizzontali',240,[20,55,90,125].map(y=>`M20 ${y} L220 ${y}`)],
- ['Oblique','linee oblique',260,r5(i=>`M${20+50*i} 120 L${60+50*i} 20`)],
- ['Onde','onde',280,['M15 70 Q40 20 65 70 T115 70 T165 70 T215 70 T265 70']],
- ['Zig-zag','zig zag',280,['M15 115 L45 25 L75 115 L105 25 L135 115 L165 25 L195 115 L225 25 L255 115']],
- ['Ponti','ponti',280,['M15 115'+r5(i=>` A25 70 0 0 1 ${65+50*i} 115`).join('')]],
- ['Coppe','coppe',280,['M15 25'+r5(i=>` A25 70 0 0 0 ${65+50*i} 25`).join('')]],
- ['Cerchi','cerchi',280,[50,140,230].map(x=>`M${x} 32 A38 38 0 1 0 ${x} 108 A38 38 0 1 0 ${x} 32`)],
- ['Scale','scale',280,['M20 125 L20 95 L80 95 L80 65 L140 65 L140 35 L200 35 L200 10 L260 10']]
+(function(){
+  /* Misura l'altezza reale della barra in alto, per posizionare correttamente gli elementi "sticky" */
+  function updateToolbarHeight(){
+    var tb = document.querySelector(".topbar");
+    document.documentElement.style.setProperty("--toolbar-h", "8px");
+  }
+  updateToolbarHeight();
+  window.addEventListener("resize", updateToolbarHeight);
+  window.addEventListener("orientationchange", updateToolbarHeight);
+
+  /* ============ TOOLBAR ============ */
+  var root = document.documentElement;
+  var sizes = [1, 1.15, 1.3];
+  var sizeLabels = ["Normale","Grande","Molto grande"];
+  var sizeIdx = 0;
+  var btnTextSize = document.getElementById("btnTextSize");
+  btnTextSize.addEventListener("click", function(){
+    sizeIdx = (sizeIdx + 1) % sizes.length;
+    root.style.setProperty("--scale", sizes[sizeIdx]);
+    btnTextSize.textContent = "🔤 Testo: " + sizeLabels[sizeIdx];
+    btnTextSize.setAttribute("aria-pressed", sizeIdx !== 0 ? "true" : "false");
+    setTimeout(updateToolbarHeight, 50);
+  });
+  document.getElementById("btnContrast").addEventListener("click", function(){
+    var on = root.classList.toggle("contrast");
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  document.getElementById("btnReadable").addEventListener("click", function(){
+    var on = root.classList.toggle("readable");
+    this.setAttribute("aria-pressed", on ? "true" : "false");
+    setTimeout(updateToolbarHeight, 50);
+  });
+
+  /* ============ TABS / PAGES ============ */
+  var pages = [
+    { id:"pixelart", label:"Pixel art", icon:"🎨", color:"var(--accent-1)" },
+    { id:"maze", label:"Labirinto", icon:"🧭", color:"var(--accent-2)" },
+    { id:"order", label:"Metti in ordine", icon:"🧩", color:"var(--accent-3)" },
+    { id:"memory", label:"Memory", icon:"🃏", color:"var(--accent-4)" },
+    { id:"dobble", label:"Trova l'uguale", icon:"🔎", color:"var(--accent-5)" },
+    { id:"sort", label:"Ordina per categoria", icon:"🗂️", color:"var(--accent-6)" },
+    { id:"rush", label:"Sblocca la strada", icon:"🚦", color:"var(--accent-1)" },
+    { id:"robot", label:"Robot a blocchi", icon:"🤖", color:"var(--accent-2)" },
+    { id:"turtle", label:"Tartaruga che disegna", icon:"🐢", color:"var(--accent-4)" },
+    { id:"pixcode", label:"Pixel art codificata", icon:"🧬", color:"var(--accent-5)" }
+  ];
+  var tabNav = document.getElementById("tabNav");
+  pages.forEach(function(p){
+    var b = document.createElement("button");
+    b.id = "tab-" + p.id;
+    b.setAttribute("role","tab");
+    b.setAttribute("aria-selected","false");
+    b.setAttribute("aria-controls","page-" + p.id);
+    b.style.setProperty("--tab-color", p.color);
+    b.textContent = p.icon + " " + p.label;
+    b.addEventListener("click", function(){ showPage(p.id); });
+    tabNav.appendChild(b);
+  });
+  function showPage(id){
+    pages.forEach(function(p){
+      var sec = document.getElementById("page-" + p.id);
+      var tab = document.getElementById("tab-" + p.id);
+      var active = p.id === id;
+      sec.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+      if (active && tab.scrollIntoView){ try{ tab.scrollIntoView({ inline:"center", block:"nearest" }); }catch(e){} }
+    });
+    window.location.hash = id;
+    var gm = document.getElementById("gameMenu"); if (gm) gm.removeAttribute("open");
+    if (typeof updateMenuLabel === "function") updateMenuLabel(id);
+  }
+  var initial = (window.location.hash || "#pixelart").replace("#","");
+  if (!pages.some(function(p){ return p.id === initial; })) initial = "pixelart";
+  showPage(initial);
+
+
+  /* ============ LAYOUT COMPATTO: menù a scomparsa ============ */
+  var PAGE_COLORS = { pixelart:"#C4472B", maze:"#2B6F8F", order:"#9A6A00", memory:"#2F7A50", dobble:"#6A5599", sort:"#A8336A", rush:"#C4472B", robot:"#2B6F8F", turtle:"#2F7A50", pixcode:"#6A5599" };
+  function pickerCurrent(picker){
+    var b = picker.querySelector('[aria-current="true"]');
+    if (!b) return "";
+    var parts = Array.prototype.map.call(b.children, function(c){ return c.textContent.trim(); }).filter(Boolean);
+    var t = (parts.length ? parts.join(" ") : b.textContent.trim()).replace(/\s+/g, " ");
+    return t.replace(/(\d)(?=[A-ZÀ-Ý])/g, "$1 — ");
+  }
+  function makeFold(label, el){
+    var d = document.createElement("details"); d.className = "fold";
+    var s = document.createElement("summary"); s.textContent = label;
+    var b = document.createElement("div"); b.className = "fold-body"; b.appendChild(el);
+    d.appendChild(s); d.appendChild(b);
+    d.addEventListener("toggle", function(){
+      if (d.open) Array.prototype.forEach.call(d.parentNode.querySelectorAll("details.fold[open]"), function(o){ if (o !== d) o.removeAttribute("open"); });
+    });
+    return d;
+  }
+  pages.forEach(function(p){
+    var sec = document.getElementById("page-" + p.id);
+    sec.style.setProperty("--page-color", PAGE_COLORS[p.id] || "#2B6F8F");
+    var header = sec.querySelector(".page-header"), tools = document.createElement("div");
+    tools.className = "page-tools";
+    var intro = header.querySelector("p");
+    if (intro){ var w = document.createElement("div"); w.appendChild(intro); tools.appendChild(makeFold("ℹ️ Come si gioca", w)); }
+    var picker = sec.querySelector(":scope > .level-picker, :scope > .scenario-picker");
+    if (picker){
+      var isLevel = picker.classList.contains("level-picker");
+      var fold = makeFold("", picker); var sum = fold.querySelector("summary");
+      var prefix = isLevel ? "🎚️ " : "🧩 ";
+      var refresh = function(){ var c = pickerCurrent(picker); sum.textContent = prefix + (c || (isLevel ? "Livelli" : "Scegli la scena")); };
+      refresh();
+      new MutationObserver(refresh).observe(picker, { subtree:true, childList:true, attributes:true, attributeFilter:["aria-current"] });
+      picker.addEventListener("click", function(e){ if (e.target.closest && e.target.closest("button:not(:disabled)")) setTimeout(function(){ fold.removeAttribute("open"); }, 0); });
+      tools.appendChild(fold);
+    }
+    var story = sec.querySelector(":scope > .story-box");
+    if (story) tools.appendChild(makeFold("📖 Obiettivo", story));
+    var row = document.createElement("div"); row.className = "page-head-row";
+    header.parentNode.insertBefore(row, header); row.appendChild(header); row.appendChild(tools);
+  });
+  updateMenuLabel(initial);
+  document.addEventListener("click", function(e){
+    Array.prototype.forEach.call(document.querySelectorAll(".fold[open]"), function(d){ if (!d.contains(e.target)) d.removeAttribute("open"); });
+    var gm = document.getElementById("gameMenu");
+    if (gm && gm.open && !gm.contains(e.target)) gm.removeAttribute("open");
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    Array.prototype.forEach.call(document.querySelectorAll("details[open].fold, details.game-menu[open]"), function(d){ d.removeAttribute("open"); });
+  });
+  function updateMenuLabel(id){
+    var cur = pages.filter(function(x){ return x.id === id; })[0];
+    var s = document.getElementById("gameMenuSummary");
+    if (cur && s) s.textContent = "🎮 " + cur.icon + " " + cur.label + " — cambia gioco";
+  }
+
+  /* ============ HELPERS ============ */
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i+1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  /* ============ PIXEL ART ============ */
+  var pixelState = { cols:16, rows:16, imageSrc:null, watermarkOn:true, imgOffsetX:0, imgOffsetY:0, imgScale:1 };
+  var baseColors = ["#232336","#E76F51","#3A86A8","#D69A22","#4C9A6B","#7B67A6","#C1447E","#8D6E63"];
+  var currentColor = baseColors[0];
+  var paletteEl = document.getElementById("palette");
+  var pixelGridEl = document.getElementById("pixelGrid");
+  var pixelWatermarkImgEl = document.getElementById("pixelWatermarkImg");
+  var pixelSideImageEl = document.getElementById("pixelSideImage");
+  var pixelSideImgEl = document.getElementById("pixelSideImg");
+  var ERASE = "__erase__";
+
+  function addSwatch(color, selectAfter){
+    var b = document.createElement("button");
+    b.className = "swatch";
+    b.style.background = color;
+    b.setAttribute("aria-label", "Colore " + color);
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){ selectSwatch(b, color); });
+    paletteEl.appendChild(b);
+    if (selectAfter) selectSwatch(b, color);
+    return b;
+  }
+  function selectSwatch(el, color){
+    currentColor = color;
+    Array.prototype.forEach.call(paletteEl.children, function(ch){ ch.setAttribute("aria-pressed","false"); });
+    el.setAttribute("aria-pressed","true");
+  }
+  function buildPalette(){
+    paletteEl.innerHTML = "";
+    baseColors.forEach(function(c, i){ addSwatch(c, i === 0); });
+    var eraser = document.createElement("button");
+    eraser.className = "swatch eraser";
+    eraser.setAttribute("aria-label","Gomma (cancella)");
+    eraser.setAttribute("aria-pressed","false");
+    eraser.addEventListener("click", function(){ selectSwatch(eraser, ERASE); });
+    paletteEl.appendChild(eraser);
+  }
+  buildPalette();
+
+  document.getElementById("btnAddColor").addEventListener("click", function(){
+    var c = document.getElementById("colorPicker").value;
+    if (baseColors.indexOf(c) === -1 && baseColors.length < 20){
+      baseColors.push(c);
+      addSwatch(c, true);
+    }
+  });
+
+  function cellDefaultBg(){
+    return (pixelState.imageSrc && pixelState.watermarkOn) ? "rgba(255,255,255,0.28)" : "#ffffff";
+  }
+  /* Cronologia annulla/ripeti per la pixel art */
+  var pixelHistory = [];
+  var pixelRedoStack = [];
+  var btnUndoEl = document.getElementById("btnUndo");
+  var btnRedoEl = document.getElementById("btnRedo");
+  function updateUndoRedoButtons(){
+    btnUndoEl.disabled = pixelHistory.length === 0;
+    btnRedoEl.disabled = pixelRedoStack.length === 0;
+  }
+  function pushPixelHistory(entry){
+    pixelHistory.push(entry);
+    pixelRedoStack = [];
+    updateUndoRedoButtons();
+  }
+  function applyPixelEntry(entry, which){
+    var data = entry[which];
+    if (entry.type === "cell"){
+      var cell = pixelGridEl.children[entry.index];
+      if (cell){ cell.style.background = data.bg; cell.dataset.painted = data.painted; }
+    } else if (entry.type === "clear"){
+      data.forEach(function(s, i){
+        var cell = pixelGridEl.children[i];
+        if (cell){ cell.style.background = s.bg; cell.dataset.painted = s.painted; }
+      });
+    }
+  }
+  function pixelUndo(){
+    if (pixelHistory.length === 0) return;
+    var entry = pixelHistory.pop();
+    applyPixelEntry(entry, "before");
+    pixelRedoStack.push(entry);
+    updateUndoRedoButtons();
+  }
+  function pixelRedo(){
+    if (pixelRedoStack.length === 0) return;
+    var entry = pixelRedoStack.pop();
+    applyPixelEntry(entry, "after");
+    pixelHistory.push(entry);
+    updateUndoRedoButtons();
+  }
+  btnUndoEl.addEventListener("click", pixelUndo);
+  btnRedoEl.addEventListener("click", pixelRedo);
+
+  function paintCell(cell){
+    var index = Array.prototype.indexOf.call(pixelGridEl.children, cell);
+    var before = { bg: cell.style.background, painted: cell.dataset.painted || "" };
+    if (currentColor === ERASE){
+      cell.style.background = cellDefaultBg();
+      cell.dataset.painted = "";
+    } else {
+      cell.style.background = currentColor;
+      cell.dataset.painted = "1";
+    }
+    var after = { bg: cell.style.background, painted: cell.dataset.painted || "" };
+    pushPixelHistory({ type:"cell", index:index, before:before, after:after });
+  }
+  function buildPixelGrid(){
+    pixelGridEl.style.gridTemplateColumns = "repeat(" + pixelState.cols + ", 1fr)";
+    pixelGridEl.style.gridTemplateRows = "repeat(" + pixelState.rows + ", 1fr)";
+    pixelGridEl.innerHTML = "";
+    var total = pixelState.cols * pixelState.rows;
+    for (var i = 0; i < total; i++){
+      var cell = document.createElement("div");
+      cell.className = "px";
+      cell.style.background = cellDefaultBg();
+      cell.tabIndex = 0;
+      cell.setAttribute("role","button");
+      cell.setAttribute("aria-label","Pixel " + (i+1));
+      cell.addEventListener("click", function(){ paintCell(this); });
+      cell.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); paintCell(this); } });
+      pixelGridEl.appendChild(cell);
+    }
+    pixelHistory = []; pixelRedoStack = []; updateUndoRedoButtons();
+  }
+  buildPixelGrid();
+
+  document.getElementById("btnApplySize").addEventListener("click", function(){
+    var n = parseInt(document.getElementById("gridSize").value, 10);
+    pixelState.cols = n; pixelState.rows = n;
+    buildPixelGrid();
+  });
+  document.getElementById("btnClearPixel").addEventListener("click", function(){
+    var beforeSnap = Array.prototype.map.call(pixelGridEl.children, function(c){ return { bg:c.style.background, painted:c.dataset.painted || "" }; });
+    Array.prototype.forEach.call(pixelGridEl.children, function(c){ c.style.background = cellDefaultBg(); c.dataset.painted = ""; });
+    var afterSnap = Array.prototype.map.call(pixelGridEl.children, function(c){ return { bg:c.style.background, painted:c.dataset.painted || "" }; });
+    pushPixelHistory({ type:"clear", before:beforeSnap, after:afterSnap });
+  });
+
+  function refreshUnpaintedCells(){
+    Array.prototype.forEach.call(pixelGridEl.children, function(c){
+      if (!c.dataset.painted){ c.style.background = cellDefaultBg(); }
+    });
+  }
+  function resetImageAlign(){
+    pixelState.imgOffsetX = 0; pixelState.imgOffsetY = 0; pixelState.imgScale = 1;
+    var zoomEl = document.getElementById("zoomImg");
+    if (zoomEl) zoomEl.value = 100;
+  }
+  function applyWatermarkTransform(){
+    pixelWatermarkImgEl.style.transform = "translate(" + pixelState.imgOffsetX + "px, " + pixelState.imgOffsetY + "px) scale(" + pixelState.imgScale + ")";
+  }
+  function applyImageDisplayMode(){
+    var mode = document.querySelector('input[name="imgMode"]:checked').value;
+    pixelState.watermarkOn = (mode === "watermark");
+    var alignControls = document.getElementById("watermarkAlignControls");
+    var dragLayer = document.getElementById("pixelDragLayer");
+    if (!pixelState.imageSrc){
+      pixelWatermarkImgEl.style.display = "none";
+      pixelSideImageEl.classList.remove("active");
+      alignControls.classList.remove("visible");
+      dragLayer.classList.remove("active");
+      refreshUnpaintedCells();
+      return;
+    }
+    if (mode === "watermark"){
+      pixelWatermarkImgEl.src = pixelState.imageSrc;
+      pixelWatermarkImgEl.style.display = "block";
+      pixelSideImageEl.classList.remove("active");
+      alignControls.classList.add("visible");
+      applyWatermarkTransform();
+    } else {
+      pixelWatermarkImgEl.style.display = "none";
+      pixelSideImgEl.src = pixelState.imageSrc;
+      pixelSideImageEl.classList.add("active");
+      alignControls.classList.remove("visible");
+      dragLayer.classList.remove("active");
+      document.getElementById("btnMoveImg").setAttribute("aria-pressed", "false");
+    }
+    refreshUnpaintedCells();
+  }
+  document.querySelectorAll('input[name="imgMode"]').forEach(function(radio){
+    radio.addEventListener("change", applyImageDisplayMode);
+  });
+  document.getElementById("btnRemoveImg").addEventListener("click", function(){
+    pixelState.imageSrc = null;
+    applyImageDisplayMode();
+  });
+
+  /* Sposta e ridimensiona la filigrana per allinearla alla griglia */
+  var pixelDragLayerEl = document.getElementById("pixelDragLayer");
+  var btnMoveImgEl = document.getElementById("btnMoveImg");
+  var zoomImgEl = document.getElementById("zoomImg");
+  var dragState = { active:false, startX:0, startY:0, startOffsetX:0, startOffsetY:0 };
+
+  btnMoveImgEl.addEventListener("click", function(){
+    var on = pixelDragLayerEl.classList.toggle("active");
+    btnMoveImgEl.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  zoomImgEl.addEventListener("input", function(){
+    pixelState.imgScale = parseInt(zoomImgEl.value, 10) / 100;
+    applyWatermarkTransform();
+  });
+  document.getElementById("btnResetAlign").addEventListener("click", function(){
+    resetImageAlign();
+    applyWatermarkTransform();
+  });
+  function dragPointerDown(e){
+    if (!pixelDragLayerEl.classList.contains("active")) return;
+    dragState.active = true;
+    pixelDragLayerEl.classList.add("dragging");
+    dragState.startX = e.clientX; dragState.startY = e.clientY;
+    dragState.startOffsetX = pixelState.imgOffsetX; dragState.startOffsetY = pixelState.imgOffsetY;
+    if (pixelDragLayerEl.setPointerCapture && e.pointerId !== undefined){ pixelDragLayerEl.setPointerCapture(e.pointerId); }
+  }
+  function dragPointerMove(e){
+    if (!dragState.active) return;
+    pixelState.imgOffsetX = dragState.startOffsetX + (e.clientX - dragState.startX);
+    pixelState.imgOffsetY = dragState.startOffsetY + (e.clientY - dragState.startY);
+    applyWatermarkTransform();
+  }
+  function dragPointerUp(){
+    dragState.active = false;
+    pixelDragLayerEl.classList.remove("dragging");
+  }
+  pixelDragLayerEl.addEventListener("pointerdown", dragPointerDown);
+  pixelDragLayerEl.addEventListener("pointermove", dragPointerMove);
+  pixelDragLayerEl.addEventListener("pointerup", dragPointerUp);
+  pixelDragLayerEl.addEventListener("pointercancel", dragPointerUp);
+  pixelDragLayerEl.addEventListener("pointerleave", dragPointerUp);
+
+  document.getElementById("btnImportImg").addEventListener("click", function(){
+    document.getElementById("fileImg").click();
+  });
+  document.getElementById("fileImg").addEventListener("change", function(e){
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      var img = new Image();
+      img.onload = function(){
+        pixelState.imageSrc = ev.target.result;
+        resetImageAlign();
+        // Estrae una piccola tavolozza di colori dominanti dall'immagine, come aiuto per la colorazione manuale.
+        var cols = pixelState.cols, rows = pixelState.rows;
+        var canvas = document.createElement("canvas");
+        canvas.width = cols; canvas.height = rows;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, cols, rows);
+        var data = ctx.getImageData(0, 0, cols, rows).data;
+        var newColors = {};
+        for (var p = 0; p < cols * rows; p++){
+          var idx = p * 4;
+          var r = data[idx], g = data[idx+1], b = data[idx+2];
+          var hex = "#" + [r,g,b].map(function(v){ return v.toString(16).padStart(2,"0"); }).join("");
+          newColors[hex] = true;
+        }
+        var uniqueHexes = Object.keys(newColors).slice(0, 16);
+        uniqueHexes.forEach(function(hex){
+          if (baseColors.indexOf(hex) === -1 && baseColors.length < 40){ baseColors.push(hex); }
+        });
+        buildPalette();
+        applyImageDisplayMode();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  /* ---- Galleria di 20 immagini pronte (disegni originali, non personaggi protetti da copyright) ---- */
+  var PIXEL_PALETTE = {
+    ".":"#FFFFFF", k:"#232336", r:"#E4573D", o:"#F2994A", y:"#F2C94C", g:"#4C9A6B",
+    b:"#3A86A8", p:"#7B67A6", m:"#C1447E", n:"#8D6E63", w:"#FFFFFF", s:"#F2C9A0", c:"#7FD1D6", e:"#B7B7C2"
+  };
+  var defaultImages = [
+    { id:"cuore", title:"Cuore", category:"forme", rows:["..rr....rr..",".rrrr..rrrr.","rrrrrrrrrrrr","rrrrrrrrrrrr","rrrrrrrrrrrr",".rrrrrrrrrr.","..rrrrrrrr..","...rrrrrr...","....rrrr....",".....rr.....","............","............"] },
+    { id:"stella", title:"Stella", category:"forme", rows:[".....yy.....",".....yy.....","....yyyy....","...yyyyyy...","yyyyyyyyyyyy",".yyyyyyyyyy.","..yyyyyyyy..","..yyyyyyyy..",".yyy....yyy.","yy........yy","y..........y","............"] },
+    { id:"casa", title:"Casa", category:"forme", rows:[".....kk.....","....kkkk....","...kkkkkk...","..kkkkkkkk..",".kkkkkkkkkk.","kkkkkkkkkkkk","nnnnnnnnnnnn","nnbb....bbnn","nnbb....bbnn","nnnnnnnnnnnn","nnnneeeennnn","nnnneeeennnn"] },
+    { id:"sole", title:"Sole", category:"forme", rows:[".y........y.","..y......y..","...yyyyyy...","y..yyyyyy..y","..yooooooy..",".yyooooooyy.",".yyooooooyy.","..yooooooy..","y..yyyyyy..y","...yyyyyy...","..y......y..",".y........y."] },
+    { id:"fiore", title:"Fiore", category:"forme", rows:["...mm..mm...","..mmmmmmmm..",".mmmmmmmmmm.","mmmyyyyyymmm","mmyyooooyymm",".myooooooym.",".myooooooym.","mmyyooooyymm","mmmyyyyyymmm",".mmmmmmmmmm.","..mmmmmmmm..","...gg..gg..."] },
+    { id:"mela", title:"Mela", category:"forme", rows:[".....nn.....","....gnng....","...rrrrrr...","..rrrrrrrr..",".rrrrrrrrrr.","rrrrrwwrrrrr","rrrrrrrrrrrr","rrrrrrrrrrrr",".rrrrrrrrrr.","..rrrrrrrr..","...rrrrrr...","....rrrr...."] },
+    { id:"farfalla", title:"Farfalla", category:"forme", rows:["...k....k...","....k..k....",".mm..kk..mm.","mmmm.kk.mmmm","mmmmmkkmmmmm",".mmmmkkmmmm.",".mmmmkkmmmm.","mmmmmkkmmmmm","mmmm.kk.mmmm",".mm..kk..mm.",".....kk.....","............"] },
+    { id:"ombrello", title:"Ombrello", category:"forme", rows:["...kkkkkk...","..kkkkkkkk..",".kkbbkkbbkk.","kkbbbbbbbbkk","kbbbbbbbbbbk","rrrrrrrrrrrr",".....kk.....",".....kk.....",".....nn.....",".....nn.....","............","............"] },
+    { id:"palloncino", title:"Palloncino", category:"forme", rows:["....mmmm....","..mmmmmmmm..",".mmmmmmmmmm.","mmmmmmmmmmmm","mmmmmmmmmmmm","mmmmmmmmmmmm",".mmmmmmmmmm.","..mmmmmmmm..",".....mm.....",".....kk.....",".....kk.....",".....kk....."] },
+    { id:"albero", title:"Albero", category:"forme", rows:[".....gg.....","...gggggg...",".gggggggggg.","gggggggggggg",".gggggggggg.","..gggggggg..","...gggggg...",".....nn.....",".....nn.....",".....nn.....","...nnnnnn...","............"] },
+    { id:"robot", title:"Robot", category:"personaggi", rows:["..kkkkkkkk..",".keeeeeeeek.","keebbeebbeek","keebbeebbeek","keeeeeeeeeek","keeeyyyyeeek","keeeeeeeeeek",".keeeeeeeek.","..kkeeeekk..","...keeeek...","....kkkk....","............"] },
+    { id:"gatto", title:"Gatto", category:"personaggi", rows:["k..........k","kk........kk","knk......knk",".knnnnnnnnk.",".knnnnnnnnk.",".knwwnnwwnk.",".knwwnnwwnk.",".knnnnnnnnk.",".knnrnnrnnk.",".knnnnnnnnk.","..kkkkkkkk..","............"] },
+    { id:"astronauta", title:"Astronauta", category:"personaggi", rows:["...eeeeee...","..eeeeeeee..","eeeeeeeeeeee","eebbbbbbbbee","ebbccccccbbe","ebccccccccbe","ebccssssccbe","ebbcsssscbbe","eeebbbbbbeee",".eeeeeeeeee.","..eeeeeeee..","...eeeeee..."] },
+    { id:"unicorno", title:"Unicorno", category:"personaggi", rows:[".....yy.....","....yyyy....","....yyyy....","...ssssss...","..ssssssss..",".msswwwwssm.",".msswwwwssm.","..ssssssss..","...ssssss...","....mmmm....","............","............"] },
+    { id:"pirata", title:"Pirata", category:"personaggi", rows:["..rrrrrrrr..",".rrrrrrrrrr.","rrrrrrrrrrrr","rrssssssssrr",".ssssssssss.",".skssssssks.",".ssssssssss.",".ssnnnnnnss.","..ssssssss..","...k....k...","............","............"] },
+    { id:"mago", title:"Mago", category:"personaggi", rows:[".....pp.....","....pppp....","...pppppp...","..pppppppp..",".pppppppppp.","pppppppppppp",".ssssssssss.",".ssksssskss.","..ssnnnnss..","...snnnns...","....nnnn....","............"] },
+    { id:"drago", title:"Drago", category:"personaggi", rows:[".g........g.",".gg......gg.","..gggggggg..",".gggggggggg.","ggggrrrrgggg","gggrrrrrrggg","gggryyyyrggg","ggggrrrrgggg",".gggggggggg.","..ggnnnngg..","....nnnn....","............"] },
+    { id:"fantasma", title:"Fantasma", category:"personaggi", rows:["...wwwwww...","..wwwwwwww..",".wwwwwwwwww.","wwwwwwwwwwww","wwkkwwwwkkww","wwwwwwwwwwww","wwwwwwwwwwww","wwwwwwwwwwww","wwwwwwwwwwww","wwwwwwwwwwww","www.wwww.www","ww...ww...ww"] },
+    { id:"sirena", title:"Sirena", category:"personaggi", rows:["....yyyy....","...yyyyyy...","..yyssssyy..","...ssssss...","...skssks...","...ssssss...","...mmmmmm...","..mmccccmm..",".mmccccccmm.","mmccccccccmm",".mcc....ccm.","..cc....cc.."] },
+    { id:"orso", title:"Orso", category:"personaggi", rows:["n..........n","nn........nn","nnnnnnnnnnnn","nnnnnnnnnnnn","nnnnnnnnnnnn","nnknnnnnnknn","nnnnnnnnnnnn","nnnssssssnnn","nnssssssssnn","nnssksskssnn",".nnssssssnn.","..nnnnnnnn.."] }
+  ];
+  function patternToDataURL(rows, cellPx){
+    var size = rows.length;
+    var canvas = document.createElement("canvas");
+    canvas.width = size * cellPx; canvas.height = size * cellPx;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#F4F4F9";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (var r = 0; r < size; r++){
+      var row = rows[r];
+      for (var c = 0; c < row.length; c++){
+        var ch = row[c];
+        var hex = PIXEL_PALETTE[ch];
+        if (ch !== "." && hex){
+          ctx.fillStyle = hex;
+          ctx.fillRect(c*cellPx, r*cellPx, cellPx, cellPx);
+        }
+      }
+    }
+    return canvas.toDataURL("image/png");
+  }
+  function loadDefaultImage(entry){
+    document.getElementById("gridSize").value = "12";
+    pixelState.cols = 12; pixelState.rows = 12;
+    buildPixelGrid();
+    pixelState.imageSrc = patternToDataURL(entry.rows, 40);
+    resetImageAlign();
+    var used = {};
+    entry.rows.forEach(function(row){
+      row.split("").forEach(function(ch){
+        var hex = PIXEL_PALETTE[ch];
+        if (ch !== "." && hex) used[hex] = true;
+      });
+    });
+    Object.keys(used).forEach(function(hex){
+      if (baseColors.indexOf(hex) === -1 && baseColors.length < 40){ baseColors.push(hex); }
+    });
+    buildPalette();
+    applyImageDisplayMode();
+  }
+  function renderGallery(containerId, category){
+    var container = document.getElementById(containerId);
+    defaultImages.filter(function(im){ return im.category === category; }).forEach(function(entry){
+      var b = document.createElement("button");
+      b.className = "gallery-thumb";
+      b.setAttribute("aria-label", "Carica " + entry.title);
+      b.title = entry.title;
+      var img = document.createElement("img");
+      img.src = patternToDataURL(entry.rows, 6);
+      img.alt = entry.title;
+      b.appendChild(img);
+      b.addEventListener("click", function(){ loadDefaultImage(entry); });
+      container.appendChild(b);
+    });
+  }
+  renderGallery("galleryShapes", "forme");
+  renderGallery("galleryCharacters", "personaggi");
+
+  document.getElementById("btnDownloadPixel").addEventListener("click", function(){
+    var cols = pixelState.cols, rows = pixelState.rows;
+    var scale = 20;
+    var canvas = document.createElement("canvas");
+    canvas.width = cols * scale; canvas.height = rows * scale;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    Array.prototype.forEach.call(pixelGridEl.children, function(cell, i){
+      var r = Math.floor(i / cols), c = i % cols;
+      if (cell.dataset.painted){
+        ctx.fillStyle = getComputedStyle(cell).backgroundColor;
+        ctx.fillRect(c*scale, r*scale, scale, scale);
+      }
+    });
+    var link = document.createElement("a");
+    link.download = "pixel-art.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  });
+
+  /* ============ LABIRINTO ============ */
+  var mazeLevels = [
+    { id:1, title:"Il giardino", character:"🤖", wallEmoji:"🌵", goalEmoji:"🌻",
+      story:"Pixel si sveglia in un giardino pieno di sole e deve raggiungere il grande girasole per ricaricarsi.",
+      rows:5, cols:5, wallCount:2 },
+    { id:2, title:"La foresta incantata", character:"🚶", wallEmoji:"🌲", goalEmoji:"🏡",
+      story:"Tra gli alberi della foresta, Pixel scorge una piccola capanna: forse lì troverà nuovi amici.",
+      rows:6, cols:6, wallCount:5 },
+    { id:3, title:"Il fondale marino", character:"🤿", wallEmoji:"🪨", goalEmoji:"🎁",
+      story:"Con la muta da sommozzatore, Pixel esplora il mare alla ricerca di uno scrigno misterioso.",
+      rows:7, cols:7, wallCount:8 },
+    { id:4, title:"Lo spazio profondo", character:"🧑‍🚀", wallEmoji:"☄️", goalEmoji:"🪐",
+      story:"Con la tuta spaziale, Pixel punta dritto verso un nuovo pianeta da esplorare.",
+      rows:7, cols:7, wallCount:9 },
+    { id:5, title:"Il deserto infuocato", character:"🐫", wallEmoji:"🌵", goalEmoji:"🌴",
+      story:"In sella a un cammello, Pixel attraversa le dune roventi in cerca della grande oasi.",
+      rows:8, cols:8, wallCount:11 },
+    { id:6, title:"La banchisa artica", character:"🐧", wallEmoji:"🧊", goalEmoji:"🐟",
+      story:"Pixel indossa un cappottino caldo e scivola sul ghiaccio alla ricerca di un pesce per pranzo.",
+      rows:8, cols:8, wallCount:11 },
+    { id:7, title:"La città dei robot", character:"🚗", wallEmoji:"🚧", goalEmoji:"🏆",
+      story:"Al volante di una piccola auto, Pixel sfreccia tra i cantieri della città per arrivare al trofeo.",
+      rows:8, cols:8, wallCount:12 },
+    { id:8, title:"Il castello magico", character:"🧙", wallEmoji:"🕸️", goalEmoji:"👑",
+      story:"Il mago Pixel attraversa corridoi pieni di ragnatele incantate per raggiungere la corona.",
+      rows:9, cols:9, wallCount:16 },
+    { id:9, title:"La giungla misteriosa", character:"🐒", wallEmoji:"🌿", goalEmoji:"🍌",
+      story:"Dondolandosi tra le liane, Pixel-scimmietta cerca il casco di banane più goloso della giungla.",
+      rows:9, cols:9, wallCount:17 },
+    { id:10, title:"Il vulcano di fuoco", character:"🐉", wallEmoji:"🔥", goalEmoji:"💎",
+      story:"Ultima sfida: il piccolo drago Pixel vola tra i fiumi di lava per conquistare il diamante più prezioso.",
+      rows:10, cols:10, wallCount:21 },
+    { id:11, title:"La miniera misteriosa", character:"👷", wallEmoji:"🪨", goalEmoji:"🚂", starCount:2,
+      story:"Nuova sfida! Nella miniera Pixel deve raccogliere 2 stelle ⭐ e poi raggiungere il trenino per uscire.",
+      rows:10, cols:10, wallCount:22 },
+    { id:12, title:"L'isola dei pirati", character:"🦜", wallEmoji:"🌴", goalEmoji:"🗺️", starCount:3,
+      story:"Il pappagallo Pixel vola sull'isola: deve trovare 3 stelle ⭐ prima di arrivare alla mappa del tesoro.",
+      rows:11, cols:11, wallCount:28 },
+    { id:13, title:"Il castello di ghiaccio", character:"⛷️", wallEmoji:"🧊", goalEmoji:"🏰", starCount:3,
+      story:"Sugli sci, Pixel scivola tra i blocchi di ghiaccio, raccoglie 3 stelle ⭐ e arriva al castello.",
+      rows:11, cols:11, wallCount:30 },
+    { id:14, title:"La stazione spaziale", character:"👽", wallEmoji:"🛰️", goalEmoji:"🚀", starCount:4,
+      story:"Nello spazio Pixel deve recuperare 4 stelle ⭐ sparse tra i satelliti, poi salire sul razzo.",
+      rows:12, cols:12, wallCount:38 },
+    { id:15, title:"Il tempio segreto", character:"🧗", wallEmoji:"🗿", goalEmoji:"🏆", starCount:5,
+      story:"Ultima grande avventura: 5 stelle ⭐ nascoste nel tempio, e solo dopo si può prendere il trofeo!",
+      rows:12, cols:12, wallCount:44 }
+  ];
+  var unlockedUpTo = 1;
+  var mazeState = { levelIdx:0, pos:null, queue:[], running:false, mode:"queue", layout:null, collected:{} };
+  var levelPickerEl = document.getElementById("levelPicker");
+  var mazeStoryEl = document.getElementById("mazeStory");
+  var mazeGridEl = document.getElementById("mazeGrid");
+  var mazeQueueEl = document.getElementById("mazeQueue");
+  var mazeMsgEl = document.getElementById("mazeMsg");
+  var queueSectionEl = document.getElementById("queueSection");
+  var immediateResetRowEl = document.getElementById("immediateResetRow");
+  var btnModeImmediate = document.getElementById("btnModeImmediate");
+  var btnModeQueue = document.getElementById("btnModeQueue");
+
+  /* Genera un percorso casuale (partenza, arrivo, muri) verificato risolvibile, così il labirinto cambia ad ogni partita. */
+  function cellKey(r,c){ return r + "_" + c; }
+  function bfsPathExists(rows, cols, wallsSet, start, goal){
+    var startKey = cellKey(start.r, start.c), goalKey = cellKey(goal.r, goal.c);
+    if (wallsSet[startKey] || wallsSet[goalKey]) return false;
+    var visited = {}; visited[startKey] = true;
+    var queue = [start];
+    var dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+    while (queue.length){
+      var cur = queue.shift();
+      if (cur.r === goal.r && cur.c === goal.c) return true;
+      for (var i = 0; i < 4; i++){
+        var nr = cur.r + dirs[i][0], nc = cur.c + dirs[i][1];
+        if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
+        var k = cellKey(nr, nc);
+        if (wallsSet[k] || visited[k]) continue;
+        visited[k] = true;
+        queue.push({ r:nr, c:nc });
+      }
+    }
+    return false;
+  }
+  function reachableCells(rows, cols, wallsSet, start){
+    var visited = {}; visited[cellKey(start.r, start.c)] = true;
+    var queue = [start]; var list = [];
+    var dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+    while (queue.length){
+      var cur = queue.shift(); list.push(cur);
+      for (var i = 0; i < 4; i++){
+        var nr = cur.r + dirs[i][0], nc = cur.c + dirs[i][1];
+        if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
+        var k = cellKey(nr, nc);
+        if (wallsSet[k] || visited[k]) continue;
+        visited[k] = true; queue.push({ r:nr, c:nc });
+      }
+    }
+    return list;
+  }
+  function generateMazeLayout(rows, cols, wallCount, starCount){
+    starCount = starCount || 0;
+    var minDist = Math.floor((rows + cols) / 2);
+    for (var attempt = 0; attempt < 400; attempt++){
+      var start = { r: Math.floor(Math.random()*rows), c: Math.floor(Math.random()*cols) };
+      var goal = { r: Math.floor(Math.random()*rows), c: Math.floor(Math.random()*cols) };
+      var dist = Math.abs(start.r-goal.r) + Math.abs(start.c-goal.c);
+      if (dist < minDist) continue;
+      var wallsSet = {}; var walls = []; var tries = 0;
+      while (walls.length < wallCount && tries < wallCount*25){
+        tries++;
+        var wr = Math.floor(Math.random()*rows), wc = Math.floor(Math.random()*cols);
+        if ((wr===start.r && wc===start.c) || (wr===goal.r && wc===goal.c)) continue;
+        var k = cellKey(wr, wc);
+        if (wallsSet[k]) continue;
+        wallsSet[k] = true;
+        walls.push({ r:wr, c:wc });
+      }
+      if (walls.length < wallCount) continue;
+      if (bfsPathExists(rows, cols, wallsSet, start, goal)){
+        var stars = [];
+        if (starCount > 0){
+          var free = reachableCells(rows, cols, wallsSet, start).filter(function(cc){
+            return !(cc.r===start.r && cc.c===start.c) && !(cc.r===goal.r && cc.c===goal.c);
+          });
+          if (free.length < starCount) continue;
+          stars = shuffle(free).slice(0, starCount);
+        }
+        return { start:start, goal:goal, walls:walls, stars:stars };
+      }
+    }
+    return { start:{r:0,c:0}, goal:{r:rows-1,c:cols-1}, walls:[], stars:[] };
+  }
+
+  function renderLevelPicker(){
+    levelPickerEl.innerHTML = "";
+    mazeLevels.forEach(function(lvl, i){
+      var b = document.createElement("button");
+      b.className = "level-btn";
+      var locked = lvl.id > unlockedUpTo;
+      b.disabled = locked;
+      b.setAttribute("aria-current", i === mazeState.levelIdx ? "true" : "false");
+      b.innerHTML = '<span class="le">' + (locked ? "🔒" : lvl.character) + '</span><span class="lt">Livello ' + lvl.id + "<br>" + lvl.title + "</span>";
+      b.addEventListener("click", function(){ if (!locked){ mazeState.levelIdx = i; loadLevel(); } });
+      levelPickerEl.appendChild(b);
+    });
+  }
+  function isWall(r, c){ return mazeState.layout.walls.some(function(w){ return w.r === r && w.c === c; }); }
+  function setMode(mode){
+    mazeState.mode = mode;
+    btnModeImmediate.setAttribute("aria-pressed", mode === "immediate" ? "true" : "false");
+    btnModeQueue.setAttribute("aria-pressed", mode === "queue" ? "true" : "false");
+    queueSectionEl.style.display = mode === "queue" ? "block" : "none";
+    immediateResetRowEl.style.display = mode === "immediate" ? "flex" : "none";
+    loadLevel();
+  }
+  btnModeImmediate.addEventListener("click", function(){ setMode("immediate"); });
+  btnModeQueue.addEventListener("click", function(){ setMode("queue"); });
+  document.getElementById("btnResetImmediate").addEventListener("click", function(){ loadLevel(); });
+
+  function loadLevel(){
+    var level = mazeLevels[mazeState.levelIdx];
+    var layout = generateMazeLayout(level.rows, level.cols, level.wallCount, level.starCount || 0);
+    mazeState.layout = layout;
+    mazeState.collected = {};
+    mazeStoryEl.textContent = "Livello " + level.id + " — " + level.title + ": " + level.story;
+    var starBar = document.getElementById("mazeStarBar"); starBar.innerHTML = "";
+    if (layout.stars.length){
+      var starStatus = document.createElement("strong");
+      starStatus.id = "mazeStarStatus";
+      starBar.appendChild(starStatus);
+    }
+    mazeGridEl.style.maxWidth = "min(" + Math.min(760, level.cols * 110) + "px, var(--avail-h))";
+    mazeGridEl.style.gridTemplateColumns = "repeat(" + level.cols + ", 1fr)";
+    mazeGridEl.style.gridTemplateRows = "repeat(" + level.rows + ", 1fr)";
+    mazeGridEl.innerHTML = "";
+    for (var r = 0; r < level.rows; r++){
+      for (var c = 0; c < level.cols; c++){
+        var cell = document.createElement("div");
+        cell.className = "cell";
+        cell.dataset.r = r; cell.dataset.c = c;
+        if (isWall(r, c)){ cell.classList.add("wall"); cell.textContent = level.wallEmoji; }
+        if (r === layout.goal.r && c === layout.goal.c){ cell.classList.add("goal"); cell.textContent = level.goalEmoji; }
+        mazeGridEl.appendChild(cell);
+      }
+    }
+    mazeState.pos = { r: layout.start.r, c: layout.start.c };
+    mazeState.queue = [];
+    mazeState.running = false;
+    mazeMsgEl.textContent = ""; mazeMsgEl.className = "msg";
+    renderMazeQueue();
+    drawRobot();
+    updateStarStatus();
+    renderLevelPicker();
+  }
+  function isStar(r, c){
+    return mazeState.layout.stars.some(function(s){ return s.r === r && s.c === c; });
+  }
+  function starsLeft(){
+    var total = mazeState.layout.stars.length;
+    return total - Object.keys(mazeState.collected).length;
+  }
+  function updateStarStatus(){
+    var el = document.getElementById("mazeStarStatus");
+    if (!el) return;
+    var total = mazeState.layout.stars.length;
+    var got = total - starsLeft();
+    el.textContent = "⭐ Stelle raccolte: " + got + " / " + total;
+  }
+  function drawRobot(){
+    var level = mazeLevels[mazeState.levelIdx];
+    var layout = mazeState.layout;
+    Array.prototype.forEach.call(mazeGridEl.children, function(cell){
+      var r = +cell.dataset.r, c = +cell.dataset.c;
+      if (r === mazeState.pos.r && c === mazeState.pos.c){ cell.textContent = level.character; }
+      else if (isWall(r, c)){ cell.textContent = level.wallEmoji; }
+      else if (r === layout.goal.r && c === layout.goal.c){ cell.textContent = level.goalEmoji; }
+      else if (isStar(r, c) && !mazeState.collected[cellKey(r, c)]){ cell.textContent = "⭐"; }
+      else { cell.textContent = ""; }
+    });
+  }
+  function renderMazeQueue(){
+    mazeQueueEl.innerHTML = "";
+    var symbols = { up:"⬆️", down:"⬇️", left:"⬅️", right:"➡️" };
+    mazeState.queue.forEach(function(dir, i){
+      var span = document.createElement("span");
+      span.textContent = symbols[dir];
+      var rm = document.createElement("button");
+      rm.textContent = "×";
+      rm.setAttribute("aria-label","Rimuovi comando " + (i+1));
+      rm.addEventListener("click", function(){ mazeState.queue.splice(i,1); renderMazeQueue(); });
+      span.appendChild(rm);
+      mazeQueueEl.appendChild(span);
+    });
+  }
+  // Prova a muovere Pixel di un passo; usata sia in modalità immediata sia durante l'esecuzione della sequenza.
+  // Ritorna "ok", "blocked" oppure "goal".
+  function tryMove(dir){
+    var level = mazeLevels[mazeState.levelIdx];
+    var layout = mazeState.layout;
+    var next = { r: mazeState.pos.r, c: mazeState.pos.c };
+    if (dir === "up") next.r--; if (dir === "down") next.r++;
+    if (dir === "left") next.c--; if (dir === "right") next.c++;
+    var outOfBounds = next.r < 0 || next.c < 0 || next.r >= level.rows || next.c >= level.cols;
+    if (outOfBounds || isWall(next.r, next.c)) return "blocked";
+    mazeState.pos = next;
+    if (isStar(next.r, next.c) && !mazeState.collected[cellKey(next.r, next.c)]){
+      mazeState.collected[cellKey(next.r, next.c)] = true;
+      updateStarStatus();
+    }
+    drawRobot();
+    if (next.r === layout.goal.r && next.c === layout.goal.c){
+      return starsLeft() > 0 ? "goal-missing" : "goal";
+    }
+    return "ok";
+  }
+  function handleLevelComplete(){
+    var level = mazeLevels[mazeState.levelIdx];
+    mazeMsgEl.textContent = "🎉 Bravo/a! Pixel ha completato il livello " + level.id + "!";
+    mazeMsgEl.className = "msg ok";
+    if (level.id === unlockedUpTo && unlockedUpTo < mazeLevels.length){ unlockedUpTo++; }
+    renderLevelPicker();
+  }
+
+  document.querySelectorAll(".arrow-pad button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if (mazeState.running) return;
+      if (mazeState.mode === "immediate"){
+        if (mazeState.pos && isAtGoal() && starsLeft() === 0) return;
+        var result = tryMove(btn.dataset.dir);
+        if (result === "blocked"){
+          mazeMsgEl.textContent = "🚧 Ops, di là non si passa! Prova un'altra direzione.";
+          mazeMsgEl.className = "msg warn";
+        } else if (result === "goal"){
+          handleLevelComplete();
+        } else if (result === "goal-missing"){
+          mazeMsgEl.textContent = "⭐ Sei alla meta, ma ti mancano ancora " + starsLeft() + " stelle: vai a prenderle!";
+          mazeMsgEl.className = "msg warn";
+        } else {
+          mazeMsgEl.textContent = "";
+          mazeMsgEl.className = "msg";
+        }
+      } else {
+        mazeState.queue.push(btn.dataset.dir);
+        renderMazeQueue();
+      }
+    });
+  });
+  function isAtGoal(){
+    var layout = mazeState.layout;
+    return mazeState.pos.r === layout.goal.r && mazeState.pos.c === layout.goal.c;
+  }
+  document.getElementById("btnResetMaze").addEventListener("click", function(){
+    if (mazeState.running) return;
+    loadLevel();
+  });
+  document.getElementById("btnRunMaze").addEventListener("click", function(){
+    if (mazeState.running || mazeState.queue.length === 0) return;
+    mazeState.running = true;
+    mazeMsgEl.textContent = ""; mazeMsgEl.className = "msg";
+    var i = 0;
+    function step(){
+      if (i >= mazeState.queue.length){
+        mazeState.running = false;
+        mazeMsgEl.textContent = starsLeft() > 0
+          ? "Pixel si è fermato qui e mancano ancora " + starsLeft() + " stelle ⭐. Aggiungi altri comandi o riprova! 💪"
+          : "Pixel si è fermato qui. Aggiungi altri comandi o riprova! 💪";
+        mazeMsgEl.className = "msg warn";
+        return;
+      }
+      var result = tryMove(mazeState.queue[i]);
+      if (result === "blocked"){
+        mazeState.running = false;
+        mazeMsgEl.textContent = "🚧 Ops, di là non si passa! Prova un altro percorso.";
+        mazeMsgEl.className = "msg warn";
+        return;
+      }
+      if (result === "goal"){
+        mazeState.running = false;
+        handleLevelComplete();
+        return;
+      }
+      i++;
+      setTimeout(step, 550);
+    }
+    step();
+  });
+  setMode("queue");
+
+  /* ============ METTI IN ORDINE ============ */
+  var scenarios = [
+    { id:"denti", label:"🪥 Lavarsi i denti", steps:[
+      {e:"🪥", t:"Prendi lo spazzolino"}, {e:"🧴", t:"Metti il dentifricio"}, {e:"😁", t:"Spazzola i denti"}, {e:"💧", t:"Sciacqua la bocca"} ] },
+    { id:"panino", label:"🥪 Preparare un panino", steps:[
+      {e:"🍞", t:"Prendi due fette di pane"}, {e:"🧈", t:"Spalma il condimento"}, {e:"🥬", t:"Aggiungi il ripieno"}, {e:"🥪", t:"Chiudi il panino"} ] },
+    { id:"vestirsi", label:"👕 Vestirsi per uscire", steps:[
+      {e:"🩲", t:"Metti la biancheria"}, {e:"👕", t:"Metti la maglietta"}, {e:"👖", t:"Metti i pantaloni"}, {e:"🧥", t:"Metti la giacca"}, {e:"👟", t:"Metti le scarpe"} ] },
+    { id:"pianta", label:"🌱 Piantare un seme", steps:[
+      {e:"🪴", t:"Prendi il vaso"}, {e:"🟫", t:"Metti la terra"}, {e:"🌰", t:"Pianta il seme"}, {e:"💧", t:"Annaffia"} ] },
+    { id:"tavola", label:"🍽️ Apparecchiare la tavola", steps:[
+      {e:"🍽️", t:"Metti il piatto"}, {e:"🍴", t:"Metti le posate"}, {e:"🥤", t:"Metti il bicchiere"}, {e:"🧻", t:"Metti il tovagliolo"} ] },
+    { id:"torta", label:"🧁 Preparare un dolce", steps:[
+      {e:"🥚", t:"Rompi le uova"}, {e:"🌾", t:"Aggiungi la farina"}, {e:"🥄", t:"Mescola bene"}, {e:"🔥", t:"Inforna con un adulto"} ] },
+    { id:"pasta", adv:true, label:"🍝 Fare la pasta", steps:[
+      {e:"💧", t:"Riempi la pentola d'acqua"}, {e:"🔥", t:"Metti la pentola sul fuoco"}, {e:"🧂", t:"Aggiungi il sale quando bolle"},
+      {e:"🍝", t:"Butta la pasta"}, {e:"⏱️", t:"Aspetta qualche minuto"}, {e:"🫗", t:"Scola la pasta con un adulto"}, {e:"🍽️", t:"Condisci e servi"} ] },
+    { id:"bucato", adv:true, label:"🧺 Fare il bucato", steps:[
+      {e:"🧺", t:"Raccogli i vestiti sporchi"}, {e:"🎨", t:"Dividi i colori dai bianchi"}, {e:"🌀", t:"Metti i vestiti nella lavatrice"},
+      {e:"🧴", t:"Aggiungi il detersivo"}, {e:"▶️", t:"Avvia il lavaggio"}, {e:"☀️", t:"Stendi i vestiti"}, {e:"👕", t:"Piega i vestiti asciutti"} ] },
+    { id:"zaino", adv:true, label:"🎒 Preparare lo zaino", steps:[
+      {e:"📅", t:"Guarda l'orario delle lezioni"}, {e:"📚", t:"Prendi i libri giusti"}, {e:"✏️", t:"Metti l'astuccio"},
+      {e:"🍎", t:"Aggiungi la merenda"}, {e:"🥤", t:"Riempi la borraccia"}, {e:"🎒", t:"Chiudi lo zaino"} ] },
+    { id:"strada", adv:true, label:"🚸 Attraversare la strada", steps:[
+      {e:"🚸", t:"Fermati vicino alle strisce"}, {e:"⬅️", t:"Guarda a sinistra"}, {e:"➡️", t:"Guarda a destra"},
+      {e:"👀", t:"Guarda ancora a sinistra"}, {e:"🚦", t:"Controlla che non arrivino auto"}, {e:"🚶", t:"Attraversa camminando"} ] },
+    { id:"pizza", adv:true, label:"🍕 Fare la pizza", steps:[
+      {e:"🌾", t:"Impasta farina, acqua e lievito"}, {e:"⏳", t:"Lascia lievitare l'impasto"}, {e:"🫓", t:"Stendi l'impasto"}, {e:"🍅", t:"Spalma la salsa di pomodoro"},
+      {e:"🧀", t:"Aggiungi la mozzarella"}, {e:"🔥", t:"Inforna con un adulto"}, {e:"⏱️", t:"Aspetta la cottura"}, {e:"🍕", t:"Taglia e mangia"} ] },
+    { id:"mani", adv:true, label:"🧼 Lavarsi bene le mani", steps:[
+      {e:"🚰", t:"Apri l'acqua e bagna le mani"}, {e:"🧼", t:"Prendi il sapone"}, {e:"👏", t:"Strofina palmi e dorso"},
+      {e:"🤞", t:"Pulisci tra le dita"}, {e:"🔢", t:"Conta fino a venti"}, {e:"💧", t:"Sciacqua bene"}, {e:"🧻", t:"Asciuga con un asciugamano"} ] }
+  ];
+  var currentScenarioIdx = 0;
+  var currentOrder = [];
+  var scenarioPickerEl = document.getElementById("scenarioPicker");
+  var orderListEl = document.getElementById("orderList");
+  var orderMsgEl = document.getElementById("orderMsg");
+
+  function renderScenarioPicker(){
+    scenarioPickerEl.innerHTML = "";
+    scenarios.forEach(function(sc, i){
+      if (i === 0 || (sc.adv && !scenarios[i-1].adv)){
+        var lab = document.createElement("span");
+        lab.className = "picker-group-label";
+        lab.textContent = sc.adv ? "Avanzati (6-8 passaggi)" : "Base (4-5 passaggi)";
+        scenarioPickerEl.appendChild(lab);
+      }
+      var b = document.createElement("button");
+      b.textContent = sc.label;
+      b.setAttribute("aria-current", i === currentScenarioIdx ? "true" : "false");
+      b.addEventListener("click", function(){ currentScenarioIdx = i; renderOrder(); });
+      scenarioPickerEl.appendChild(b);
+    });
+  }
+  function renderOrder(){
+    var sc = scenarios[currentScenarioIdx];
+    var tries = 0;
+    do {
+      currentOrder = shuffle(sc.steps);
+      tries++;
+    } while (tries < 20 && currentOrder.every(function(s, k){ return s.t === sc.steps[k].t; }));
+    orderMsgEl.textContent = ""; orderMsgEl.className = "msg";
+    drawOrderList();
+    renderScenarioPicker();
+  }
+  function drawOrderList(){
+    orderListEl.innerHTML = "";
+    currentOrder.forEach(function(step, i){
+      var li = document.createElement("li");
+      var emoji = document.createElement("span");
+      emoji.className = "step-emoji";
+      emoji.textContent = step.e;
+      var span = document.createElement("span");
+      span.className = "step-text";
+      span.textContent = (i+1) + ". " + step.t;
+      var btns = document.createElement("span");
+      btns.className = "step-btns";
+      var up = document.createElement("button");
+      up.textContent = "▲"; up.setAttribute("aria-label","Sposta su");
+      up.addEventListener("click", function(){
+        if (i > 0){ var t = currentOrder[i-1]; currentOrder[i-1] = currentOrder[i]; currentOrder[i] = t; drawOrderList(); }
+      });
+      var down = document.createElement("button");
+      down.textContent = "▼"; down.setAttribute("aria-label","Sposta giù");
+      down.addEventListener("click", function(){
+        if (i < currentOrder.length - 1){ var t = currentOrder[i+1]; currentOrder[i+1] = currentOrder[i]; currentOrder[i] = t; drawOrderList(); }
+      });
+      btns.appendChild(up); btns.appendChild(down);
+      li.appendChild(emoji); li.appendChild(span); li.appendChild(btns);
+      orderListEl.appendChild(li);
+    });
+  }
+  document.getElementById("btnShuffleOrder").addEventListener("click", renderOrder);
+  document.getElementById("btnCheckOrder").addEventListener("click", function(){
+    var correct = scenarios[currentScenarioIdx].steps;
+    var allRight = true;
+    Array.prototype.forEach.call(orderListEl.children, function(li, i){
+      li.classList.remove("correct","wrong");
+      if (currentOrder[i].t === correct[i].t){ li.classList.add("correct"); }
+      else { li.classList.add("wrong"); allRight = false; }
+    });
+    orderMsgEl.textContent = allRight ? "🎉 Perfetto, ordine corretto!" : "Quasi! Guarda i passaggi segnati e riprova.";
+    orderMsgEl.className = allRight ? "msg ok" : "msg warn";
+  });
+  renderOrder();
+
+  /* ============ MEMORY ============ */
+  var memoryPool = ["⬆️","⬇️","⬅️","➡️","🔁","⭐","🔺","🔵","🟢","🟡","🤖","🚩","🟣","🟠","🔶","🔷","💾","🖥️","⌨️","🖱️","📱","🔋","💡","⚙️","🧩","🔑","🔔","🎯","🚀","🛰️","🧲","🔧","🧮","📡","🎲","🧠","🔍","📎","🎧","🕹️"];
+  var memoryGridEl = document.getElementById("memoryGrid");
+  var memoryMsgEl = document.getElementById("memoryMsg");
+  var memoryStatsEl = document.getElementById("memoryStats");
+  var memoryState = { cards:[], first:null, second:null, matched:0, lock:false, moves:0, total:0 };
+
+  function setupMemory(){
+    var pairCount = parseInt(document.getElementById("pairCount").value, 10);
+    var symbols = shuffle(memoryPool).slice(0, pairCount);
+    var deck = shuffle(symbols.concat(symbols));
+    memoryState = { cards:deck, first:null, second:null, matched:0, lock:false, moves:0, total:pairCount };
+    memoryMsgEl.textContent = ""; memoryMsgEl.className = "msg";
+    updateMemoryStats();
+    var side = Math.ceil(Math.sqrt(deck.length));
+    memoryGridEl.style.maxWidth = (side * 84) + "px";
+    memoryGridEl.style.gridTemplateColumns = "repeat(" + side + ", 1fr)";
+    memoryGridEl.style.gridTemplateRows = "repeat(" + side + ", 1fr)";
+    memoryGridEl.innerHTML = "";
+    deck.forEach(function(sym, i){
+      var card = document.createElement("button");
+      card.className = "mcard";
+      card.dataset.index = i;
+      card.setAttribute("aria-label","Carta " + (i+1) + ", coperta");
+      card.textContent = "❔";
+      card.addEventListener("click", function(){ flipMemoryCard(i, card); });
+      memoryGridEl.appendChild(card);
+    });
+    var emptySlots = side * side - deck.length;
+    for (var e = 0; e < emptySlots; e++){
+      var spacer = document.createElement("div");
+      spacer.className = "mcard-empty";
+      spacer.setAttribute("aria-hidden", "true");
+      memoryGridEl.appendChild(spacer);
+    }
+  }
+  function updateMemoryStats(){
+    memoryStatsEl.textContent = "Coppie trovate: " + memoryState.matched + " / " + memoryState.total + " — Mosse: " + memoryState.moves;
+  }
+  function flipMemoryCard(i, card){
+    if (memoryState.lock || card.classList.contains("matched") || card === memoryState.firstEl) return;
+    card.textContent = memoryState.cards[i];
+    if (memoryState.first === null){
+      memoryState.first = i; memoryState.firstEl = card;
+    } else {
+      memoryState.second = i; memoryState.secondEl = card;
+      memoryState.lock = true;
+      memoryState.moves++;
+      if (memoryState.cards[memoryState.first] === memoryState.cards[memoryState.second]){
+        memoryState.firstEl.classList.add("matched");
+        memoryState.secondEl.classList.add("matched");
+        memoryState.matched++;
+        updateMemoryStats();
+        resetMemoryPicks();
+        if (memoryState.matched === memoryState.total){
+          memoryMsgEl.textContent = "🎉 Hai trovato tutte le coppie, bravissimo/a!";
+          memoryMsgEl.className = "msg ok";
+        }
+      } else {
+        updateMemoryStats();
+        setTimeout(function(){
+          memoryState.firstEl.textContent = "❔";
+          memoryState.secondEl.textContent = "❔";
+          resetMemoryPicks();
+        }, 900);
+      }
+    }
+  }
+  function resetMemoryPicks(){ memoryState.first = null; memoryState.second = null; memoryState.lock = false; }
+  document.getElementById("btnMemoryNew").addEventListener("click", setupMemory);
+  setupMemory();
+
+  /* ============ TROVA L'UGUALE (DOBBLE) ============ */
+  var dobblePool = ["🌟","⚡","🔺","🔵","🟢","🟡","🎈","🍀","🎯","🎲","🔔","🎨","🚀","🐢","🦋","🌈","☀️","🌙","💧","🔥",
+    "🍎","🍌","🍇","🍉","🐶","🐱","🐸","🦁","🐘","🦄","⚽","🏀","🎵","🎁","📚","🧩","🚗","✈️","⭐","🍕"];
+  var dobbleState = { common:null, score:0 };
+  var dobbleCardAEl = document.getElementById("dobbleCardA");
+  var dobbleCardBEl = document.getElementById("dobbleCardB");
+  var dobbleMsgEl = document.getElementById("dobbleMsg");
+  var dobbleStatsEl = document.getElementById("dobbleStats");
+
+  function scatterPositions(containerPx, count, symPx){
+    var radius = containerPx/2 - symPx*0.6;
+    var center = containerPx/2;
+    var minGap = symPx * 0.95;
+    var placed = [];
+    for (var i = 0; i < count; i++){
+      var best = null;
+      for (var attempt = 0; attempt < 250; attempt++){
+        var rr = radius * Math.sqrt(Math.random());
+        var theta = Math.random() * 2 * Math.PI;
+        var x = center + rr * Math.cos(theta);
+        var y = center + rr * Math.sin(theta);
+        var ok = true;
+        for (var j = 0; j < placed.length; j++){
+          var dx = placed[j].x - x, dy = placed[j].y - y;
+          if (Math.sqrt(dx*dx + dy*dy) < minGap){ ok = false; break; }
+        }
+        if (ok){ best = { x:x, y:y }; break; }
+        if (attempt === 249) best = { x:x, y:y };
+      }
+      placed.push(best);
+    }
+    return placed;
+  }
+  function newDobbleRound(){
+    var n = parseInt(document.getElementById("dobbleSize").value, 10);
+    var c = Math.min(parseInt(document.getElementById("dobbleCommon").value, 10) || 1, n - 1);
+    var pool = shuffle(dobblePool);
+    var common = pool.slice(0, c);
+    var extraA = pool.slice(c, n);
+    var extraB = pool.slice(n, n + n - c);
+    var cardA = shuffle(extraA.concat(common));
+    var cardB = shuffle(extraB.concat(common));
+    dobbleState.common = common;
+    dobbleState.found = {};
+    dobbleMsgEl.textContent = c > 1 ? "Cerca " + c + " simboli uguali: clicca quelli che trovi su entrambe le carte." : "";
+    dobbleMsgEl.className = "msg";
+    dobbleStatsEl.textContent = "Coppie trovate: " + dobbleState.score;
+
+    var vw = Math.min(window.innerWidth, 1280), vh = window.innerHeight;
+    var wide = vw >= 900;
+    var cardPx = Math.min(380 + Math.min(n, 20) * 12, wide ? (vw - 90) / 2 : vw * 0.92, wide ? Math.max(300, vh - 290) : 560);
+    cardPx = Math.max(260, Math.floor(cardPx));
+    var symRem = Math.max(1.5, 4.8 - n * 0.16);
+    var symPx = symRem * 16;
+    [dobbleCardAEl, dobbleCardBEl].forEach(function(el){
+      el.style.width = cardPx + "px";
+      el.style.height = cardPx + "px";
+    });
+
+    dobbleCardBEl.innerHTML = '<span class="dobble-card-label">Carta di riferimento</span>';
+    var posB = scatterPositions(cardPx, cardB.length, symPx);
+    cardB.forEach(function(sym, i){
+      var s = document.createElement("span");
+      s.className = "sym";
+      s.style.fontSize = symRem + "rem";
+      s.style.position = "absolute";
+      s.style.left = posB[i].x + "px";
+      s.style.top = posB[i].y + "px";
+      s.textContent = sym;
+      s.style.transform = "translate(-50%,-50%) rotate(" + (Math.random()*50-25) + "deg)";
+      dobbleCardBEl.appendChild(s);
+    });
+
+    dobbleCardAEl.innerHTML = '<span class="dobble-card-label">' + (c > 1 ? "Trova i simboli uguali qui" : "Trova il simbolo uguale qui") + '</span>';
+    var posA = scatterPositions(cardPx, cardA.length, symPx);
+    cardA.forEach(function(sym, i){
+      var b = document.createElement("button");
+      b.className = "sym clickable";
+      b.style.fontSize = symRem + "rem";
+      b.style.position = "absolute";
+      b.style.left = posA[i].x + "px";
+      b.style.top = posA[i].y + "px";
+      b.textContent = sym;
+      b.style.transform = "translate(-50%,-50%) rotate(" + (Math.random()*50-25) + "deg)";
+      b.setAttribute("aria-label", "Simbolo " + sym);
+      b.addEventListener("click", function(){
+        if (dobbleState.common.indexOf(sym) !== -1){
+          if (dobbleState.found[sym]) return;
+          dobbleState.found[sym] = true;
+          b.classList.add("found");
+          var left = dobbleState.common.length - Object.keys(dobbleState.found).length;
+          if (left === 0){
+            dobbleState.score++;
+            dobbleMsgEl.textContent = dobbleState.common.length > 1 ? "🎉 Trovati tutti e " + dobbleState.common.length + "!" : "🎉 Esatto, era proprio " + sym + "!";
+            dobbleMsgEl.className = "msg ok";
+            dobbleStatsEl.textContent = "Coppie trovate: " + dobbleState.score;
+            setTimeout(newDobbleRound, 1300);
+          } else {
+            dobbleMsgEl.textContent = "✅ Giusto! " + sym + " c'è su entrambe. Ne manca" + (left === 1 ? " ancora 1." : "no ancora " + left + ".");
+            dobbleMsgEl.className = "msg ok";
+          }
+        } else {
+          dobbleMsgEl.textContent = "Non è questo, riprova a confrontare le due carte!";
+          dobbleMsgEl.className = "msg warn";
+        }
+      });
+      dobbleCardAEl.appendChild(b);
+    });
+  }
+  document.getElementById("btnDobbleNew").addEventListener("click", newDobbleRound);
+  document.getElementById("dobbleSize").addEventListener("change", newDobbleRound);
+  document.getElementById("dobbleCommon").addEventListener("change", newDobbleRound);
+  newDobbleRound();
+
+  /* ============ ORDINA PER CATEGORIA ============ */
+  var sortCollections = [
+    { id:"animali-frutta", label:"🐾 Animali e frutta", categories:[
+      { label:"Animali", emoji:"🐾", items:["🐶","🐱","🐰","🦁","🐘","🐸"] },
+      { label:"Frutta e verdura", emoji:"🥕", items:["🍎","🍌","🍇","🥕","🍅","🥦"] }
+    ] },
+    { id:"dove-vivono", label:"🌍 Dove vivono gli animali", categories:[
+      { label:"Acqua", emoji:"💧", items:["🐟","🐬","🦈","🐙"] },
+      { label:"Aria", emoji:"☁️", items:["🐦","🦋","🦅","🐝"] },
+      { label:"Terra", emoji:"🌍", items:["🐕","🐴","🐢","🐿️"] }
+    ] },
+    { id:"grande-piccolo", label:"🐘 Grande o piccolo", categories:[
+      { label:"Grande", emoji:"🐘", items:["🐘","🦒","🚌","🏠"] },
+      { label:"Piccolo", emoji:"🐜", items:["🐜","🐭","🔑","🍬"] }
+    ] },
+    { id:"caldo-freddo", label:"☀️ Caldo o freddo", categories:[
+      { label:"Estate", emoji:"☀️", items:["☀️","🏖️","🍦","🌻"] },
+      { label:"Inverno", emoji:"❄️", items:["❄️","⛄","🧣","🌨️"] }
+    ] }
+  ];
+  var sortState = { collectionIdx:0, tray:[], selected:null, placedCount:0, total:0 };
+  var sortScenarioPickerEl = document.getElementById("sortScenarioPicker");
+  var sortTrayEl = document.getElementById("sortTray");
+  var sortBinsEl = document.getElementById("sortBins");
+  var sortMsgEl = document.getElementById("sortMsg");
+  var sortStatsEl = document.getElementById("sortStats");
+
+  function renderSortScenarioPicker(){
+    sortScenarioPickerEl.innerHTML = "";
+    sortCollections.forEach(function(col, i){
+      var b = document.createElement("button");
+      b.textContent = col.label;
+      b.setAttribute("aria-current", i === sortState.collectionIdx ? "true" : "false");
+      b.addEventListener("click", function(){ sortState.collectionIdx = i; startSortGame(); });
+      sortScenarioPickerEl.appendChild(b);
+    });
+  }
+  function startSortGame(){
+    var col = sortCollections[sortState.collectionIdx];
+    var tray = [];
+    col.categories.forEach(function(cat){
+      cat.items.forEach(function(item){ tray.push({ item:item, category:cat.label }); });
+    });
+    sortState.tray = shuffle(tray);
+    sortState.selected = null;
+    sortState.placedCount = 0;
+    sortState.total = tray.length;
+    sortMsgEl.textContent = ""; sortMsgEl.className = "msg";
+    renderSortScenarioPicker();
+    drawSortTray();
+    drawSortBins();
+    updateSortStats();
+  }
+  function updateSortStats(){
+    sortStatsEl.textContent = "Sistemati: " + sortState.placedCount + " / " + sortState.total;
+  }
+  function drawSortTray(){
+    sortTrayEl.innerHTML = "";
+    sortState.tray.forEach(function(entry, i){
+      var b = document.createElement("button");
+      b.className = "sort-item";
+      b.textContent = entry.item;
+      b.draggable = true;
+      b.setAttribute("aria-label", "Elemento " + entry.item);
+      b.setAttribute("aria-pressed", sortState.selected === i ? "true" : "false");
+      b.addEventListener("click", function(){
+        sortState.selected = (sortState.selected === i) ? null : i;
+        drawSortTray();
+      });
+      b.addEventListener("dragstart", function(ev){
+        ev.dataTransfer.setData("text/plain", String(i));
+        ev.dataTransfer.effectAllowed = "move";
+        b.classList.add("dragging");
+      });
+      b.addEventListener("dragend", function(){ b.classList.remove("dragging"); });
+      sortTrayEl.appendChild(b);
+    });
+  }
+  function drawSortBins(){
+    var col = sortCollections[sortState.collectionIdx];
+    sortBinsEl.innerHTML = "";
+    col.categories.forEach(function(cat){
+      var bin = document.createElement("div");
+      bin.className = "sort-bin";
+      bin.setAttribute("role", "button");
+      bin.setAttribute("tabindex", "0");
+      bin.setAttribute("aria-label", "Categoria " + cat.label + ": clicca o trascina qui un elemento");
+      var title = document.createElement("div");
+      title.className = "bin-title";
+      title.textContent = cat.emoji + " " + cat.label;
+      var itemsWrap = document.createElement("div");
+      itemsWrap.className = "bin-items";
+      bin.appendChild(title);
+      bin.appendChild(itemsWrap);
+      bin.addEventListener("click", function(){ placeInBin(sortState.selected, cat.label, itemsWrap); });
+      bin.addEventListener("keydown", function(e){
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); placeInBin(sortState.selected, cat.label, itemsWrap); }
+      });
+      bin.addEventListener("dragover", function(ev){ ev.preventDefault(); bin.classList.add("dragover"); });
+      bin.addEventListener("dragleave", function(){ bin.classList.remove("dragover"); });
+      bin.addEventListener("drop", function(ev){
+        ev.preventDefault();
+        bin.classList.remove("dragover");
+        var idx = parseInt(ev.dataTransfer.getData("text/plain"), 10);
+        placeInBin(idx, cat.label, itemsWrap);
+      });
+      sortBinsEl.appendChild(bin);
+    });
+  }
+  function placeInBin(index, categoryLabel, itemsWrap){
+    if (index === null || index === undefined || isNaN(index) || !sortState.tray[index]){
+      sortMsgEl.textContent = "Seleziona o trascina prima un elemento dall'elenco qui sopra.";
+      sortMsgEl.className = "msg warn";
+      return;
+    }
+    var entry = sortState.tray[index];
+    if (entry.category === categoryLabel){
+      var span = document.createElement("span");
+      span.textContent = entry.item;
+      itemsWrap.appendChild(span);
+      sortState.tray.splice(index, 1);
+      sortState.selected = null;
+      sortState.placedCount++;
+      updateSortStats();
+      drawSortTray();
+      sortMsgEl.textContent = "✅ Giusto!";
+      sortMsgEl.className = "msg ok";
+      if (sortState.placedCount === sortState.total){
+        sortMsgEl.textContent = "🎉 Hai sistemato tutto correttamente!";
+        sortMsgEl.className = "msg ok";
+      }
+    } else {
+      sortMsgEl.textContent = "Non è la categoria giusta, riprova!";
+      sortMsgEl.className = "msg warn";
+    }
+  }
+  startSortGame();
+
+  /* ============ SBLOCCA LA STRADA (PUZZLE LOGICO) ============ */
+  var rushLevels = [
+    { id:1, title:"Livello 1", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"h", len:2, fixed:5, pos:0, emoji:"🚙" } ] },
+    { id:2, title:"Livello 2", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:2, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"v", len:3, fixed:5, pos:0, emoji:"🚚" }, { id:"B", orient:"h", len:3, fixed:5, pos:1, emoji:"🚛" } ] },
+    { id:3, title:"Livello 3", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"v", len:2, fixed:1, pos:3, emoji:"🚙" }, { id:"B", orient:"v", len:3, fixed:5, pos:0, emoji:"🚚" } ] },
+    { id:4, title:"Livello 4", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"h", len:3, fixed:0, pos:2, emoji:"🚛" }, { id:"B", orient:"v", len:3, fixed:5, pos:1, emoji:"🚚" }, { id:"C", orient:"h", len:2, fixed:1, pos:3, emoji:"🚕" } ] },
+    { id:5, title:"Livello 5", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"v", len:2, fixed:4, pos:4, emoji:"🚙" }, { id:"B", orient:"h", len:2, fixed:3, pos:0, emoji:"🚕" }, { id:"C", orient:"v", len:3, fixed:2, pos:0, emoji:"🚚" } ] },
+    { id:6, title:"Livello 6", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"v", len:3, fixed:3, pos:0, emoji:"🚛" }, { id:"B", orient:"v", len:2, fixed:5, pos:2, emoji:"🚙" }, { id:"C", orient:"h", len:2, fixed:1, pos:0, emoji:"🚕" }, { id:"D", orient:"h", len:3, fixed:4, pos:1, emoji:"🚚" } ] },
+    { id:7, title:"Livello 7", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"h", len:2, fixed:3, pos:3, emoji:"🚙" }, { id:"B", orient:"v", len:3, fixed:3, pos:0, emoji:"🚛" }, { id:"C", orient:"h", len:3, fixed:1, pos:0, emoji:"🚚" }, { id:"D", orient:"v", len:2, fixed:5, pos:2, emoji:"🚕" } ] },
+    { id:8, title:"Livello 8", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"h", len:2, fixed:3, pos:0, emoji:"🚙" }, { id:"B", orient:"v", len:3, fixed:4, pos:0, emoji:"🚚" }, { id:"C", orient:"v", len:3, fixed:5, pos:1, emoji:"🚛" }, { id:"D", orient:"h", len:2, fixed:5, pos:1, emoji:"🚕" }, { id:"E", orient:"h", len:2, fixed:3, pos:2, emoji:"🚌" } ] },
+    { id:9, title:"Livello 9", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"v", len:3, fixed:4, pos:0, emoji:"🚚" }, { id:"B", orient:"h", len:2, fixed:3, pos:1, emoji:"🚙" }, { id:"C", orient:"h", len:3, fixed:5, pos:3, emoji:"🚛" }, { id:"D", orient:"v", len:2, fixed:0, pos:4, emoji:"🚕" }, { id:"E", orient:"v", len:2, fixed:3, pos:3, emoji:"🚌" } ] },
+    { id:10, title:"Livello 10", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"v", len:2, fixed:5, pos:4, emoji:"🚙" }, { id:"B", orient:"v", len:3, fixed:3, pos:0, emoji:"🚚" }, { id:"C", orient:"h", len:2, fixed:5, pos:2, emoji:"🚕" }, { id:"D", orient:"h", len:3, fixed:4, pos:1, emoji:"🚛" }, { id:"E", orient:"h", len:2, fixed:0, pos:0, emoji:"🚌" }, { id:"F", orient:"h", len:2, fixed:3, pos:0, emoji:"🚙" } ] },
+    { id:11, title:"Livello 11", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"v", len:2, fixed:1, pos:0, emoji:"🚙" }, { id:"B", orient:"h", len:2, fixed:3, pos:0, emoji:"🚕" }, { id:"C", orient:"v", len:2, fixed:5, pos:2, emoji:"🚌" }, { id:"D", orient:"h", len:2, fixed:1, pos:4, emoji:"🚛" }, { id:"E", orient:"v", len:3, fixed:3, pos:1, emoji:"🚚" }, { id:"F", orient:"h", len:2, fixed:4, pos:3, emoji:"🚐" }, { id:"G", orient:"v", len:3, fixed:2, pos:1, emoji:"🚓" } ] },
+    { id:12, title:"Livello 12", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"v", len:3, fixed:3, pos:0, emoji:"🚙" }, { id:"B", orient:"v", len:2, fixed:2, pos:1, emoji:"🚕" }, { id:"C", orient:"v", len:2, fixed:1, pos:4, emoji:"🚌" }, { id:"D", orient:"h", len:2, fixed:4, pos:2, emoji:"🚛" }, { id:"E", orient:"h", len:2, fixed:3, pos:1, emoji:"🚚" }, { id:"F", orient:"h", len:3, fixed:0, pos:0, emoji:"🚐" }, { id:"G", orient:"v", len:2, fixed:5, pos:4, emoji:"🚓" } ] },
+    { id:13, title:"Livello 13", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"h", len:2, fixed:3, pos:4, emoji:"🚙" }, { id:"B", orient:"h", len:2, fixed:4, pos:1, emoji:"🚕" }, { id:"C", orient:"v", len:2, fixed:2, pos:1, emoji:"🚌" }, { id:"D", orient:"h", len:2, fixed:1, pos:4, emoji:"🚛" }, { id:"E", orient:"h", len:2, fixed:4, pos:3, emoji:"🚚" }, { id:"F", orient:"v", len:3, fixed:3, pos:1, emoji:"🚐" }, { id:"G", orient:"v", len:2, fixed:5, pos:4, emoji:"🚓" } ] },
+    { id:14, title:"Livello 14", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"v", len:2, fixed:1, pos:0, emoji:"🚙" }, { id:"B", orient:"h", len:3, fixed:3, pos:0, emoji:"🚕" }, { id:"C", orient:"h", len:3, fixed:5, pos:1, emoji:"🚌" }, { id:"D", orient:"v", len:3, fixed:2, pos:0, emoji:"🚛" }, { id:"E", orient:"h", len:2, fixed:4, pos:2, emoji:"🚚" }, { id:"F", orient:"v", len:3, fixed:5, pos:0, emoji:"🚐" } ] },
+    { id:15, title:"Livello 15", grid:6, target:{ id:"T", orient:"h", len:2, fixed:2, pos:0, emoji:"🚗" },
+      pieces:[ { id:"A", orient:"v", len:3, fixed:3, pos:2, emoji:"🚙" }, { id:"B", orient:"v", len:3, fixed:5, pos:0, emoji:"🚕" }, { id:"C", orient:"v", len:2, fixed:1, pos:0, emoji:"🚌" }, { id:"D", orient:"h", len:2, fixed:3, pos:4, emoji:"🚛" }, { id:"E", orient:"v", len:3, fixed:0, pos:3, emoji:"🚚" }, { id:"F", orient:"h", len:3, fixed:0, pos:2, emoji:"🚐" } ] }
+  ];
+
+  var rushState = { levelIdx:0, pieces:[], selectedId:null };
+  var rushLevelPickerEl = document.getElementById("rushLevelPicker");
+  var rushGridEl = document.getElementById("rushGrid");
+  var rushMsgEl = document.getElementById("rushMsg");
+
+  function renderRushLevelPicker(){
+    rushLevelPickerEl.innerHTML = "";
+    rushLevels.forEach(function(lvl, i){
+      var b = document.createElement("button");
+      b.className = "level-btn";
+      b.setAttribute("aria-current", i === rushState.levelIdx ? "true" : "false");
+      b.innerHTML = '<span class="le">' + lvl.target.emoji + '</span><span class="lt">' + lvl.title + "</span>";
+      b.addEventListener("click", function(){ rushState.levelIdx = i; loadRushLevel(); });
+      rushLevelPickerEl.appendChild(b);
+    });
+  }
+  function rushPieceCells(p){
+    var cells = [];
+    for (var k = 0; k < p.len; k++){
+      if (p.orient === "h") cells.push({ r:p.fixed, c:p.pos + k });
+      else cells.push({ r:p.pos + k, c:p.fixed });
+    }
+    return cells;
+  }
+  function loadRushLevel(){
+    var level = rushLevels[rushState.levelIdx];
+    rushState.pieces = [ Object.assign({}, level.target, { isTarget:true }) ].concat(level.pieces.map(function(p){ return Object.assign({}, p); }));
+    rushState.selectedId = null;
+    rushMsgEl.textContent = ""; rushMsgEl.className = "msg";
+    renderRushLevelPicker();
+    drawRush();
+  }
+  function drawRush(){
+    var level = rushLevels[rushState.levelIdx];
+    var n = level.grid;
+    rushGridEl.style.gridTemplateColumns = "repeat(" + n + ", 1fr)";
+    rushGridEl.style.gridTemplateRows = "repeat(" + n + ", 1fr)";
+    rushGridEl.innerHTML = "";
+    for (var r = 0; r < n; r++){
+      for (var c = 0; c < n; c++){
+        var bg = document.createElement("div");
+        bg.className = "bgcell";
+        if (r === level.target.fixed && c === n - 1){
+          bg.classList.add("exit");
+          bg.textContent = "🏁";
+        }
+        rushGridEl.appendChild(bg);
+      }
+    }
+    rushState.pieces.forEach(function(p){
+      var el = document.createElement("div");
+      el.className = "rush-piece" + (p.isTarget ? " target" : "") + (rushState.selectedId === p.id ? " selected" : "");
+      el.textContent = p.emoji;
+      el.setAttribute("role","button");
+      el.setAttribute("tabindex","0");
+      el.setAttribute("aria-label", (p.isTarget ? "Veicolo da guidare fuori" : "Veicolo ostacolo") + " " + p.emoji);
+      if (p.orient === "h"){
+        el.style.gridColumn = (p.pos + 1) + " / span " + p.len;
+        el.style.gridRow = (p.fixed + 1) + " / span 1";
+      } else {
+        el.style.gridRow = (p.pos + 1) + " / span " + p.len;
+        el.style.gridColumn = (p.fixed + 1) + " / span 1";
+      }
+      el.addEventListener("click", function(){
+        rushState.selectedId = (rushState.selectedId === p.id) ? null : p.id;
+        drawRush();
+        updateRushArrowState();
+      });
+      rushGridEl.appendChild(el);
+    });
+    updateRushArrowState();
+  }
+  function updateRushArrowState(){
+    var upB = document.getElementById("rushUp"), downB = document.getElementById("rushDown");
+    var leftB = document.getElementById("rushLeft"), rightB = document.getElementById("rushRight");
+    var piece = rushState.pieces.filter(function(p){ return p.id === rushState.selectedId; })[0];
+    if (!piece){
+      upB.disabled = downB.disabled = leftB.disabled = rightB.disabled = true;
+      return;
+    }
+    if (piece.orient === "h"){
+      upB.disabled = downB.disabled = true;
+      leftB.disabled = rightB.disabled = false;
+    } else {
+      leftB.disabled = rightB.disabled = true;
+      upB.disabled = downB.disabled = false;
+    }
+  }
+  function occupiedCells(excludeId){
+    var occ = {};
+    rushState.pieces.forEach(function(p){
+      if (p.id === excludeId) return;
+      rushPieceCells(p).forEach(function(cell){ occ[cell.r + "_" + cell.c] = true; });
+    });
+    return occ;
+  }
+  function moveRushPiece(dir){
+    var level = rushLevels[rushState.levelIdx];
+    var piece = rushState.pieces.filter(function(p){ return p.id === rushState.selectedId; })[0];
+    if (!piece) return;
+    var delta = (dir === "up" || dir === "left") ? -1 : 1;
+    if ((piece.orient === "h" && (dir === "up" || dir === "down")) || (piece.orient === "v" && (dir === "left" || dir === "right"))) return;
+    var newPos = piece.pos + delta;
+    if (newPos < 0 || newPos + piece.len - 1 > level.grid - 1){
+      rushMsgEl.textContent = "Non puoi andare oltre il bordo della strada!";
+      rushMsgEl.className = "msg warn";
+      return;
+    }
+    var occ = occupiedCells(piece.id);
+    var testPiece = Object.assign({}, piece, { pos:newPos });
+    var blocked = rushPieceCells(testPiece).some(function(cell){ return occ[cell.r + "_" + cell.c]; });
+    if (blocked){
+      rushMsgEl.textContent = "🚧 Un altro veicolo blocca il passaggio.";
+      rushMsgEl.className = "msg warn";
+      return;
+    }
+    piece.pos = newPos;
+    rushMsgEl.textContent = ""; rushMsgEl.className = "msg";
+    drawRush();
+    if (piece.isTarget && piece.pos + piece.len - 1 === level.grid - 1){
+      rushMsgEl.textContent = "🎉 Complimenti, hai liberato la strada!";
+      rushMsgEl.className = "msg ok";
+    }
+  }
+  document.getElementById("rushUp").addEventListener("click", function(){ moveRushPiece("up"); });
+  document.getElementById("rushDown").addEventListener("click", function(){ moveRushPiece("down"); });
+  document.getElementById("rushLeft").addEventListener("click", function(){ moveRushPiece("left"); });
+  document.getElementById("rushRight").addEventListener("click", function(){ moveRushPiece("right"); });
+  document.getElementById("btnRushReset").addEventListener("click", loadRushLevel);
+  loadRushLevel();
+
+  /* ============ BLOCCHI: ROBOT E TARTARUGA ============ */
+  (function(){
+/*BLOCKS-PURE-START*/
+var DIRS = [[0,-1],[1,0],[0,1],[-1,0]];
+var blkUid = 1;
+function mk(t, extra){ var o = { uid: blkUid++, t: t }; if (extra) for (var k in extra) o[k] = extra[k]; return o; }
+function runTree(list, hooks){
+  var count = 0, LIMIT = 600, stop = false, reason = null;
+  function run(l){
+    for (var i = 0; i < l.length && !stop; i++){
+      var n = l[i];
+      if (n.t === "rep"){ for (var k = 0; k < n.n && !stop; k++) run(n.body); }
+      else if (n.t === "until"){
+        var guard = 0;
+        while (!stop && !hooks.atGoal()){
+          if (++guard > LIMIT){ stop = true; reason = "loop"; break; }
+          var before = count; run(n.body);
+          if (count === before && !stop){ stop = true; reason = "loop"; }
+        }
+      }
+      else if (n.t === "ifwall"){ if (hooks.wallAhead()) run(n.body); }
+      else {
+        if (++count > LIMIT){ stop = true; reason = "loop"; break; }
+        if (hooks.exec(n) === false){ stop = true; reason = "blocked"; }
+      }
+    }
+  }
+  run(list);
+  return reason;
+}
+function countBlocks(list){
+  var c = 0;
+  list.forEach(function(n){ c++; if (n.body) c += countBlocks(n.body); });
+  return c;
+}
+function hasType(list, t){
+  return list.some(function(n){ return n.t === t || (n.body && hasType(n.body, t)); });
+}
+/* ---- ROBOT ---- */
+function parseRobot(level){
+  var rows = level.map, H = rows.length, W = rows[0].length, o = { W:W, H:H, walls:{}, bats:[], goal:null, start:null };
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++){
+    var ch = rows[y][x];
+    if (ch === "#") o.walls[x + "," + y] = true;
+    else if (ch === "B") o.bats.push({ x:x, y:y });
+    else if (ch === "G") o.goal = { x:x, y:y };
+    else if (ch === "R") o.start = { x:x, y:y };
+  }
+  return o;
+}
+function robotRun(level, prog){
+  var m = parseRobot(level);
+  var s = { x:m.start.x, y:m.start.y, dir:level.dir, got:[] };
+  var trace = [];
+  function blockedAt(x, y){ return x < 0 || y < 0 || x >= m.W || y >= m.H || m.walls[x + "," + y]; }
+  function snap(uid, bump){ trace.push({ uid:uid, x:s.x, y:s.y, dir:s.dir, got:s.got.slice(), bump:!!bump }); }
+  var reason = runTree(prog, {
+    atGoal: function(){ return s.x === m.goal.x && s.y === m.goal.y; },
+    wallAhead: function(){ var d = DIRS[s.dir]; return !!blockedAt(s.x + d[0], s.y + d[1]); },
+    exec: function(n){
+      if (n.t === "f"){
+        var d = DIRS[s.dir], nx = s.x + d[0], ny = s.y + d[1];
+        if (blockedAt(nx, ny)){ snap(n.uid, true); return false; }
+        s.x = nx; s.y = ny; snap(n.uid);
+      } else if (n.t === "l"){ s.dir = (s.dir + 3) % 4; snap(n.uid); }
+      else if (n.t === "r"){ s.dir = (s.dir + 1) % 4; snap(n.uid); }
+      else if (n.t === "c"){
+        m.bats.forEach(function(b, i){ if (b.x === s.x && b.y === s.y && s.got.indexOf(i) === -1) s.got.push(i); });
+        snap(n.uid);
+      }
+      return true;
+    }
+  });
+  var atGoal = s.x === m.goal.x && s.y === m.goal.y;
+  var missing = m.bats.length - s.got.length;
+  var ok = false, msg;
+  if (reason === "blocked") msg = "Ops! Il robot ha trovato un muro. Guarda dove si è fermato e prova a cambiare i blocchi.";
+  else if (reason === "loop") msg = "Il programma continua troppo a lungo: forse il robot gira in tondo. Controlla i blocchi.";
+  else if (atGoal && missing === 0){ ok = true; msg = "🎉 Bravissimo! Il robot è arrivato al traguardo" + (m.bats.length ? " con tutte le batterie!" : "!"); }
+  else if (atGoal) msg = "Il robot è arrivato, ma " + (missing === 1 ? "manca ancora 1 batteria 🔋." : "mancano ancora " + missing + " batterie 🔋.") + " Usa il blocco Raccogli sopra la batteria.";
+  else msg = "Il robot non è ancora arrivato al traguardo 🏁. Aggiungi altri blocchi o cambia quelli che hai.";
+  return { trace:trace, ok:ok, msg:msg, reason:reason };
+}
+/* ---- TARTARUGA ---- */
+function segKey(x1, y1, x2, y2){
+  if (x1 > x2 || (x1 === x2 && y1 > y2)){ var a = x1, b = y1; x1 = x2; y1 = y2; x2 = a; y2 = b; }
+  return x1 + "," + y1 + "-" + x2 + "," + y2;
+}
+function turtleRun(level, prog){
+  var s = { x:level.start.x, y:level.start.y, dir:level.dir, pen:true, color:0 };
+  var segs = {}, trace = [];
+  function snap(uid, seg, bump){ trace.push({ uid:uid, x:s.x, y:s.y, dir:s.dir, pen:s.pen, color:s.color, seg:seg || null, bump:!!bump }); }
+  var reason = runTree(prog, {
+    atGoal: function(){ return false; },
+    wallAhead: function(){ return false; },
+    exec: function(n){
+      if (n.t === "f"){
+        var d = DIRS[s.dir], nx = s.x + d[0], ny = s.y + d[1];
+        if (nx < 0 || ny < 0 || nx > level.W || ny > level.H){ snap(n.uid, null, true); return false; }
+        var key = null;
+        if (s.pen){ key = segKey(s.x, s.y, nx, ny); segs[key] = s.color; }
+        var info = key ? { key:key, x1:s.x, y1:s.y, x2:nx, y2:ny, color:s.color } : null;
+        s.x = nx; s.y = ny; snap(n.uid, info);
+      }
+      else if (n.t === "l"){ s.dir = (s.dir + 3) % 4; snap(n.uid); }
+      else if (n.t === "r"){ s.dir = (s.dir + 1) % 4; snap(n.uid); }
+      else if (n.t === "pu"){ s.pen = false; snap(n.uid); }
+      else if (n.t === "pd"){ s.pen = true; snap(n.uid); }
+      else if (n.t === "col"){ s.color = n.c; snap(n.uid); }
+      return true;
+    }
+  });
+  var target = turtleTarget(level);
+  var missing = 0, extra = 0, wrongColor = 0;
+  Object.keys(target).forEach(function(k){
+    if (!(k in segs)) missing++;
+    else if (level.colors && segs[k] !== target[k]) wrongColor++;
+  });
+  Object.keys(segs).forEach(function(k){ if (!(k in target)) extra++; });
+  var ok = !reason && missing === 0 && extra === 0 && wrongColor === 0;
+  var msg;
+  if (reason === "blocked") msg = "La tartaruga sta per uscire dal foglio! Controlla i blocchi.";
+  else if (reason === "loop") msg = "Il programma è troppo lungo, controlla i blocchi.";
+  else if (ok) msg = "🎉 Perfetto! Il disegno è uguale al modello.";
+  else {
+    var parts = [];
+    if (missing) parts.push("mancano " + missing + (missing === 1 ? " linea" : " linee"));
+    if (extra) parts.push("c’" + (extra === 1 ? "è 1 linea" : "sono " + extra + " linee") + " in più");
+    if (wrongColor) parts.push(wrongColor + (wrongColor === 1 ? " linea ha" : " linee hanno") + " un altro colore");
+    msg = "Quasi! Nel disegno " + parts.join(", ") + ". Guarda il modello grigio e riprova.";
+  }
+  return { trace:trace, ok:ok, msg:msg, reason:reason };
+}
+function turtleTarget(level){
+  if (level._target) return level._target;
+  var segs = {}, s = { x:level.start.x, y:level.start.y, dir:level.dir, pen:true, color:0 };
+  runTree(level.solution(), {
+    atGoal: function(){ return false; }, wallAhead: function(){ return false; },
+    exec: function(n){
+      if (n.t === "f"){ var d = DIRS[s.dir], nx = s.x + d[0], ny = s.y + d[1]; if (s.pen) segs[segKey(s.x, s.y, nx, ny)] = s.color; s.x = nx; s.y = ny; }
+      else if (n.t === "l") s.dir = (s.dir + 3) % 4;
+      else if (n.t === "r") s.dir = (s.dir + 1) % 4;
+      else if (n.t === "pu") s.pen = false;
+      else if (n.t === "pd") s.pen = true;
+      else if (n.t === "col") s.color = n.c;
+      return true;
+    }
+  });
+  level._target = segs;
+  return segs;
+}
+/* helpers per scrivere le soluzioni */
+function F(n){ var a = []; for (var i = 0; i < (n || 1); i++) a.push(mk("f")); return a; }
+function L(){ return [mk("l")]; }
+function Rr(){ return [mk("r")]; }
+function C(){ return [mk("c")]; }
+function REP(n, body){ return [mk("rep", { n:n, body:body })]; }
+function UNTIL(body){ return [mk("until", { body:body })]; }
+function IFW(body){ return [mk("ifwall", { body:body })]; }
+function PU(){ return [mk("pu")]; }
+function PD(){ return [mk("pd")]; }
+function COL(c){ return [mk("col", { c:c })]; }
+function cat(){ return Array.prototype.concat.apply([], arguments); }
+/*BLOCKS-PURE-END*/
+
+/*BLOCKS-LEVELS-START*/
+var ROBOT_LEVELS = [
+  { id:1, name:"Primi passi", emoji:"🤖", dir:1, blocks:["f","l","r"],
+    story:"Il robot Bip deve raggiungere la bandiera. Metti insieme i blocchi Avanti!",
+    map:[".....","R...G","....."],
+    solution:function(){ return F(4); } },
+  { id:2, name:"Una curva", emoji:"↪️", dir:1, blocks:["f","l","r","rep"],
+    story:"Questa volta serve girare. Prova anche il blocco Ripeti: fa le stesse mosse più volte!",
+    map:["R....",".....",".....",".....","....G"],
+    solution:function(){ return cat(REP(4, F()), Rr(), REP(4, F())); } },
+  { id:3, name:"Il muro", emoji:"🧱", dir:2, blocks:["f","l","r","rep"],
+    story:"C’è un muro nel mezzo: Bip deve scendere e poi andare verso destra.",
+    map:["R.#..","..#..","..#..",".....","....G"],
+    solution:function(){ return cat(REP(4, F()), L(), REP(4, F())); } },
+  { id:4, name:"Batterie da raccogliere", emoji:"🔋", dir:1, blocks:["f","l","r","c","rep"],
+    story:"Bip ha poca energia! Passa sopra le batterie 🔋 e usa il blocco Raccogli, poi vai alla bandiera.",
+    map:["R.B...","......","..B...","......",".....G"],
+    solution:function(){ return cat(F(2), C(), Rr(), F(2), C(), L(), F(3), Rr(), F(2)); } },
+  { id:5, name:"La scala", emoji:"🪜", dir:1, blocks:["f","l","r","rep"],
+    story:"Per arrivare in cima serve salire una scala a gradini. Un gradino si ripete sempre uguale: usa Ripeti!",
+    map:["R.#####","#..####","##..###","###..##","####..#","#####..","######G"],
+    stair:true,
+    solution:function(){ return REP(6, cat(F(), Rr(), F(), L())); } },
+  { id:6, name:"Fila di batterie", emoji:"🔋", dir:1, blocks:["f","l","r","c","rep"],
+    story:"Una lunga fila di batterie! Raccoglile tutte senza scrivere cento blocchi: Ripeti ti aiuta.",
+    map:["#########","RBBBBBBBG","#########"],
+    solution:function(){ return cat(REP(7, cat(F(), C())), F()); } },
+  { id:7, name:"Giro del recinto", emoji:"🟦", dir:1, blocks:["f","l","r","c","rep"],
+    story:"Le batterie sono agli angoli del recinto. Puoi mettere un Ripeti dentro un altro Ripeti!",
+    map:["R...B","G###.",".###.",".###.","B...B"],
+    solution:function(){ return cat(REP(3, cat(REP(4, F()), C(), Rr())), F(3)); } },
+  { id:8, name:"A spirale", emoji:"🌀", dir:1, blocks:["f","l","r","until","ifwall"],
+    story:"Un percorso a spirale! Prova «Ripeti fino all’arrivo» con dentro «Se c’è un muro davanti: gira a destra» e poi Avanti.",
+    map:["R....","####.","..G#.",".###.","....."],
+    solution:function(){ return UNTIL(cat(IFW(Rr()), F())); } },
+  { id:9, name:"Spirale con batterie", emoji:"🌪️", dir:1, blocks:["f","l","r","c","until","ifwall","rep"],
+    story:"Una spirale più grande con quattro batterie nascoste lungo la strada. Ricorda di raccoglierle tutte!",
+    map:["R......","######.","..B..#.",".#G#.#B",
+         "B#...#.",".#####.","...B..."],
+    solution:function(){ return UNTIL(cat(IFW(Rr()), F(), C())); } },
+  { id:10, name:"Il serpentone", emoji:"🐍", dir:1, blocks:["f","l","r","c","rep"],
+    story:"La sfida finale: un lungo serpentone con tre batterie. Quali parti si ripetono? Usa i Ripeti per accorciare il programma.",
+    map:["R.....B","######.","B......",".######","......B","######.","G......"],
+    solution:function(){ return cat(REP(6, F()), C(), Rr(), REP(2, F()), Rr(), REP(6, F()), C(), L(), REP(2, F()), L(), REP(6, F()), C(), Rr(), REP(2, F()), Rr(), REP(6, F())); } }
 ];
-const COLS=['#3b67c9','#d6504b','#2e9661','#8a5cc7'];
-const DEF={cat:'lettere',idx:{tracce:0,lettere:0,numeri:0},step:true,nums:true,cor:true,fb:true,word:'Brava!',voice:false,only:'',brush:14,tol:7,col:0,done:[]};
-let S=DEF;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('pregrafismo1')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('pregrafismo1',JSON.stringify(S))}catch(e){}};
+var TURTLE_COLORS = [ { name:"Rosso", hex:"#D8452B" }, { name:"Blu", hex:"#2F78A6" }, { name:"Verde", hex:"#3E9560" }, { name:"Giallo", hex:"#D69A22" } ];
+var TURTLE_LEVELS = [
+  { id:1, name:"Una L", emoji:"📐", W:8, H:8, start:{x:2,y:6}, dir:0, blocks:["f","l","r"],
+    story:"Fai muovere la tartaruga per disegnare la lettera L, uguale al modello grigio.",
+    solution:function(){ return cat(F(3), Rr(), F(3)); } },
+  { id:2, name:"Il quadrato", emoji:"🟥", W:8, H:8, start:{x:2,y:2}, dir:1, blocks:["f","l","r","rep"],
+    story:"Un quadrato ha 4 lati uguali e 4 curve uguali: ottimo per usare Ripeti!",
+    solution:function(){ return REP(4, cat(F(3), Rr())); } },
+  { id:3, name:"Il rettangolo", emoji:"▭", W:8, H:8, start:{x:1,y:2}, dir:1, blocks:["f","l","r","rep"],
+    story:"Un rettangolo ha due lati lunghi e due corti. Cosa si ripete due volte?",
+    solution:function(){ return REP(2, cat(F(5), Rr(), F(3), Rr())); } },
+  { id:4, name:"La scala", emoji:"🪜", W:8, H:8, start:{x:0,y:6}, dir:1, blocks:["f","l","r","rep"],
+    story:"Disegna una scala con quattro gradini. Un gradino: avanti, su, avanti, giù.",
+    solution:function(){ return REP(4, cat(F(), L(), F(), Rr())); } },
+  { id:5, name:"La croce", emoji:"➕", W:8, H:8, start:{x:3,y:1}, dir:1, blocks:["f","l","r","rep"],
+    story:"Il contorno di una croce ha una parte che si ripete quattro volte. Riesci a trovarla?",
+    solution:function(){ return REP(4, cat(F(), Rr(), F(), L(), F(), Rr())); } },
+  { id:6, name:"Due quadrati", emoji:"✏️", W:8, H:8, start:{x:1,y:1}, dir:1, blocks:["f","l","r","rep","pu","pd"],
+    story:"Per spostarti senza disegnare, alza la penna! Poi riabbassala per il secondo quadrato.",
+    solution:function(){ return cat(REP(4, cat(F(2), Rr())), PU(), F(4), PD(), REP(4, cat(F(2), Rr()))); } },
+  { id:7, name:"Quadrato colorato", emoji:"🌈", W:8, H:8, start:{x:2,y:2}, dir:1, colors:true, blocks:["f","l","r","rep","pu","pd","col"],
+    story:"Ogni lato ha un colore diverso: rosso, blu, verde e giallo. Scegli il colore prima di disegnare.",
+    solution:function(){ return cat(COL(0), F(3), Rr(), COL(1), F(3), Rr(), COL(2), F(3), Rr(), COL(3), F(3), Rr()); } },
+  { id:8, name:"La spirale", emoji:"🌀", W:8, H:8, start:{x:3,y:3}, dir:1, blocks:["f","l","r","rep","pu","pd"],
+    story:"Una spirale che cresce: i lati diventano sempre più lunghi.",
+    solution:function(){ return cat(F(1), Rr(), F(1), Rr(), F(2), Rr(), F(2), Rr(), F(3), Rr(), F(3), Rr(), F(4)); } },
+  { id:9, name:"La finestra", emoji:"🪟", W:8, H:8, start:{x:4,y:4}, dir:1, blocks:["f","l","r","rep","pu","pd"],
+    story:"Quattro quadrati attorno allo stesso punto: un Ripeti dentro un altro Ripeti!",
+    solution:function(){ return REP(4, cat(REP(4, cat(F(2), Rr())), Rr())); } },
+  { id:10, name:"Fiore a colori", emoji:"🌸", W:8, H:8, start:{x:4,y:4}, dir:1, colors:true, blocks:["f","l","r","rep","pu","pd","col"],
+    story:"Quattro quadrati, ognuno di un colore diverso, che girano attorno al centro: un vero fiore!",
+    solution:function(){ return cat(COL(0), REP(4, cat(F(2), Rr())), Rr(), COL(1), REP(4, cat(F(2), Rr())), Rr(), COL(2), REP(4, cat(F(2), Rr())), Rr(), COL(3), REP(4, cat(F(2), Rr()))); } }
+];
+/*BLOCKS-LEVELS-END*/
 
-function items(c){
-  if(c==='tracce')return TR.map(t=>({k:t[0],lab:t[0],say:t[1],w:t[2],p:t[3],lines:false}));
-  if(c==='numeri')return NUM.map((p,i)=>({k:''+i,lab:''+i,say:NN[i],w:100,p,lines:true}));
-  let ks=Object.keys(LET);const f=[...new Set((S.only||'').toUpperCase().split('').filter(ch=>LET[ch]))];if(f.length)ks=f;
-  return ks.map(k=>({k,lab:k,say:LN[k],w:100,p:LET[k],lines:true}));
+/*BLOCKS-UI-START*/
+var SVGNS = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, text){
+  var e = document.createElementNS(SVGNS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
 }
-const sv=$('#sv'),cv=$('#cv'),st=$('#st'),ctx=cv.getContext('2d');
-let it,list,strokes=[],lines=[],fin=false,vx0=-15,vy0=-15,vw=130,vh=170,s=1,ox=0,oy=0,dpr=1,active=null;
-const key=()=>S.cat+':'+it.k;
+var DEFS = {
+  f:{ icon:"⬆️", text:"Avanti" }, l:{ icon:"↩️", text:"Gira a sinistra" }, r:{ icon:"↪️", text:"Gira a destra" },
+  c:{ icon:"🔋", text:"Raccogli" }, rep:{ icon:"🔁", text:"Ripeti" },
+  until:{ icon:"🏁", text:"Ripeti fino all’arrivo" }, ifwall:{ icon:"🧱", text:"Se c’è un muro davanti" },
+  pu:{ icon:"🖐️", text:"Alza la penna" }, pd:{ icon:"✏️", text:"Abbassa la penna" }, col:{ icon:"🎨", text:"Colore" }
+};
+var COLOR_DOTS = ["🔴","🔵","🟢","🟡"];
+function nodeText(n){
+  if (n.t === "col") return COLOR_DOTS[n.c] + " Colore " + TURTLE_COLORS[n.c].name.toLowerCase();
+  return DEFS[n.t].icon + " " + DEFS[n.t].text;
+}
+function createEditor(o){
+  var prog = [], target = [], hist = [], allowed = [], locked = false;
+  function getList(path){
+    var l = prog;
+    for (var i = 0; i < path.length; i++){ var n = l[path[i]]; if (!n || !n.body) return null; l = n.body; }
+    return l;
+  }
+  function pathEq(a, b){ return a.length === b.length && a.every(function(v, i){ return v === b[i]; }); }
+  function pushHist(){ hist.push(JSON.stringify(prog)); if (hist.length > 60) hist.shift(); }
+  function changed(){ render(); if (o.onChange) o.onChange(); }
+  function add(type, c){
+    if (locked) return;
+    var list = getList(target);
+    if (!list){ target = []; list = prog; }
+    pushHist();
+    var node;
+    if (type === "rep") node = mk("rep", { n:2, body:[] });
+    else if (type === "until" || type === "ifwall") node = mk(type, { body:[] });
+    else if (type === "col") node = mk("col", { c:c });
+    else node = mk(type);
+    list.push(node);
+    if (node.body) target = target.concat([list.length - 1]);
+    changed();
+  }
+  function removeAt(path, i){
+    if (locked) return;
+    var list = getList(path); if (!list) return;
+    pushHist(); list.splice(i, 1); target = []; changed();
+  }
+  function stepN(path, i, d){
+    if (locked) return;
+    var list = getList(path); if (!list) return;
+    var n = list[i]; var v = Math.max(1, Math.min(12, n.n + d));
+    if (v === n.n) return;
+    pushHist(); n.n = v; changed();
+  }
+  function setTarget(path){ if (locked) return; target = path; render(); }
+  function buildList(list, path, parent){
+    list.forEach(function(n, i){
+      var b = document.createElement("div");
+      b.className = "blk t-" + n.t;
+      b.setAttribute("data-uid", n.uid);
+      var head = document.createElement("div"); head.className = "blk-head";
+      var txt = document.createElement("span"); txt.className = "blk-text";
+      if (n.t === "rep"){
+        txt.textContent = "🔁 Ripeti";
+        head.appendChild(txt);
+        var minus = document.createElement("button"); minus.type = "button"; minus.className = "blk-step"; minus.textContent = "−";
+        minus.setAttribute("aria-label", "Una volta in meno"); minus.disabled = locked || n.n <= 1;
+        minus.addEventListener("click", function(){ stepN(path, i, -1); });
+        var num = document.createElement("strong"); num.className = "blk-num"; num.textContent = n.n + (n.n === 1 ? " volta" : " volte");
+        var plus = document.createElement("button"); plus.type = "button"; plus.className = "blk-step"; plus.textContent = "+";
+        plus.setAttribute("aria-label", "Una volta in più"); plus.disabled = locked || n.n >= 12;
+        plus.addEventListener("click", function(){ stepN(path, i, 1); });
+        head.appendChild(minus); head.appendChild(num); head.appendChild(plus);
+      } else {
+        txt.textContent = nodeText(n);
+        head.appendChild(txt);
+      }
+      if (n.body){
+        var mine = path.concat([i]);
+        var here = pathEq(target, mine);
+        var inb = document.createElement("button"); inb.type = "button"; inb.className = "blk-in" + (here ? " on" : "");
+        inb.textContent = here ? "✔ Qui dentro" : "📥 Qui dentro";
+        inb.setAttribute("aria-label", here ? "I nuovi blocchi vanno dentro questo blocco" : "Metti i prossimi blocchi dentro questo blocco");
+        inb.disabled = locked;
+        inb.addEventListener("click", function(){ setTarget(mine); });
+        head.appendChild(inb);
+      }
+      var x = document.createElement("button"); x.type = "button"; x.className = "blk-x"; x.textContent = "✕";
+      x.setAttribute("aria-label", "Togli questo blocco"); x.disabled = locked;
+      x.addEventListener("click", function(){ removeAt(path, i); });
+      head.appendChild(x);
+      b.appendChild(head);
+      if (n.body){
+        var mine2 = path.concat([i]);
+        var body = document.createElement("div");
+        body.className = "blk-body" + (pathEq(target, mine2) ? " target" : "");
+        if (n.body.length === 0){
+          var em = document.createElement("div"); em.className = "blk-empty"; em.textContent = "Metti qui i blocchi";
+          body.appendChild(em);
+        } else buildList(n.body, mine2, body);
+        body.addEventListener("click", function(e){ if (e.target === body || e.target.classList.contains("blk-empty")){ e.stopPropagation(); setTarget(mine2); } });
+        b.appendChild(body);
+      }
+      parent.appendChild(b);
+    });
+  }
+  function render(){
+    var pe = o.programEl; pe.innerHTML = "";
+    pe.classList.toggle("target", target.length === 0);
+    var head = document.createElement("button"); head.type = "button"; head.className = "blk-main-head";
+    head.textContent = (target.length === 0 ? "✔ " : "📥 ") + "Programma principale";
+    head.disabled = locked;
+    head.addEventListener("click", function(){ setTarget([]); });
+    pe.appendChild(head);
+    if (prog.length === 0){
+      var em = document.createElement("div"); em.className = "blk-empty"; em.textContent = "Il programma è vuoto: scegli un blocco dall’alto.";
+      pe.appendChild(em);
+    } else buildList(prog, [], pe);
+    var tl = getList(target);
+    var info = "";
+    if (target.length === 0) info = "I prossimi blocchi vanno nel <strong>programma principale</strong>.";
+    else info = "I prossimi blocchi vanno <strong>dentro un blocco</strong> (quello evidenziato). Per tornare fuori premi «Programma principale».";
+    o.infoEl.innerHTML = info;
+    renderPalette();
+  }
+  function renderPalette(){
+    var pal = o.paletteEl; pal.innerHTML = "";
+    allowed.forEach(function(t){
+      var list = t === "col" ? [0,1,2,3] : [null];
+      list.forEach(function(ci){
+        var b = document.createElement("button"); b.type = "button"; b.className = "blk-pal t-" + t;
+        b.textContent = t === "col" ? COLOR_DOTS[ci] + " " + TURTLE_COLORS[ci].name : DEFS[t].icon + " " + DEFS[t].text;
+        b.disabled = locked;
+        b.addEventListener("click", function(){ add(t, ci); });
+        pal.appendChild(b);
+      });
+    });
+  }
+  return {
+    setBlocks:function(a){ allowed = a; render(); },
+    reset:function(){ prog = []; target = []; hist = []; render(); },
+    clear:function(){ if (prog.length){ pushHist(); prog = []; target = []; changed(); } },
+    undo:function(){ if (locked || !hist.length) return; prog = JSON.parse(hist.pop()); target = []; changed(); },
+    program:function(){ return prog; },
+    setLocked:function(v){ locked = v; render(); },
+    highlight:function(uid){
+      var all = o.programEl.querySelectorAll(".blk.running");
+      for (var i = 0; i < all.length; i++) all[i].classList.remove("running");
+      if (uid == null) return;
+      var el = o.programEl.querySelector('.blk[data-uid="' + uid + '"]');
+      if (el){ el.classList.add("running"); if (el.scrollIntoView) el.scrollIntoView({ block:"nearest" }); }
+    }
+  };
+}
 
-function say(t){try{if(!S.voice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+/* ---- disegno scena: robot ---- */
+function drawRobotStage(svg, level, trace, k){
+  if (!level._m) level._m = parseRobot(level);
+  var m = level._m, S = 60;
+  svg.setAttribute("viewBox", "0 0 " + (m.W * S) + " " + (m.H * S));
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  var st = k > 0 ? trace[k - 1] : { x:m.start.x, y:m.start.y, dir:level.dir, got:[], bump:false };
+  for (var y = 0; y < m.H; y++) for (var x = 0; x < m.W; x++){
+    var wall = !!m.walls[x + "," + y];
+    var r = svgEl("rect", { x:x * S, y:y * S, width:S, height:S, style:"fill:" + (wall ? "var(--ink-soft)" : "var(--surface-soft)") + ";stroke:var(--border);stroke-width:1.5" });
+    if (wall) r.setAttribute("opacity", "0.6");
+    svg.appendChild(r);
+    if (wall) svg.appendChild(svgEl("text", { x:x * S + S / 2, y:y * S + S / 2 + 12, "text-anchor":"middle", "font-size":34 }, "🧱"));
+  }
+  svg.appendChild(svgEl("text", { x:m.goal.x * S + S / 2, y:m.goal.y * S + S / 2 + 13, "text-anchor":"middle", "font-size":38 }, "🏁"));
+  m.bats.forEach(function(b, i){
+    if (st.got.indexOf(i) !== -1) return;
+    svg.appendChild(svgEl("text", { x:b.x * S + S / 2, y:b.y * S + S / 2 + 12, "text-anchor":"middle", "font-size":32 }, "🔋"));
+  });
+  var g = svgEl("g", { transform:"translate(" + (st.x * S + S / 2) + "," + (st.y * S + S / 2) + ")" });
+  var arrow = svgEl("polygon", { points:"0,-29 -10,-18 10,-18", style:"fill:var(--accent-1);stroke:var(--ink);stroke-width:1.5", transform:"rotate(" + (st.dir * 90) + ")" });
+  g.appendChild(svgEl("text", { x:0, y:13, "text-anchor":"middle", "font-size":38 }, "🤖"));
+  g.appendChild(arrow);
+  if (st.bump){
+    var d = DIRS[st.dir];
+    g.appendChild(svgEl("text", { x:d[0] * 30, y:d[1] * 30 + 10, "text-anchor":"middle", "font-size":28 }, "💥"));
+  }
+  svg.appendChild(g);
+}
+/* ---- disegno scena: tartaruga ---- */
+function drawTurtleStage(svg, level, trace, k){
+  var S = 50, M = 30, W = level.W, H = level.H;
+  svg.setAttribute("viewBox", "0 0 " + (W * S + 2 * M) + " " + (H * S + 2 * M));
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  var target = turtleTarget(level);
+  Object.keys(target).forEach(function(key){
+    var p = key.split("-").map(function(s){ return s.split(",").map(Number); });
+    svg.appendChild(svgEl("line", { x1:M + p[0][0] * S, y1:M + p[0][1] * S, x2:M + p[1][0] * S, y2:M + p[1][1] * S,
+      style:"stroke:var(--ink-soft)", "stroke-width":16, "stroke-linecap":"round", opacity:0.28 }));
+  });
+  for (var y = 0; y <= H; y++) for (var x = 0; x <= W; x++)
+    svg.appendChild(svgEl("circle", { cx:M + x * S, cy:M + y * S, r:3.5, style:"fill:var(--border)" }));
+  var st = { x:level.start.x, y:level.start.y, dir:level.dir, pen:true, color:0, bump:false };
+  for (var i = 0; i < k; i++){
+    var f = trace[i];
+    if (f.seg){
+      svg.appendChild(svgEl("line", { x1:M + f.seg.x1 * S, y1:M + f.seg.y1 * S, x2:M + f.seg.x2 * S, y2:M + f.seg.y2 * S,
+        stroke:level.colors ? TURTLE_COLORS[f.seg.color].hex : "#2F78A6", "stroke-width":7, "stroke-linecap":"round" }));
+    }
+    st = f;
+  }
+  svg.appendChild(svgEl("circle", { cx:M + level.start.x * S, cy:M + level.start.y * S, r:9, style:"fill:none;stroke:var(--accent-1);stroke-width:3" }));
+  var g = svgEl("g", { transform:"translate(" + (M + st.x * S) + "," + (M + st.y * S) + ")", opacity:st.pen ? 1 : 0.55 });
+  g.appendChild(svgEl("polygon", { points:"0,-26 -9,-15 9,-15", style:"fill:var(--accent-1);stroke:var(--ink);stroke-width:1.5", transform:"rotate(" + (st.dir * 90) + ")" }));
+  g.appendChild(svgEl("text", { x:0, y:10, "text-anchor":"middle", "font-size":30 }, "🐢"));
+  if (st.bump) g.appendChild(svgEl("text", { x:0, y:-20, "text-anchor":"middle", "font-size":24 }, "💥"));
+  svg.appendChild(g);
+}
 
-function load(speak){
-  list=items(S.cat);if(S.idx[S.cat]>=list.length)S.idx[S.cat]=0;it=list[S.idx[S.cat]];
-  vw=it.w+30;vh=170;
-  sv.setAttribute('viewBox',`${vx0} ${vy0} ${vw} ${vh}`);
-  const g=it.lines?[10,70,130].map(y=>`<line class="r" x1="${vx0+4}" x2="${vx0+vw-4}" y1="${y}" y2="${y}"${y===70?' stroke-dasharray="4 6"':''}/>`).join(''):'';
-  sv.innerHTML=g+it.p.map(d=>`<path class="c" d="${d}"/>`).join('')+it.p.map(d=>`<path class="d" d="${d}"/>`).join('')+'<g id="mk"></g>';
-  sv.classList.toggle('noc',!S.cor);
-  strokes=[...sv.querySelectorAll('.d')].map(el=>{const L=el.getTotalLength(),n=Math.max(6,Math.round(L/3)),pts=[];for(let i=0;i<=n;i++){const p=el.getPointAtLength(L*i/n);pts.push([p.x,p.y])}return{el,L,pts,ok:false}});
-  lines=[];fin=false;$('#star').classList.remove('on');
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.c===S.cat));
-  chips();layout();marks();save();
-  if(speak)say(it.say);
+/* ---- controller condiviso ---- */
+function blockGame(cfg){
+  var $ = function(id){ return document.getElementById(cfg.prefix + id); };
+  var state = { idx:0, trace:null, res:null, k:0, timer:null, running:false };
+  var editor = createEditor({ paletteEl:$("Palette"), programEl:$("Program"), infoEl:$("Info"), onChange:function(){ resetRun(); } });
+  var msgEl = $("Msg"), svg = $("Stage"), storyEl = $("Story"), pickerEl = $("LevelPicker");
+  var btnRun = $("Run"), btnStep = $("Step"), btnUndo = $("Undo"), btnClear = $("Clear"), btnReset = $("Reset"), btnNext = $("Next"), speedEl = $("Speed");
+  function level(){ return cfg.levels[state.idx]; }
+  function setMsg(t, cls){ msgEl.textContent = t || ""; msgEl.className = "msg" + (cls ? " " + cls : ""); }
+  function stopTimer(){ if (state.timer){ clearInterval(state.timer); state.timer = null; } }
+  function resetRun(){
+    stopTimer(); state.running = false; state.trace = null; state.res = null; state.k = 0;
+    editor.highlight(null);
+    btnRun.textContent = "▶️ Esegui"; btnNext.hidden = true;
+    editor.setLocked(false); setButtons();
+    cfg.draw(svg, level(), [], 0);
+    setMsg("");
+  }
+  function setButtons(){
+    btnStep.disabled = state.running; btnUndo.disabled = state.running; btnClear.disabled = state.running; btnReset.disabled = false;
+  }
+  function prepare(){
+    var prog = editor.program();
+    if (!prog.length){ setMsg("Aggiungi qualche blocco al programma, poi premi Esegui.", "warn"); return false; }
+    state.res = cfg.run(level(), prog); state.trace = state.res.trace; state.k = 0;
+    return true;
+  }
+  function showFrame(){
+    cfg.draw(svg, level(), state.trace, state.k);
+    editor.highlight(state.k > 0 ? state.trace[state.k - 1].uid : null);
+  }
+  function finish(){
+    var res = state.res, hint = "";
+    if (res.ok){
+      var prog = editor.program(), lv = level();
+      if (lv.blocks.indexOf("rep") !== -1 && !hasType(prog, "rep") && !hasType(prog, "until") && countBlocks(prog) > 8)
+        hint = " Sai che puoi farlo con meno blocchi? Prova a usare Ripeti!";
+      setMsg(res.msg + hint, "ok");
+      btnNext.hidden = state.idx >= cfg.levels.length - 1;
+    } else setMsg(res.msg, "warn");
+    state.running = false; editor.setLocked(false); setButtons();
+    btnRun.textContent = "▶️ Esegui";
+  }
+  function reduced(){ return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  btnRun.addEventListener("click", function(){
+    if (state.running){ stopTimer(); state.running = false; editor.setLocked(false); setButtons(); btnRun.textContent = "▶️ Esegui"; setMsg("Fermato. Premi Esegui per ripartire."); return; }
+    setMsg("");
+    if (!prepare()) return;
+    state.running = true; editor.setLocked(true); setButtons();
+    btnRun.textContent = "⏹ Ferma";
+    state.k = 0; cfg.draw(svg, level(), state.trace, 0);
+    if (reduced() || state.trace.length === 0){ state.k = state.trace.length; showFrame(); finish(); return; }
+    var delay = parseInt(speedEl.value, 10) || 500;
+    state.timer = setInterval(function(){
+      if (state.k >= state.trace.length){ stopTimer(); editor.highlight(null); finish(); return; }
+      state.k++; showFrame();
+      if (state.k >= state.trace.length){ stopTimer(); setTimeout(function(){ editor.highlight(null); finish(); }, Math.min(delay, 400)); }
+    }, delay);
+  });
+  btnStep.addEventListener("click", function(){
+    if (!state.trace){ if (!prepare()) return; setMsg(""); }
+    if (state.k < state.trace.length){
+      state.k++; showFrame();
+      if (state.k >= state.trace.length){ editor.highlight(null); finish(); }
+    } else { finish(); }
+  });
+  btnUndo.addEventListener("click", function(){ editor.undo(); });
+  btnClear.addEventListener("click", function(){ editor.clear(); });
+  btnReset.addEventListener("click", function(){ resetRun(); });
+  btnNext.addEventListener("click", function(){ loadLevel(state.idx + 1); });
+  function renderPicker(){
+    pickerEl.innerHTML = "";
+    cfg.levels.forEach(function(lv, i){
+      var b = document.createElement("button"); b.type = "button"; b.className = "level-btn";
+      b.setAttribute("aria-current", i === state.idx ? "true" : "false");
+      b.innerHTML = '<span class="le">' + lv.emoji + '</span><span class="lt">Livello ' + lv.id + '</span><span>' + lv.name + '</span>';
+      b.addEventListener("click", function(){ loadLevel(i); });
+      pickerEl.appendChild(b);
+    });
+  }
+  function loadLevel(i){
+    stopTimer(); state.idx = i; state.running = false;
+    editor.reset(); editor.setBlocks(level().blocks);
+    storyEl.textContent = level().story;
+    renderPicker(); resetRun();
+  }
+  loadLevel(0);
 }
-function chips(){
-  const c=$('#chips');
-  c.innerHTML=list.map((x,i)=>`<button data-i="${i}" class="${i===S.idx[S.cat]?'on':''} ${S.done.includes(S.cat+':'+x.k)?'ok':''}">${x.lab}</button>`).join('');
-  const on=c.querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
-}
-function marks(){
-  const cur=strokes.findIndex(x=>!x.ok);
-  $('#mk').innerHTML=strokes.map((x,i)=>{
-    x.el.classList.toggle('ok',x.ok);x.el.classList.toggle('later',S.step&&!x.ok&&i!==cur);
-    if(x.ok||(S.step&&i!==cur))return'';
-    const [sx,sy]=x.pts[0],a=Math.min(30,x.L*.45),p=x.el.getPointAtLength(a),q=x.el.getPointAtLength(Math.min(x.L,a+2)),o=x.el.getPointAtLength(Math.max(0,a-2));
-    const deg=Math.atan2(q.y-o.y,q.x-o.x)*180/Math.PI;
-    return `<path class="ar" d="M-5 -6 L3 0 L-5 6" transform="translate(${p.x} ${p.y}) rotate(${deg})"/><circle class="go" cx="${sx}" cy="${sy}" r="${S.nums?9:7}"/>`+(S.nums?`<text class="gt" x="${sx}" y="${sy+.5}">${i+1}</text>`:'');
-  }).join('');
-}
-function layout(){
-  const r=st.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
-  s=Math.min(r.width/vw,r.height/vh);ox=(r.width-vw*s)/2;oy=(r.height-vh*s)/2;paint();
-}
-const setT=()=>ctx.setTransform(dpr*s,0,0,dpr*s,dpr*(ox-vx0*s),dpr*(oy-vy0*s));
-function stroke(l,from){
-  ctx.strokeStyle=ctx.fillStyle=l.c;ctx.lineWidth=l.w;ctx.lineCap=ctx.lineJoin='round';
-  if(l.pts.length===1){ctx.beginPath();ctx.arc(l.pts[0][0],l.pts[0][1],l.w/2,0,7);ctx.fill();return}
-  ctx.beginPath();ctx.moveTo(...l.pts[from]);for(let i=from+1;i<l.pts.length;i++)ctx.lineTo(...l.pts[i]);ctx.stroke();
-}
-function paint(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);setT();lines.forEach(l=>stroke(l,0))}
-function toV(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left-ox)/s+vx0,(e.clientY-r.top-oy)/s+vy0]}
-function check(){
-  if(fin)return;
-  ctx.setTransform(1,0,0,1,0,0);const W=cv.width,H=cv.height,d=ctx.getImageData(0,0,W,H).data;setT();
-  const rr=dpr*s*S.tol,off=[[0,0],[rr,0],[-rr,0],[0,rr],[0,-rr],[rr*.7,rr*.7],[-rr*.7,-rr*.7],[rr*.7,-rr*.7],[-rr*.7,rr*.7]];
-  const hit=(x,y)=>{const px=dpr*(ox+(x-vx0)*s),py=dpr*(oy+(y-vy0)*s);return off.some(([a,b])=>{const X=Math.round(px+a),Y=Math.round(py+b);return X>=0&&Y>=0&&X<W&&Y<H&&d[(Y*W+X)*4+3]>0})};
-  strokes.forEach(x=>{if(x.ok)return;let c=0;x.pts.forEach(p=>{if(hit(...p))c++});if(c/x.pts.length>=.8)x.ok=true});
-  marks();
-  if(strokes.every(x=>x.ok)){fin=true;if(!S.done.includes(key()))S.done.push(key());save();chips();
-    if(S.fb){$('#praise').textContent=S.word||'';$('#star').classList.add('on')}say(S.word||'Brava')}
-}
-cv.addEventListener('pointerdown',e=>{if(active!==null)return;active=e.pointerId;cv.setPointerCapture(e.pointerId);const l={c:COLS[S.col],w:S.brush,pts:[toV(e)]};lines.push(l);setT();stroke(l,0)});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==active)return;const l=lines[lines.length-1],evs=e.getCoalescedEvents?e.getCoalescedEvents():[e],n=l.pts.length;(evs.length?evs:[e]).forEach(v=>l.pts.push(toV(v)));setT();stroke(l,n-1)});
-const up=e=>{if(e.pointerId!==active)return;active=null;check()};
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-const ro=new ResizeObserver(layout);ro.observe(st);
+blockGame({ prefix:"rb", levels:ROBOT_LEVELS, draw:drawRobotStage, run:robotRun });
+blockGame({ prefix:"tt", levels:TURTLE_LEVELS, draw:drawTurtleStage, run:turtleRun });
+/*BLOCKS-UI-END*/
 
-const go=n=>{S.idx[S.cat]=(S.idx[S.cat]+n+list.length)%list.length;load(true)};
-$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
-$('#undo').onclick=()=>{lines.pop();paint();strokes.forEach(x=>x.ok=false);fin=false;$('#star').classList.remove('on');if(lines.length)check();else marks()};
-$('#clr').onclick=()=>{lines=[];paint();strokes.forEach(x=>x.ok=false);fin=false;$('#star').classList.remove('on');marks()};
-$('#chips').onclick=e=>{const b=e.target.closest('button');if(b){S.idx[S.cat]=+b.dataset.i;load(true)}};
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.cat=b.dataset.c;load(true)}};
-$('#hear').onclick=()=>say(it.say);
-const cols=$('#cols');
-const drawCols=()=>{cols.innerHTML=COLS.map((c,i)=>`<button style="--c:${c}" data-i="${i}" class="${i===S.col?'on':''}" aria-label="Colore ${i+1}"></button>`).join('')};
-cols.onclick=e=>{const b=e.target.closest('button');if(b){S.col=+b.dataset.i;save();drawCols()}};
-const fs=$('#fs');if(!document.fullscreenEnabled)fs.hidden=true;
-fs.onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
-document.addEventListener('keydown',e=>{if($('#dlg').hidden){if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)}});
+  })();
 
-// Impostazioni: tieni premuto l'ingranaggio
-const gear=$('#gear'),dlg=$('#dlg');let t=null;
-const stop=()=>{clearTimeout(t);gear.classList.remove('hold')};
-gear.addEventListener('pointerdown',()=>{gear.classList.add('hold');t=setTimeout(()=>{stop();openDlg()},900)});
-['pointerup','pointerleave','pointercancel'].forEach(ev=>gear.addEventListener(ev,stop));
-gear.addEventListener('contextmenu',e=>e.preventDefault());
-const F={step:'#o-step',nums:'#o-nums',cor:'#o-cor',fb:'#o-fb',voice:'#o-voice'};
-function openDlg(){for(const k in F)$(F[k]).checked=S[k];$('#o-word').value=S.word;$('#o-only').value=S.only;$('#o-brush').value=S.brush;$('#o-tol').value=S.tol;dlg.hidden=false}
-$('#close').onclick=()=>{for(const k in F)S[k]=$(F[k]).checked;S.word=$('#o-word').value.trim();S.only=$('#o-only').value.replace(/[^a-zA-Z]/g,'').toUpperCase();$('#o-only').value=S.only;S.brush=+$('#o-brush').value;S.tol=+$('#o-tol').value;dlg.hidden=true;$('#hear').hidden=!S.voice;load(false)};
-
-$('#hear').hidden=!S.voice;drawCols();
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>load(false));load(false);
+  /* ============ PIXEL ART CODIFICATA ============ */
+  (function(){
+/*PC-PURE-START*/
+var PC_W = { k:".", hex:"#FFFFFF", emoji:"⬜", name:"bianco" };
+var PC_K = { k:"#", hex:"#232336", emoji:"⬛", name:"nero" };
+var PC_R = { k:"R", hex:"#D8452B", emoji:"🟥", name:"rosso" };
+var PC_B = { k:"B", hex:"#2F78A6", emoji:"🟦", name:"blu" };
+var PC_G = { k:"G", hex:"#3E9560", emoji:"🟩", name:"verde" };
+var PC_Y = { k:"Y", hex:"#E8B22E", emoji:"🟨", name:"giallo" };
+var PC_0 = { k:"0", hex:"#FFFFFF", emoji:"⬜", name:"0 bianco" };
+var PC_1 = { k:"1", hex:"#232336", emoji:"⬛", name:"1 nero" };
+function pcNum(k, base){ return { k:k, hex:base.hex, emoji:base.emoji, name:base.name }; }
+var PC_LEVELS = [
+  { id:1, name:"Numeri e colori", emoji:"🔢", type:"numbers",
+    story:"Ogni numero è un colore: 1 = rosso, 2 = giallo, 3 = verde, 0 = lascia bianco. Colora ogni quadretto come dice il codice, nella stessa posizione.",
+    pal:[ pcNum("0", PC_W), pcNum("1", PC_R), pcNum("2", PC_Y), pcNum("3", PC_G) ],
+    target:["00100","01110","11111","22322","22322"] },
+  { id:2, name:"Codice binario 0 e 1", emoji:"💾", type:"binary",
+    story:"I computer usano solo 0 e 1. Qui 1 = quadretto nero, 0 = quadretto bianco. Che disegno esce?",
+    pal:[ PC_0, PC_1 ],
+    target:["01010","11111","11111","01110","00100"] },
+  { id:3, name:"Binario grande", emoji:"😀", type:"binary",
+    story:"Stesso codice, ma più grande: 8 colonne e 8 righe. Vai una riga alla volta, leggendo da sinistra a destra.",
+    pal:[ PC_0, PC_1 ],
+    target:["00111100","01000010","10100101","10000001","10100101","10011001","01000010","00111100"] },
+  { id:4, name:"Conta i quadretti", emoji:"🌲", type:"runs",
+    story:"Questo codice è più corto: per ogni riga dice quanti quadretti di fila hanno lo stesso colore. Per esempio «⬜2 ⬛2 ⬜2» = 2 bianchi, 2 neri, 2 bianchi.",
+    pal:[ PC_W, PC_K ],
+    target:["..##..",".####.","######","..##..","..##..","..##.."] },
+  { id:5, name:"Conta in grande", emoji:"🚀", type:"runs",
+    story:"Un razzo da costruire riga per riga. Ricorda: i numeri dicono quanti quadretti di fila, nell’ordine da sinistra a destra.",
+    pal:[ PC_W, PC_K ],
+    target:["...##...","..####..","..####..","..####..",".######.",".######.","##.##.##","#..##..#"] },
+  { id:6, name:"Le lettere dei colori", emoji:"☀️", type:"letters",
+    story:"Ogni lettera è un colore: R = rosso, B = blu, G = verde, Y = giallo, un puntino = bianco. Colora il disegno!",
+    pal:[ PC_W, PC_R, PC_B, PC_G, PC_Y ],
+    target:["BBYYBB","BYYYYB","YYRRYY","YYRRYY","BYYYYB","BBYYBB"] },
+  { id:7, name:"Battaglia navale", emoji:"📍", type:"coords",
+    story:"Ogni quadretto ha un nome: una lettera per la colonna e un numero per la riga (come nella battaglia navale). Colora tutti i quadretti della lista!",
+    pal:[ PC_W, PC_Y ],
+    target:["...Y...","..YYY..","YYYYYYY",".YYYYY.","..YYY..",".YY.YY.",".Y...Y."] },
+  { id:8, name:"Numeri che diventano righe", emoji:"🧮", type:"decimal",
+    story:"Ogni riga è scritta con un numero. Per trasformarlo in quadretti usa i pesi sopra la griglia (16, 8, 4, 2, 1): somma i pesi neri per ottenere il numero. Esempio: 21 = 16 + 4 + 1.",
+    pal:[ PC_0, PC_1 ],
+    target:["00100","01110","10101","00100","00100"] },
+  { id:9, name:"Numeri grandi", emoji:"🏰", type:"decimal",
+    story:"Ora le righe hanno 8 quadretti, con pesi 128, 64, 32, 16, 8, 4, 2, 1. Scomponi ogni numero: il peso più grande che ci sta, poi il resto… Ce la fai!",
+    pal:[ PC_0, PC_1 ],
+    target:["10100101","11111111","01111110","01011010","01011010","01111110","01111110","01100110"] },
+  { id:10, name:"Barca a colori", emoji:"⛵", type:"runs",
+    story:"Un disegno a colori da costruire con i numeri: «🟨1» = un quadretto giallo, «⬜3» = tre bianchi. Dopo la barca potresti inventare un codice tuo!",
+    pal:[ PC_W, PC_Y, PC_R, PC_B ],
+    target:["...Y....","..YYY...",".YYYYY..","...R....","RRRRRRRR",".RRRRRR.","BBBBBBBB","BBBBBBBB"] },
+  { id:11, name:"Scrivi tu il codice", emoji:"✍️", type:"reverse",
+    story:"Adesso tocca a te! Guarda il disegno e scrivi il codice binario: premi un quadretto per cambiarlo da 0 (bianco) a 1 (nero).",
+    pal:[ PC_0, PC_1 ],
+    target:["010010","111111","111111","011110","001100","000000"] }
+];
+function pcRuns(row){
+  var out = [], i = 0;
+  while (i < row.length){
+    var j = i; while (j < row.length && row[j] === row[i]) j++;
+    out.push({ k:row[i], n:j - i }); i = j;
+  }
+  return out;
 }
+function pcCoordName(x, y){ return String.fromCharCode(65 + x) + (y + 1); }
+function pcRowDecimal(row, pal){
+  var v = 0; for (var i = 0; i < row.length; i++) v = v * 2 + (row[i] === pal[1].k ? 1 : 0);
+  return v;
+}
+function pcCoords(level){
+  var bg = level.pal[0].k, out = [];
+  level.pal.slice(1).forEach(function(p){
+    var cells = [];
+    level.target.forEach(function(row, y){ for (var x = 0; x < row.length; x++) if (row[x] === p.k) cells.push(pcCoordName(x, y)); });
+    out.push({ pal:p, cells:cells });
+  });
+  return out;
+}
+function pcCompare(level, grid){
+  var wrong = [];
+  level.target.forEach(function(row, y){ for (var x = 0; x < row.length; x++) if (grid[y][x] !== row[x]) wrong.push({ x:x, y:y }); });
+  return wrong;
+}
+/*PC-PURE-END*/
+
+/*PC-UI-START*/
+(function(){
+  var gridEl = document.getElementById("pcGrid"), codeEl = document.getElementById("pcCode"), palEl = document.getElementById("pcPalette"),
+      storyEl = document.getElementById("pcStory"), pickerEl = document.getElementById("pcLevelPicker"), msgEl = document.getElementById("pcMsg"),
+      modelWrap = document.getElementById("pcModelWrap"), modelEl = document.getElementById("pcModel"), brushWrap = document.getElementById("pcBrushWrap");
+  var st = { idx:0, grid:null, brush:1, hist:[], painting:false, helped:false };
+  function lv(){ return PC_LEVELS[st.idx]; }
+  function palOf(k){ return lv().pal.filter(function(p){ return p.k === k; })[0]; }
+  function setMsg(t, c){ msgEl.textContent = t || ""; msgEl.className = "msg" + (c ? " " + c : ""); }
+  function blank(){ var l = lv(); return l.target.map(function(r){ return r.split("").map(function(){ return l.pal[0].k; }); }); }
+  function inkFor(hex){ return hex === "#FFFFFF" ? "#232336" : "#FFFFFF"; }
+
+  function renderPicker(){
+    pickerEl.innerHTML = "";
+    PC_LEVELS.forEach(function(l, i){
+      var b = document.createElement("button"); b.type = "button"; b.className = "level-btn";
+      b.setAttribute("aria-current", i === st.idx ? "true" : "false");
+      b.innerHTML = '<span class="le">' + l.emoji + '</span><span class="lt">Livello ' + l.id + '</span><span>' + l.name + '</span>';
+      b.addEventListener("click", function(){ loadLevel(i); });
+      pickerEl.appendChild(b);
+    });
+  }
+  function renderPalette(){
+    palEl.innerHTML = "";
+    var l = lv();
+    brushWrap.hidden = l.type === "reverse";
+    if (l.type === "reverse") return;
+    l.pal.forEach(function(p, i){
+      var b = document.createElement("button"); b.type = "button"; b.className = "pc-swatch";
+      b.setAttribute("aria-pressed", i === st.brush ? "true" : "false");
+      var label = (l.type === "numbers" || l.type === "binary" || l.type === "decimal" || l.type === "letters") && p.k !== "." ? p.k + " · " : "";
+      b.innerHTML = '<span class="pc-dot" style="background:' + p.hex + '"></span><span>' + (l.type === "numbers" ? p.k + " · " : "") + (p.k === "0" || p.k === "1" ? p.name : p.name) + '</span>';
+      b.addEventListener("click", function(){ st.brush = i; renderPalette(); });
+      palEl.appendChild(b);
+    });
+  }
+  function renderCode(){
+    var l = lv(), h = "";
+    modelWrap.hidden = l.type !== "reverse";
+    if (l.type === "numbers" || l.type === "binary" || l.type === "letters"){
+      var W = l.target[0].length;
+      h = '<p class="pc-code-title">Il codice (leggi da sinistra a destra, una riga alla volta):</p><div class="pc-code-grid" style="grid-template-columns:repeat(' + W + ',1fr)">';
+      l.target.forEach(function(row){ row.split("").forEach(function(k){ h += '<span>' + (k === "." ? "·" : k) + '</span>'; }); });
+      h += '</div>';
+      if (l.type === "letters" || l.type === "numbers"){
+        h += '<p class="pc-legend">' + l.pal.map(function(p){ return p.emoji + " " + (l.type === "letters" ? (p.k === "." ? "· " : p.k + " = ") : p.k + " = ") + p.name; }).join(" &nbsp;·&nbsp; ") + '</p>';
+      } else h += '<p class="pc-legend">⬛ 1 = nero &nbsp;·&nbsp; ⬜ 0 = bianco</p>';
+    } else if (l.type === "runs"){
+      h = '<p class="pc-code-title">Il codice (un elenco per ogni riga):</p><ol class="pc-runs">';
+      l.target.forEach(function(row, y){
+        h += '<li><span class="pc-rowlab">Riga ' + (y + 1) + '</span> ' + pcRuns(row).map(function(r){ return '<span class="run">' + palOf(r.k).emoji + r.n + '</span>'; }).join(" ") + '</li>';
+      });
+      h += '</ol>';
+    } else if (l.type === "coords"){
+      h = '<p class="pc-code-title">Colora questi quadretti:</p>';
+      pcCoords(l).forEach(function(g){
+        h += '<p class="pc-coords"><span class="pc-chip-head">' + g.pal.emoji + ' ' + g.pal.name + ':</span> ' + g.cells.map(function(c){ return '<span class="chip">' + c + '</span>'; }).join(" ") + '</p>';
+      });
+      h += '<p class="pc-legend">La lettera è la colonna (in alto), il numero è la riga (a sinistra).</p>';
+    } else if (l.type === "decimal"){
+      h = '<p class="pc-code-title">Il codice: un numero per ogni riga.</p><ol class="pc-runs">';
+      l.target.forEach(function(row, y){ h += '<li><span class="pc-rowlab">Riga ' + (y + 1) + '</span> <strong class="pc-dec">' + pcRowDecimal(row, l.pal) + '</strong></li>'; });
+      h += '</ol><p class="pc-legend">Aiuto: 1 = quadretto nero, 0 = quadretto bianco. Nei quadretti neri, i pesi sopra la griglia si sommano e danno il numero.</p>';
+    } else if (l.type === "reverse"){
+      h = '<p class="pc-code-title">Il disegno da trasformare in codice:</p>';
+      renderModel();
+    }
+    codeEl.innerHTML = h;
+  }
+  function renderModel(){
+    var l = lv(), W = l.target[0].length;
+    modelEl.style.gridTemplateColumns = "repeat(" + W + ",1fr)"; modelEl.innerHTML = "";
+    l.target.forEach(function(row){ row.split("").forEach(function(k){
+      var s = document.createElement("span"); s.style.background = palOf(k).hex; modelEl.appendChild(s);
+    }); });
+  }
+  function labels(){
+    var l = lv(), W = l.target[0].length;
+    if (l.type === "coords"){
+      return { top:Array.apply(null, Array(W)).map(function(_, i){ return String.fromCharCode(65 + i); }), left:l.target.map(function(_, i){ return String(i + 1); }) };
+    }
+    if (l.type === "decimal"){
+      var tops = []; for (var i = W - 1; i >= 0; i--) tops.push(String(Math.pow(2, i)));
+      return { top:tops, left:l.target.map(function(r){ return String(pcRowDecimal(r, l.pal)); }) };
+    }
+    return null;
+  }
+  var wrongSet = {};
+  function renderGrid(){
+    var l = lv(), W = l.target[0].length, H = l.target.length, lab = labels();
+    gridEl.innerHTML = "";
+    gridEl.style.gridTemplateColumns = (lab ? "minmax(2.2em,auto) " : "") + "repeat(" + W + ",1fr)";
+    gridEl.style.setProperty("--pc-cols", W);
+    gridEl.className = "pc-grid" + (lab ? " has-labels" : "") + (W >= 8 ? " big" : "");
+    if (lab){
+      var corner = document.createElement("span"); corner.className = "pc-lab"; gridEl.appendChild(corner);
+      lab.top.forEach(function(t){ var s = document.createElement("span"); s.className = "pc-lab top"; s.textContent = t; gridEl.appendChild(s); });
+    }
+    for (var y = 0; y < H; y++){
+      if (lab){ var ls = document.createElement("span"); ls.className = "pc-lab left"; ls.textContent = lab.left[y]; gridEl.appendChild(ls); }
+      for (var x = 0; x < W; x++){
+        var k = st.grid[y][x], p = palOf(k);
+        var c = document.createElement("button"); c.type = "button"; c.className = "pc-cell";
+        c.setAttribute("data-x", x); c.setAttribute("data-y", y);
+        c.style.background = p.hex; c.style.color = inkFor(p.hex);
+        if (l.type === "reverse") c.textContent = k;
+        if (wrongSet[x + "," + y]) c.classList.add("wrong");
+        c.setAttribute("aria-label", "Riga " + (y + 1) + ", colonna " + (x + 1) + ": " + p.name);
+        gridEl.appendChild(c);
+      }
+    }
+  }
+  function snapshot(){ st.hist.push(JSON.stringify(st.grid)); if (st.hist.length > 80) st.hist.shift(); }
+  function applyTo(x, y, stroke){
+    var l = lv(), cur = st.grid[y][x], nk;
+    if (l.type === "reverse"){ nk = cur === l.pal[0].k ? l.pal[1].k : l.pal[0].k; }
+    else nk = l.pal[st.brush].k;
+    if (nk === cur) return false;
+    st.grid[y][x] = nk; delete wrongSet[x + "," + y]; return true;
+  }
+  function cellFromEvent(e){
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    return el && el.classList && el.classList.contains("pc-cell") ? el : null;
+  }
+  gridEl.addEventListener("pointerdown", function(e){
+    var el = e.target.classList && e.target.classList.contains("pc-cell") ? e.target : null; if (!el) return;
+    e.preventDefault();
+    var l = lv();
+    snapshot(); setMsg("");
+    st.painting = l.type !== "reverse"; st.moved = false;
+    if (applyTo(+el.getAttribute("data-x"), +el.getAttribute("data-y"))) st.moved = true;
+    renderGrid();
+    if (!st.painting && !st.moved) st.hist.pop();
+    if (st.painting && !st.moved) st.hist.pop();
+  });
+  gridEl.addEventListener("pointermove", function(e){
+    if (!st.painting) return;
+    var el = cellFromEvent(e); if (!el) return;
+    var x = +el.getAttribute("data-x"), y = +el.getAttribute("data-y");
+    if (st.grid[y][x] !== lv().pal[st.brush].k){
+      if (!st.moved){ st.moved = true; }
+      applyTo(x, y); renderGrid();
+    }
+  });
+  function endPaint(){ st.painting = false; }
+  window.addEventListener("pointerup", endPaint); window.addEventListener("pointercancel", endPaint);
+  gridEl.addEventListener("keydown", function(e){
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("pc-cell")){
+      e.preventDefault(); snapshot();
+      var x = +e.target.getAttribute("data-x"), y = +e.target.getAttribute("data-y");
+      if (!applyTo(x, y)) st.hist.pop();
+      renderGrid();
+      var again = gridEl.querySelector('.pc-cell[data-x="' + x + '"][data-y="' + y + '"]'); if (again) again.focus();
+    }
+  });
+  document.getElementById("pcUndo").addEventListener("click", function(){
+    if (!st.hist.length) return;
+    st.grid = JSON.parse(st.hist.pop()); wrongSet = {}; setMsg(""); renderGrid();
+  });
+  document.getElementById("pcClear").addEventListener("click", function(){
+    snapshot(); st.grid = blank(); wrongSet = {}; setMsg(""); renderGrid();
+  });
+  document.getElementById("pcCheck").addEventListener("click", function(){
+    var wrong = pcCompare(lv(), st.grid);
+    wrongSet = {};
+    if (!wrong.length){
+      setMsg("🎉 Perfetto! Hai decifrato il codice: il disegno è giusto.", "ok");
+      document.getElementById("pcNext").hidden = st.idx >= PC_LEVELS.length - 1;
+    } else {
+      var empty = wrong.filter(function(w){ return st.grid[w.y][w.x] === lv().pal[0].k; }).length;
+      setMsg("Quasi! " + (wrong.length === 1 ? "C’è ancora 1 quadretto da sistemare." : "Ci sono ancora " + wrong.length + " quadretti da sistemare.") + " Rileggi il codice riga per riga, oppure premi «Aiuto» per vedere dove guardare.", "warn");
+      document.getElementById("pcNext").hidden = true;
+    }
+    renderGrid();
+  });
+  document.getElementById("pcHelp").addEventListener("click", function(){
+    var wrong = pcCompare(lv(), st.grid);
+    wrongSet = {};
+    if (!wrong.length){ setMsg("Non ci sono errori: premi Controlla!", "ok"); renderGrid(); return; }
+    var rows = {};
+    wrong.forEach(function(w){ rows[w.y] = true; });
+    wrong.forEach(function(w){ wrongSet[w.x + "," + w.y] = true; });
+    var rl = Object.keys(rows).map(function(y){ return +y + 1; });
+    setMsg("Controlla " + (rl.length === 1 ? "la riga " : "le righe ") + rl.join(", ") + ": i quadretti con il bordo arancione sono da rivedere.", "warn");
+    renderGrid();
+  });
+  document.getElementById("pcSolution").addEventListener("click", function(){
+    snapshot();
+    st.grid = lv().target.map(function(r){ return r.split(""); });
+    wrongSet = {}; setMsg("Ecco la soluzione. Prova a capire come il codice porta a questo disegno, poi torna a «Svuota» e rifallo da solo!");
+    renderGrid();
+  });
+  document.getElementById("pcNext").addEventListener("click", function(){ loadLevel(st.idx + 1); });
+  function loadLevel(i){
+    st.idx = i; st.brush = 1; st.hist = []; wrongSet = {};
+    st.grid = blank();
+    storyEl.textContent = lv().story;
+    document.getElementById("pcNext").hidden = true;
+    renderPicker(); renderPalette(); renderCode(); renderGrid(); setMsg("");
+  }
+  loadLevel(0);
+})();
+/*PC-UI-END*/
+
+  })();
+})();
 </script>
 </body>
 </html>
