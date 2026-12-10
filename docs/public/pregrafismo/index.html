@@ -43,9 +43,9 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 .tabs button{flex:none;padding:0 14px;font-size:16px;border-radius:999px;margin-right:7px;background:var(--c)}
 .tabs button.on{background:var(--acc);color:#fff}
 .ib{display:flex;align-items:center;justify-content:center;flex:none}
-#gear{position:relative;overflow:hidden}
-#gear::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:#3b67c9;opacity:.3;-webkit-transform:scaleX(0);transform:scaleX(0);-webkit-transform-origin:left;transform-origin:left;transition:transform .9s linear}
-#gear.hold::after{-webkit-transform:scaleX(1);transform:scaleX(1)}
+#gear,#fs{position:relative;overflow:hidden}
+#gear::after,#fs::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:#3b67c9;opacity:.3;-webkit-transform:scaleX(0);transform:scaleX(0);-webkit-transform-origin:left;transform-origin:left;transition:transform .9s linear}
+#gear.hold::after,#fs.hold::after{-webkit-transform:scaleX(1);transform:scaleX(1)}
 .chips{display:flex;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none;touch-action:pan-x;flex:none}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;font-size:19px;padding:0 13px;margin-right:7px;position:relative;min-height:46px}
@@ -155,6 +155,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
     <label class="row">Lettere da usare (vuoto = tutte)<input type="text" id="o-only" placeholder="es. AEIOU"></label>
     <label class="row">Spessore del dito<input type="range" id="o-brush" min="8" max="22" step="2"></label>
     <label class="row">Larghezza della traccia (più larga = più facile)<input type="range" id="o-tol" min="8" max="18" step="1"></label>
+    <p style="margin:12px 0 0">Schermo intero: si entra con un tocco sul quadratino in alto; per uscire bisogna tenerlo premuto per circa un secondo.</p>
     <label class="row">Velocità di Pio<input type="range" id="o-speed" min="30" max="140" step="10"></label>
     <button id="close">Fatto</button>
   </div>
@@ -263,12 +264,12 @@ const MI=[
  ['Archi','gli archi','M25 115 A30 60 0 0 1 85 115 A30 60 0 0 1 145 115 A30 60 0 0 1 205 115 A30 60 0 0 1 265 115',[.25,.5,.75],flower(55,118)+rock(115,118)+bush(175,116)+flower(235,118)+tree(290,40)],
  ['Chiocciola','la chiocciola',spiral(),[.3,.6],tree(292,118)+flower(8,26)+flower(292,26)+rock(8,124)]
 ];
-const CATS=[['missioni','Missioni','#ffe08a'],['tracce','Tracce','#d8f0ff'],['lettere','Lettere','#ffd6e0'],['numeri','Numeri','#e3d7ff'],['animali','Animali','#ffe2c4'],['frutta','Frutta','#ffd1cf'],['piante','Piante','#d6f5c8'],['oggetti','Oggetti','#d8e6ff']];
+const CATS=[['tracce','Tracce','#d8f0ff'],['lettere','Lettere','#ffd6e0'],['numeri','Numeri','#e3d7ff'],['animali','Animali','#ffe2c4'],['frutta','Frutta','#ffd1cf'],['piante','Piante','#d6f5c8'],['oggetti','Oggetti','#d8e6ff'],['missioni','Missioni','#ffe08a']];
 const ART=['#ff6f8a','#ffa53a','#ffd84d','#6cc04a','#6cc6f0','#b78cf0'];
 const COLS=['#3b67c9','#e2434f','#2fae66','#8a5cc7'];
 
 /* ---------- stato ---------- */
-const DEF={cat:'missioni',idx:{},nums:true,cor:true,fb:true,word:'Brava!',voice:false,only:'',brush:14,tol:12,speed:70,col:0,done:[],fs:false};
+const DEF={cat:'lettere',idx:{},nums:true,cor:true,fb:true,word:'Brava!',voice:false,only:'',brush:14,tol:12,speed:70,col:0,done:[],fs:false};
 let S=Object.assign({},DEF);
 try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('traccia-pio-1')||'{}'))}catch(e){}
 const save=function(){try{localStorage.setItem('traccia-pio-1',JSON.stringify(S))}catch(e){}};
@@ -476,8 +477,20 @@ const ro=new ResizeObserver(function(){layout()});ro.observe(st);
 
 /* ---------- niente zoom, niente spostamenti col multitouch (Safari/iPad) ---------- */
 const canScroll=function(t){return t&&t.closest&&t.closest('.chips,.tabs,.box')};
-document.addEventListener('touchstart',function(e){if(e.touches.length>1)e.preventDefault()},{passive:false});
-document.addEventListener('touchmove',function(e){if(e.touches.length>1||!canScroll(e.target))e.preventDefault()},{passive:false});
+let tx=0,ty=0;
+document.addEventListener('touchstart',function(e){
+  if(e.touches.length>1){e.preventDefault();return}
+  tx=e.touches[0].clientX;ty=e.touches[0].clientY;
+  /* sul foglio e sullo sfondo Safari non deve gestire nessun gesto (niente trascinamento della finestra) */
+  if(!(e.target.closest&&e.target.closest('button,input,label,.chips,.tabs,.box,#ban')))e.preventDefault();
+},{passive:false});
+document.addEventListener('touchmove',function(e){
+  if(e.touches.length>1||!canScroll(e.target)){e.preventDefault();return}
+  const t=e.touches[0],dx=Math.abs(t.clientX-tx),dy=Math.abs(t.clientY-ty);
+  /* nelle barre in alto si scorre solo in orizzontale; nelle impostazioni solo in verticale */
+  if(e.target.closest('.box')?dx>dy:dy>=dx)e.preventDefault();
+},{passive:false});
+window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)window.scrollTo(0,0)});
 ['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
 document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
@@ -489,7 +502,14 @@ const fsOk=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 function enterFs(){try{if(de.requestFullscreen){const p=de.requestFullscreen();if(p&&p.catch)p.catch(function(){})}else if(de.webkitRequestFullscreen)de.webkitRequestFullscreen()}catch(e){}}
 function exitFs(){try{if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}catch(e){}}
 if(!fsOk)$('#fs').hidden=true;
-$('#fs').onclick=function(){if(fsOn()){S.fs=false;exitFs()}else{S.fs=true;enterFs()}save()};
+/* entrare: un tocco. Uscire: tenere premuto il quadratino */
+const fsb=$('#fs');let ft=null,fsHeld=false;
+const fstop=function(){clearTimeout(ft);fsb.classList.remove('hold')};
+fsb.addEventListener('pointerdown',function(){fsHeld=false;if(!fsOn())return;fsb.classList.add('hold');ft=setTimeout(function(){fstop();fsHeld=true;S.fs=false;save();exitFs()},900)});
+['pointerup','pointerleave','pointercancel'].forEach(function(n){fsb.addEventListener(n,fstop)});
+fsb.onclick=function(){if(fsHeld){fsHeld=false;return}if(!fsOn()){S.fs=true;save();enterFs()}};
+function fsLabel(){fsb.setAttribute('aria-label',fsOn()?'Esci dallo schermo intero (tieni premuto)':'Schermo intero')}
+document.addEventListener('fullscreenchange',fsLabel);document.addEventListener('webkitfullscreenchange',fsLabel);
 document.addEventListener('pointerup',function(e){if(S.fs&&fsOk&&!fsOn()&&!(e.target.closest&&e.target.closest('#fs')))enterFs()},true);
 
 /* ---------- impostazioni (tieni premuto) ---------- */
