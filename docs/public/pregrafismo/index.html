@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Traccia con Pio">
-<title>Traccia con Pio</title>
+<meta name="apple-mobile-web-app-title" content="Robotica con Pio">
+<title>Robotica con Pio</title>
 <meta name="claude:search" content="Gioco di pregrafismo per tablet e iPad: si ricalca col dito un percorso obbligato (fuori dalla traccia non si colora) su lettere, numeri, tracce e forme di animali, frutta, piante e oggetti. Nelle missioni il pulcino Pio percorre la strada tracciata dopo aver premuto Vai!, raccoglie gemme e arriva al tesoro. Stile cartoon colorato con contorni spessi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -54,7 +54,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 @media(max-width:700px){.logo span{display:none}}
 </style>
 <header class="top">
-  <div class="logo"><svg viewBox="-20 -24 40 44"><use href="#pio"/></svg><span>Traccia con Pio</span></div>
+  <div class="logo"><svg viewBox="-20 -24 40 44"><use href="#pio"/></svg><span>Robotica con Pio</span></div>
   <nav class="tabs" id="tabs"></nav>
   <button class="ib" id="fs" aria-label="Schermo intero"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="ib" id="gear" aria-label="Impostazioni insegnante (tieni premuto)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
@@ -196,7 +196,7 @@ const f5=function(f){return [0,1,2,3,4].map(f)};
 /* ---------- dati ---------- */
 const LET={A:['M50 10 L15 130','M50 10 L85 130','M29 88 L71 88'],B:['M20 10 L20 130','M20 10 L52 10 C82 10 82 70 50 70 C90 70 90 130 52 130 L20 130'],C:['M82 30 A42 60 0 1 0 82 110'],D:['M20 10 L20 130','M20 10 L42 10 C98 10 98 130 42 130 L20 130'],E:['M20 10 L20 130','M20 10 L80 10','M20 70 L70 70','M20 130 L80 130'],F:['M20 10 L20 130','M20 10 L80 10','M20 70 L70 70'],G:['M82 30 A42 60 0 1 0 84 100 L84 76 L58 76'],H:['M20 10 L20 130','M80 10 L80 130','M20 70 L80 70'],I:['M50 10 L50 130'],J:['M72 10 L72 98 A26 30 0 0 1 20 98'],K:['M20 10 L20 130','M80 10 L22 74 L80 130'],L:['M20 10 L20 130 L80 130'],M:['M15 130 L15 10 L50 85 L85 10 L85 130'],N:['M20 130 L20 10 L80 130 L80 10'],O:['M50 10 A38 60 0 1 0 50 130 A38 60 0 1 0 50 10'],P:['M20 10 L20 130','M20 10 L55 10 C90 10 90 72 55 72 L20 72'],Q:['M50 10 A38 60 0 1 0 50 130 A38 60 0 1 0 50 10','M60 100 L88 135'],R:['M20 10 L20 130','M20 10 L55 10 C90 10 90 72 55 72 L20 72','M48 72 L82 130'],S:['M80 28 C72 8 22 6 22 38 C22 68 80 62 80 98 C80 134 26 136 18 110'],T:['M15 10 L85 10','M50 10 L50 130'],U:['M20 10 L20 92 A30 36 0 0 0 80 92 L80 10'],V:['M15 10 L50 130 L85 10'],W:['M5 10 L28 130 L50 40 L72 130 L95 10'],X:['M18 10 L82 130','M82 10 L18 130'],Y:['M18 10 L50 70 L82 10','M50 70 L50 130'],Z:['M18 10 L82 10 L18 130 L82 130']};
 const LN={A:'a',B:'bi',C:'ci',D:'di',E:'e',F:'effe',G:'gi',H:'acca',I:'i',J:'i lunga',K:'cappa',L:'elle',M:'emme',N:'enne',O:'o',P:'pi',Q:'cu',R:'erre',S:'esse',T:'ti',U:'u',V:'vu',W:'doppia vu',X:'ics',Y:'ipsilon',Z:'zeta'};
-const NUM=[['M50 10 A32 60 0 1 0 50 130 A32 60 0 1 0 50 10'],['M28 36 L56 10 L56 130'],['M22 40 C22 2 82 2 80 42 C78 72 30 100 18 130 L84 130'],['M22 26 C34 2 82 4 78 38 C75 60 58 68 44 68 C92 68 92 132 50 130 C36 130 26 124 20 112'],['M58 10 L16 92 L86 92','M64 48 L64 130'],['M30 10 L26 60 C56 42 86 58 82 94 C78 134 30 134 20 112','M30 10 L78 10'],['M74 18 C62 2 22 6 20 72 C18 134 80 136 80 96 C80 58 26 58 20 90'],['M18 10 L82 10 L38 130'],['M50 70 C10 65 15 10 50 10 C85 10 90 65 50 70 C5 75 10 130 50 130 C90 130 95 75 50 70'],['M78 44 C78 4 22 4 22 44 C22 84 78 84 78 44 L78 130']];
+const NUM=[['M50 10 A32 60 0 1 0 50 130 A32 60 0 1 0 50 10'],['M28 36 L56 10 L56 130'],['M22 40 C22 2 82 2 80 42 C78 72 30 100 18 130 L84 130'],['M22 26 C34 2 82 4 78 38 C75 60 58 68 44 68 C92 68 92 132 50 130 C36 130 26 124 20 112'],['M58 10 L16 92 L86 92','M64 48 L64 130'],['M78 10 L30 10 L26 60 C56 42 86 58 82 94 C78 134 30 134 20 112'],['M74 18 C62 2 22 6 20 72 C18 134 80 136 80 96 C80 58 26 58 20 90'],['M18 10 L82 10 L38 130'],['M50 70 C10 65 15 10 50 10 C85 10 90 65 50 70 C5 75 10 130 50 130 C90 130 95 75 50 70'],['M78 44 C78 4 22 4 22 44 C22 84 78 84 78 44 L78 130']];
 const NN=['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove'];
 const TR=[
  ['Verticali',260,f5(function(i){return 'M'+(30+50*i)+' 20 L'+(30+50*i)+' 120'})],
