@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pio e le tessere">
+<title>Pio e le tessere</title>
+<meta name="claude:search" content="Gioco di coding per iPad: si mettono in fila tessere vere (avanti, indietro, sinistra, destra), si fotografano con la fotocamera e il pulcino Pio esegue il programma su un prato a quadretti fino al tesoro. Le tessere si possono anche toccare sullo schermo. Stile cartoon con contorni spessi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gioioso ma prevedibile, per un'alunna autistica: niente suoni, nessun "errore", un passo alla volta
+   IDEA: il tappetino di Bee-Bot sul tavolo, con Pio che legge le tessere vere fotografate
+   PICTURE: il prato a quadretti con Pio e il tesoro; sotto, la striscia del programma con le tessere
+   COLOUR and TYPE: cielo, prato, contorni inchiostro #2d2a3e, colori delle tessere reali; Fredoka
+   LAYOUT: livelli in alto, prato grande, striscia del programma, comandi grandi in basso */
+:root{--sky1:#bfe6ff;--sky2:#eaf7ff;--ink:#2d2a3e;--go:#2fae66;--acc:#ff8a3d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sky1:#27305a;--sky2:#3a4478}}
+:root[data-theme=dark]{--sky1:#27305a;--sky2:#3a4478}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{position:fixed;top:0;left:0;right:0;bottom:0;background:linear-gradient(var(--sky1),var(--sky2));color:var(--ink);font:600 17px/1.3 Fredoka,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+button{-webkit-appearance:none;appearance:none;font:inherit;color:inherit;cursor:pointer;min-height:48px;min-width:48px;border:2.5px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 4px 0 var(--ink);touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 4px 0 var(--ink)}
+button:focus-visible{outline:3px solid #3b67c9;outline-offset:3px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;padding:10px 14px 6px}
+.top>*+*{margin-left:8px}
+.logo{display:flex;align-items:center;font-size:22px;font-weight:700;white-space:nowrap;flex:none}
+.logo svg{width:40px;height:40px;margin-right:6px}
+.chips{display:flex;overflow-x:auto;padding:4px 2px 8px;flex:1;scrollbar-width:none;touch-action:pan-x}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;font-size:17px;padding:0 13px;margin-right:7px;position:relative;min-height:46px}
+.chips button.on{background:#ffe08a}
+.chips button.ok::after{content:"";position:absolute;right:-4px;top:-4px;width:14px;height:14px;border-radius:50%;background:var(--go);border:2px solid var(--ink)}
+.ib{display:flex;align-items:center;justify-content:center;flex:none;position:relative;overflow:hidden}
+.ib::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:#3b67c9;opacity:.3;-webkit-transform:scaleX(0);transform:scaleX(0);-webkit-transform-origin:left;transform-origin:left;transition:transform .9s linear}
+.ib.hold::after{-webkit-transform:scaleX(1);transform:scaleX(1)}
+@media(max-width:700px){.logo span{display:none}}
+</style>
+<header class="top">
+  <div class="logo"><svg viewBox="-20 -24 40 44"><use href="#pio"/></svg><span>Pio e le tessere</span></div>
+  <nav class="chips" id="chips"></nav>
+  <button class="ib" id="fs" aria-label="Schermo intero"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="ib" id="gear" aria-label="Impostazioni insegnante (tieni premuto)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+</header>
+
+<style>
+#st{position:relative;flex:1;min-height:0;margin:0 14px;border:3px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink);overflow:hidden;background:#6db84f}
+#st>svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.o{stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.cell{fill:#8fd16a}.cell.b{fill:#83c75e}
+#msg{position:absolute;left:50%;bottom:14px;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:8px 20px;font-size:19px;box-shadow:0 3px 0 var(--ink);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#ban{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:#2d2a3e55;z-index:4;padding:16px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--ink);padding:22px 28px;text-align:center;max-width:440px}
+.card h2{margin:6px 0 4px;font-size:32px}.card p{margin:0 0 16px;font-size:20px;font-weight:500}
+.card>svg{width:110px;height:100px}
+.row2{display:flex;justify-content:center;flex-wrap:wrap}.row2 button{padding:0 22px;font-size:20px;margin:4px 6px;min-height:56px}
+</style>
+<main id="st">
+  <svg id="bd" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="msg">Metti in fila le tessere e fotografale.</div>
+  <div id="ban" hidden><div class="card">
+    <svg viewBox="-34 -30 68 56"><use href="#chest" transform="translate(-10 8)"/><use href="#pio" transform="translate(14 4) scale(.8)"/></svg>
+    <h2>Missione compiuta!</h2><p id="bant">Pio ha trovato il tesoro.</p>
+    <div class="row2"><button id="again">Ancora</button><button id="bnext" style="background:var(--go);color:#fff">Avanti</button></div>
+  </div></div>
+</main>
+
+<style>
+.prog{margin:12px 14px 0;background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:0 5px 0 var(--ink);display:flex;align-items:center;padding:8px 10px;min-height:104px;flex:none}
+.prog b{flex:none;font-size:16px;margin-right:10px;width:82px;line-height:1.1}
+#strip{display:flex;overflow-x:auto;flex:1;align-items:center;scrollbar-width:none;touch-action:pan-x;padding:4px 2px 8px}
+#strip::-webkit-scrollbar{display:none}
+#strip .t{flex:none;width:78px;height:78px;margin-right:8px;padding:0;border-radius:12px;position:relative;background:none;border:0;box-shadow:none}
+#strip .t svg{width:100%;height:100%}
+#strip .t i{position:absolute;left:-4px;top:-6px;font-style:normal;background:#fff;border:2px solid var(--ink);border-radius:999px;font-size:13px;min-width:24px;height:24px;line-height:20px;text-align:center}
+#strip .t.now{outline:4px solid var(--acc);outline-offset:3px}
+#strip .t.done{opacity:.45}
+#strip .empty{opacity:.6;font-weight:500;font-size:17px;padding-left:6px}
+.bot{display:flex;align-items:center;padding:12px 14px 16px;flex-wrap:wrap;justify-content:center;flex:none}
+.bot>*{margin:4px 5px}
+.big{display:flex;align-items:center;padding:0 18px;min-height:58px;font-size:19px}
+.big svg{margin-right:6px}
+#cam{background:#ffe08a}
+#vai{background:var(--go);color:#fff;font-size:24px;padding:0 28px}
+.pal{display:flex;align-items:center}
+.pal button{width:58px;height:58px;padding:0;margin:0 3px;border-radius:12px;border:0;box-shadow:none;background:none}
+.pal button svg{width:100%;height:100%}
+@media(max-width:760px){.big span{display:none}.big{padding:0 12px}.prog b{display:none}}
+</style>
+<section class="prog">
+  <b>Il programma di Pio</b>
+  <div id="strip"></div>
+</section>
+<footer class="bot">
+  <button class="big" id="cam"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Fotografa le tessere</span></button>
+  <div class="pal" id="pal" aria-label="Tessere da toccare"></div>
+  <button class="big" id="clr"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg><span>Ricomincia</span></button>
+  <button class="big" id="vai" disabled>Vai!</button>
+</footer>
+<input type="file" id="file" accept="image/*" capture="environment" hidden>
+
+<style>
+.dlg{position:fixed;top:0;left:0;right:0;bottom:0;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.box{background:#fff;border:3px solid var(--ink);border-radius:24px;padding:18px 22px;width:100%;max-width:640px;max-height:94%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-weight:500;text-align:center}
+.box h2{margin:0 0 8px;font-size:26px}
+#shot{display:block;margin:0 auto 10px;max-width:100%;max-height:46vh;border-radius:12px;border:2px solid var(--ink)}
+#found{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+#found svg{width:64px;height:64px;margin:3px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #e6e1d6;text-align:left}
+.row>*+*{margin-left:12px}
+.row input[type=checkbox]{width:30px;height:30px;flex:none}
+.row input[type=range]{width:11em}
+.note{font-size:15px;opacity:.75;margin:4px 0 10px}
+</style>
+<div class="dlg" id="pd" hidden><div class="box">
+  <h2 id="pdt">Ho letto queste tessere</h2>
+  <canvas id="shot"></canvas>
+  <div id="found"></div>
+  <p class="note" id="pdn">Controlla che l'ordine sia giusto.</p>
+  <div class="row2"><button id="use" style="background:var(--go);color:#fff">Va bene</button><button id="flip">Inverti ordine</button><button id="retry">Rifai la foto</button></div>
+</div></div>
+<div class="dlg" id="dlg" hidden><div class="box">
+  <h2>Impostazioni insegnante</h2>
+  <p class="note">Si aprono tenendo premuto l'ingranaggio. Per uscire dallo schermo intero si tiene premuto il quadratino.</p>
+  <label class="row">Velocità di Pio<input type="range" id="o-speed" min="1" max="5" step="1"></label>
+  <label class="row">Leggi le tessere al contrario (destra → sinistra, basso → alto)<input type="checkbox" id="o-rev"></label>
+  <label class="row">Mostra le tessere da toccare sullo schermo<input type="checkbox" id="o-pal"></label>
+  <p class="note" style="text-align:left">Per una buona foto: tessere in una sola fila, ben distanziate, luce uniforme, iPad parallelo al tavolo.</p>
+  <button id="close" style="width:100%;background:var(--go);color:#fff;min-height:54px;font-size:20px">Fatto</button>
+</div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="pio">
+      <ellipse cx="0" cy="17" rx="12" ry="3.2" fill="#00000026"/>
+      <path d="M-6 11l-3 6h6zM6 11l-3 6h6z" fill="#ff9d2e" stroke="#2d2a3e" stroke-width="1.6" stroke-linejoin="round"/>
+      <path d="M-2 -14q1-8 4-2q3-6 4 2" fill="#ffd84d" stroke="#2d2a3e" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle r="15" fill="#ffd84d" stroke="#2d2a3e" stroke-width="2.2"/>
+      <path d="M-14 1q-7 5-1 10q6-1 6-7z" fill="#ffbf2e" stroke="#2d2a3e" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="3" cy="-4" r="2.6" fill="#2d2a3e"/><circle cx="10.5" cy="-4" r="2.6" fill="#2d2a3e"/>
+      <circle cx="3.8" cy="-5" r=".9" fill="#fff"/><circle cx="11.3" cy="-5" r=".9" fill="#fff"/>
+      <circle cx="0" cy="2.5" r="2.4" fill="#ff9fb0"/><circle cx="13.5" cy="2.5" r="2.2" fill="#ff9fb0"/>
+      <path d="M4 0.5l3.3 4.5l3.3-4.5z" fill="#ff9d2e" stroke="#2d2a3e" stroke-width="1.4" stroke-linejoin="round"/>
+    </g>
+    <g id="gem"><path d="M-8-3L-4-8H4L8-3L0 8z" fill="#ff6fb3" stroke="#2d2a3e" stroke-width="1.6" stroke-linejoin="round"/><path d="M-4-4L-1-6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g>
+    <g id="chest">
+      <rect x="-15" y="-5" width="30" height="17" rx="3" fill="#c98345" stroke="#2d2a3e" stroke-width="1.8"/>
+      <g class="lid"><path d="M-15-5q0-12 15-12q15 0 15 12z" fill="#e3a15e" stroke="#2d2a3e" stroke-width="1.8" stroke-linejoin="round"/><path d="M-6-16v11M6-16v11" stroke="#ffd84d" stroke-width="3"/></g>
+      <rect x="-3.5" y="-3" width="7" height="8" rx="1.5" fill="#ffd84d" stroke="#2d2a3e" stroke-width="1.5"/>
+    </g>
+    <!-- le tessere, come quelle vere: bordo azzurro, cartellino verde, freccia colorata -->
+    <g id="tb"><rect x="1" y="1" width="78" height="78" rx="4" fill="#a9d4ee" stroke="#7fb3d3" stroke-width="1.5"/><path d="M10 12H64V20H69V68H16V30H10Z" fill="#2d2a3e" transform="translate(1.5 2)"/><path d="M10 12H64V20H69V68H16V30H10Z" fill="#a8cf3c" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></g>
+    <g id="tA"><use href="#tb"/><path d="M42 22L58 40H48V60H36V40H26Z" fill="#e5332a" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><text x="22" y="40" font-size="8.5" font-weight="700" fill="#2d2a3e" transform="rotate(90 22 40)" text-anchor="middle">AVANTI</text></g>
+    <g id="tI"><use href="#tb"/><path d="M42 62L58 44H48V24H36V44H26Z" fill="#f6dd2a" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><text x="22" y="40" font-size="7.5" font-weight="700" fill="#2d2a3e" transform="rotate(90 22 40)" text-anchor="middle">INDIETRO</text></g>
+    <g id="tS"><use href="#tb"/><path d="M56 58C56 42 48 34 38 34V42L26 30L38 18V26C54 26 64 38 62 58Z" fill="#e0287f" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><text x="22" y="40" font-size="7.5" font-weight="700" fill="#2d2a3e" transform="rotate(90 22 40)" text-anchor="middle">SINISTRA</text></g>
+    <g id="tD"><use href="#tb"/><path d="M30 58C30 42 38 34 48 34V42L60 30L48 18V26C32 26 22 38 24 58Z" fill="#1497dc" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><text x="22" y="40" font-size="7.5" font-weight="700" fill="#2d2a3e" transform="rotate(90 22 40)" text-anchor="middle">DESTRA</text></g>
+  </defs>
+</svg>
+
+<script>
+{
+const $=function(s){return document.querySelector(s)};
+const NAME={A:'Avanti',I:'Indietro',S:'Sinistra',D:'Destra'};
+const tile=function(k){return '<svg viewBox="0 0 80 80"><use href="#t'+k+'"/></svg>'};
+
+/* livelli: griglia 6x4. s=[x,y,direzione 0 destra 1 giù 2 sinistra 3 su], g=tesoro, o=ostacoli, f=fiori (solo decorazione) */
+const LV=[
+ {n:'Un passo',s:[1,1,0],g:[2,1],o:[[5,3,'t'],[0,3,'r']],f:[[3,3],[4,0]],h:'Pio va avanti di un passo.'},
+ {n:'Indietro',s:[3,1,0],g:[2,1],o:[[0,3,'t'],[5,0,'r']],f:[[1,3],[4,3]],h:'Pio torna indietro di un passo.'},
+ {n:'Gira a sinistra',s:[2,2,0],g:[2,1],o:[[5,3,'t'],[0,0,'r']],f:[[4,1],[1,3]],h:'Pio gira e poi va avanti.'},
+ {n:'Gira a destra',s:[2,1,0],g:[2,2],o:[[0,3,'t'],[5,0,'r']],f:[[4,3],[1,0]],h:'Pio gira e poi va avanti.'},
+ {n:'Due passi',s:[1,1,0],g:[3,1],gem:[[2,1]],o:[[5,3,'t'],[0,3,'r']],f:[[4,0],[2,3]],h:'Due passi in avanti.'},
+ {n:'La curva',s:[1,3,0],g:[3,1],gem:[[3,2]],o:[[5,0,'t'],[0,0,'r'],[5,3,'l']],f:[[1,1],[4,2]],h:'Avanti, gira e ancora avanti.'},
+ {n:'Il sasso',s:[0,2,0],g:[2,1],gem:[[1,1]],o:[[1,2,'r'],[5,3,'t'],[4,0,'l'],[5,0,'l']],f:[[3,3],[0,0]],h:'Il sasso blocca la strada: giragli intorno.'},
+ {n:'Gioco libero',s:[0,3,0],g:null,o:[[3,1,'t'],[5,0,'r']],f:[[1,0],[4,3],[2,2]],h:'Pio fa tutto quello che dicono le tessere.'}
+];
+const C=6,R=4,Z=50;            /* colonne, righe, lato della casella */
+const DX=[1,0,-1,0],DY=[0,1,0,-1];
+
+const DEF={lv:0,speed:3,rev:false,pal:true,done:[],fs:false};
+let S=Object.assign({},DEF);
+try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('pio-tessere-1')||'{}'))}catch(e){}
+const save=function(){try{localStorage.setItem('pio-tessere-1',JSON.stringify(S))}catch(e){}};
+
+let L,prog=[],pio={x:0,y:0,d:0,a:0},running=false,stopReq=false,got=[];
+const bd=$('#bd');
+
+/* ---------- disegno del prato ---------- */
+function tree(x,y){return '<rect class="o" x="'+(x-4)+'" y="'+(y+2)+'" width="8" height="14" fill="#b5763b"/><circle class="o" cx="'+x+'" cy="'+(y-6)+'" r="14" fill="#4fae5c"/><circle cx="'+(x-5)+'" cy="'+(y-11)+'" r="4" fill="#7fcf6a"/>'}
+function rock(x,y){return '<path class="o" d="M'+(x-16)+' '+(y+12)+' Q'+(x-14)+' '+(y-8)+' '+x+' '+(y-8)+' Q'+(x+16)+' '+(y-8)+' '+(x+16)+' '+(y+12)+' Z" fill="#bdb8c8"/>'}
+function lake(x,y){return '<rect class="o" x="'+(x-21)+'" y="'+(y-16)+'" width="42" height="32" rx="14" fill="#6cc6f0"/><path d="M'+(x-10)+' '+(y-2)+' q5-4 10 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'}
+function flower(x,y){let s='';for(let i=0;i<5;i++){const a=i*72*Math.PI/180;s+='<circle class="o" cx="'+(x+5*Math.cos(a)).toFixed(1)+'" cy="'+(y+5*Math.sin(a)).toFixed(1)+'" r="3.6" fill="#ff8fb1"/>'}return s+'<circle class="o" cx="'+x+'" cy="'+y+'" r="2.6" fill="#ffd84d"/>'}
+const cx=function(x){return x*Z+Z/2},cy=function(y){return y*Z+Z/2};
+function blocked(x,y){if(x<0||y<0||x>=C||y>=R)return true;return L.o.some(function(o){return o[0]===x&&o[1]===y})}
+
+function draw(){
+  bd.setAttribute('viewBox','-8 -8 '+(C*Z+16)+' '+(R*Z+50));
+  let h='';
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++)h+='<rect class="cell'+((x+y)%2?' b':'')+'" x="'+x*Z+'" y="'+y*Z+'" width="'+Z+'" height="'+Z+'"/>';
+  h+='<rect x="0" y="0" width="'+C*Z+'" height="'+R*Z+'" fill="none" stroke="#2d2a3e" stroke-width="2" rx="4"/>';
+  (L.f||[]).forEach(function(f){h+=flower(cx(f[0]),cy(f[1]))});
+  L.o.forEach(function(o){const X=cx(o[0]),Y=cy(o[1]);h+=o[2]==='t'?tree(X,Y):o[2]==='r'?rock(X,Y):lake(X,Y)});
+  (L.gem||[]).forEach(function(g,i){h+='<use class="gem" id="gem'+i+'" href="#gem" transform="translate('+cx(g[0])+' '+cy(g[1])+') scale(1.1)"/>'});
+  if(L.g)h+='<g transform="translate('+cx(L.g[0])+' '+(cy(L.g[1])+2)+') scale(1.15)"><g id="ch">'+document.getElementById('chest').innerHTML+'</g></g>';
+  h+='<g id="pw"><path id="dir" d="M0 -7L9 0L0 7Z" fill="#2fae66" stroke="#2d2a3e" stroke-width="1.6" stroke-linejoin="round"/><g id="pb"><use href="#pio"/></g></g>';
+  bd.innerHTML=h;
+}
+function place(){
+  const pw=$('#pw');if(!pw)return;
+  pw.setAttribute('transform','translate('+(cx(pio.x)).toFixed(1)+' '+(cy(pio.y)-4).toFixed(1)+')');
+  const r=pio.a*Math.PI/180;
+  $('#dir').setAttribute('transform','translate('+(24*Math.cos(r)).toFixed(1)+' '+(4+24*Math.sin(r)).toFixed(1)+') rotate('+pio.a.toFixed(1)+')');
+  const c=Math.cos(r);if(Math.abs(c)>.2)$('#pb').setAttribute('transform','scale('+(c>0?1:-1)+' 1)');
+}
+function load(){
+  stopReq=true;running=false;
+  L=LV[S.lv];pio={x:L.s[0],y:L.s[1],d:L.s[2],a:L.s[2]*90};got=[];
+  draw();place();$('#ban').hidden=true;msg(L.h);chips();strip(-1);save();
+}
+function reset(){stopReq=true;running=false;pio={x:L.s[0],y:L.s[1],d:L.s[2],a:L.s[2]*90};got=[];draw();place();$('#ban').hidden=true;strip(-1);msg(L.h)}
+function msg(t){$('#msg').textContent=t}
+function chips(){
+  $('#chips').innerHTML=LV.map(function(l,i){return '<button data-i="'+i+'" class="'+(i===S.lv?'on ':'')+(S.done.indexOf(i)>=0?'ok':'')+'">'+(i+1)+' '+l.n+'</button>'}).join('');
+  const on=$('#chips .on');try{if(on)on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
+}
+function strip(cur){
+  const s=$('#strip');
+  s.innerHTML=prog.length?prog.map(function(k,i){return '<button class="t'+(i===cur?' now':'')+(cur>=0&&i<cur?' done':'')+'" data-i="'+i+'" aria-label="'+NAME[k]+'">'+tile(k)+'<i>'+(i+1)+'</i></button>'}).join(''):'<span class="empty">Ancora nessuna tessera: fotografale oppure toccale qui sotto.</span>';
+  $('#vai').disabled=!prog.length||running;
+  const n=s.querySelector('.now');try{if(n)n.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}
+}
+
+/* ---------- Pio esegue il programma ---------- */
+const dur=function(){return [0,1100,850,650,480,340][S.speed]||650};
+function tween(ms,f){return new Promise(function(res){let t0=0;function st(t){if(stopReq)return res(false);if(!t0)t0=t;const u=Math.min(1,(t-t0)/ms);f(u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2);if(u<1)requestAnimationFrame(st);else res(true)}requestAnimationFrame(st)})}
+const wait=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+async function move(sgn){
+  const nx=pio.x+sgn*DX[pio.d],ny=pio.y+sgn*DY[pio.d],x0=pio.x,y0=pio.y;
+  if(blocked(nx,ny)){
+    await tween(dur()*.4,function(u){const k=Math.sin(u*Math.PI)*.22;pio.x=x0+sgn*DX[pio.d]*k;pio.y=y0+sgn*DY[pio.d]*k;place()});
+    pio.x=x0;pio.y=y0;place();return false;
+  }
+  const ok=await tween(dur(),function(u){pio.x=x0+(nx-x0)*u;pio.y=y0+(ny-y0)*u;place()});
+  pio.x=nx;pio.y=ny;place();
+  (L.gem||[]).forEach(function(g,i){if(g[0]===nx&&g[1]===ny&&got.indexOf(i)<0){got.push(i);const e=document.getElementById('gem'+i);if(e)e.setAttribute('opacity','0')}});
+  return ok;
+}
+async function turn(sgn){
+  const a0=pio.a;pio.d=(pio.d+sgn+4)%4;
+  await tween(dur()*.7,function(u){pio.a=a0+90*sgn*u;place()});
+  pio.a=a0+90*sgn;place();return true;
+}
+async function run(){
+  if(running||!prog.length)return;
+  reset();await wait(60);
+  stopReq=false;running=true;$('#vai').disabled=true;msg('Pio legge le tessere…');
+  for(let i=0;i<prog.length;i++){
+    strip(i);msg((i+1)+'. '+NAME[prog[i]]);
+    const k=prog[i];let ok=true;
+    if(k==='A')ok=await move(1);else if(k==='I')ok=await move(-1);else if(k==='S')ok=await turn(-1);else ok=await turn(1);
+    if(stopReq)return;
+    if(!ok){running=false;strip(i);msg('Qui Pio non può passare. Cambiamo le tessere e riproviamo.');return}
+    await wait(dur()*.35);if(stopReq)return;
+  }
+  running=false;strip(prog.length);
+  if(L.g&&pio.x===L.g[0]&&pio.y===L.g[1]){
+    const lid=document.querySelector('#ch .lid');if(lid)lid.setAttribute('transform','rotate(-28 -15 -5)');
+    if(S.done.indexOf(S.lv)<0)S.done.push(S.lv);save();chips();
+    await wait(600);
+    const ng=(L.gem||[]).length;
+    $('#bant').textContent=ng?'Pio ha raccolto '+got.length+(got.length===1?' gemma':' gemme')+' e ha trovato il tesoro.':'Pio ha trovato il tesoro.';
+    $('#ban').hidden=false;msg(L.h);
+  }else if(L.g)msg('Pio si è fermato qui. Proviamo a cambiare le tessere?');
+  else msg('Fatto! Pio ha eseguito tutte le tessere.');
+  $('#vai').disabled=false;
+}
+
+/* ---------- riconoscimento delle tessere dalla foto ---------- */
+function classify(r,g,b){
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),v=mx/255,d=mx-mn,s=mx?d/mx:0;
+  if(d<20)return 0;
+  let h;if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;
+  if(s>.5&&v>.35&&(h<=16||h>=346))return 1;            /* rosso: avanti */
+  if(s>.45&&v>.5&&h>=38&&h<60)return 2;                 /* giallo: indietro */
+  if(s>.45&&v>.35&&h>=295&&h<346)return 3;              /* fucsia: sinistra */
+  if(s>.6&&v>.35&&h>=185&&h<=222)return 4;              /* azzurro: destra */
+  if(s>.4&&v>.3&&h>=60&&h<=105)return 9;                /* verde della tessera */
+  return 0;
+}
+function recognize(img){
+  const W0=img.naturalWidth||img.width,H0=img.naturalHeight||img.height,k=Math.min(1,520/Math.max(W0,H0));
+  const W=Math.max(1,Math.round(W0*k)),H=Math.max(1,Math.round(H0*k));
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0,W,H);
+  const px=x.getImageData(0,0,W,H).data,cl=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++)cl[i]=classify(px[4*i],px[4*i+1],px[4*i+2]);
+  /* integrale del verde per contare in fretta il fondo della tessera intorno a ogni freccia */
+  const G=new Uint32Array((W+1)*(H+1));
+  for(let y=0;y<H;y++){let row=0;for(let xx=0;xx<W;xx++){row+=cl[y*W+xx]===9?1:0;G[(y+1)*(W+1)+xx+1]=G[y*(W+1)+xx+1]+row}}
+  const green=function(x0,y0,x1,y1){x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(W,x1);y1=Math.min(H,y1);if(x1<=x0||y1<=y0)return 0;return (G[y1*(W+1)+x1]-G[y0*(W+1)+x1]-G[y1*(W+1)+x0]+G[y0*(W+1)+x0])/((x1-x0)*(y1-y0))};
+  const seen=new Uint8Array(W*H),q=new Int32Array(W*H),comps=[];
+  for(let i=0;i<W*H;i++){
+    const t=cl[i];if(t<1||t>4||seen[i])continue;
+    let h=0,tl=0;q[tl++]=i;seen[i]=1;let n=0,sx=0,sy=0,x0=W,y0=H,x1=0,y1=0;
+    while(h<tl){const j=q[h++],X=j%W,Y=(j/W)|0;n++;sx+=X;sy+=Y;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;
+      if(X>0&&!seen[j-1]&&cl[j-1]===t){seen[j-1]=1;q[tl++]=j-1}
+      if(X<W-1&&!seen[j+1]&&cl[j+1]===t){seen[j+1]=1;q[tl++]=j+1}
+      if(Y>0&&!seen[j-W]&&cl[j-W]===t){seen[j-W]=1;q[tl++]=j-W}
+      if(Y<H-1&&!seen[j+W]&&cl[j+W]===t){seen[j+W]=1;q[tl++]=j+W}}
+    if(n<W*H*.0006)continue;
+    const bw=x1-x0+1,bh=y1-y0+1;if(bw>W*.45||bh>H*.45)continue;
+    const m=Math.max(bw,bh)*.7,gr=green(Math.round(x0-m),Math.round(y0-m),Math.round(x1+m),Math.round(y1+m));
+    if(gr<.08)continue;
+    comps.push({t:'_AISD'[t],n:n,cx:sx/n,cy:sy/n,x0:x0,y0:y0,x1:x1,y1:y1});
+  }
+  const big=comps.reduce(function(a,b){return Math.max(a,b.n)},0);
+  let res=comps.filter(function(o){return o.n>=big*.22});
+  /* una tessera = una freccia: se due pezzi sono vicinissimi (freccia spezzata dal riflesso), tengo il più grande */
+  const sz=res.length?Math.sqrt(big):0;
+  res=res.filter(function(o){return !res.some(function(p){return p!==o&&p.n>o.n&&Math.hypot(p.cx-o.cx,p.cy-o.cy)<sz*1.1})});
+  /* ordine: fila orizzontale → da sinistra; colonna → dall'alto */
+  if(res.length>1){
+    const xs=res.map(function(o){return o.cx}),ys=res.map(function(o){return o.cy});
+    const horiz=(Math.max.apply(null,xs)-Math.min.apply(null,xs))>=(Math.max.apply(null,ys)-Math.min.apply(null,ys));
+    res.sort(function(a,b){return horiz?a.cx-b.cx:a.cy-b.cy});
+  }
+  if(S.rev)res.reverse();
+  return {W:W,H:H,canvas:c,tiles:res};
+}
+let lastRec=null;
+function showRec(rec){
+  lastRec=rec;
+  const sh=$('#shot'),x=sh.getContext('2d');sh.width=rec.W;sh.height=rec.H;x.drawImage(rec.canvas,0,0);
+  x.lineWidth=Math.max(3,rec.W/150);x.font='700 '+Math.round(rec.W/22)+'px Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  rec.tiles.forEach(function(o,i){
+    const pad=(o.x1-o.x0)*.35;x.strokeStyle='#ff8a3d';x.strokeRect(o.x0-pad,o.y0-pad,o.x1-o.x0+2*pad,o.y1-o.y0+2*pad);
+    const r=rec.W/32,X=o.x0-pad,Y=o.y0-pad;x.fillStyle='#fff';x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.stroke();x.fillStyle='#2d2a3e';x.fillText(String(i+1),X,Y+1);
+  });
+  $('#found').innerHTML=rec.tiles.map(function(o){return tile(o.t)}).join('');
+  const n=rec.tiles.length;
+  $('#pdt').textContent=n?'Ho letto '+n+(n===1?' tessera':' tessere'):'Non ho trovato tessere';
+  $('#pdn').textContent=n?'Controlla che siano giuste e nell\'ordine giusto.':'Prova con più luce, tessere ben distanziate e l\'iPad sopra al tavolo.';
+  $('#use').hidden=!n;$('#flip').hidden=n<2;
+  $('#pd').hidden=false;
+}
+$('#cam').onclick=function(){if(running)return;$('#file').value='';$('#file').click()};
+$('#retry').onclick=function(){$('#pd').hidden=true;$('#file').value='';$('#file').click()};
+$('#file').addEventListener('change',function(){
+  const f=this.files&&this.files[0];if(!f)return;
+  msg('Guardo le tessere…');
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=function(){try{showRec(recognize(img))}catch(e){msg('Non riesco a leggere la foto. Riproviamo.')}URL.revokeObjectURL(url)};
+  img.onerror=function(){msg('Non riesco ad aprire la foto. Riproviamo.');URL.revokeObjectURL(url)};
+  img.src=url;
+});
+$('#flip').onclick=function(){if(!lastRec)return;lastRec.tiles.reverse();showRec(lastRec)};
+$('#use').onclick=function(){if(!lastRec)return;prog=lastRec.tiles.map(function(o){return o.t});$('#pd').hidden=true;reset();msg('Pronto! Premi Vai!')};
+
+/* ---------- comandi ---------- */
+$('#pal').innerHTML=['A','I','S','D'].map(function(k){return '<button data-k="'+k+'" aria-label="Aggiungi '+NAME[k]+'">'+tile(k)+'</button>'}).join('');
+$('#pal').onclick=function(e){const b=e.target.closest('button');if(!b||running)return;prog.push(b.dataset.k);reset()};
+$('#strip').onclick=function(e){const b=e.target.closest('.t');if(!b||running)return;prog.splice(+b.dataset.i,1);reset()};
+$('#clr').onclick=function(){if(running){reset();return}if(pio.x!==L.s[0]||pio.y!==L.s[1]||pio.d!==L.s[2]){reset();return}prog=[];reset()};
+$('#vai').onclick=run;
+$('#chips').onclick=function(e){const b=e.target.closest('button');if(b){S.lv=+b.dataset.i;load()}};
+$('#again').onclick=reset;
+$('#bnext').onclick=function(){S.lv=(S.lv+1)%LV.length;prog=[];load()};
+function applyPal(){$('#pal').hidden=!S.pal}
+
+/* ---------- niente zoom e niente spostamenti col multitouch (Safari/iPad) ---------- */
+let tx=0,ty=0;
+const canScroll=function(t){return t&&t.closest&&t.closest('.chips,#strip,.box')};
+document.addEventListener('touchstart',function(e){
+  if(e.touches.length>1){e.preventDefault();return}
+  tx=e.touches[0].clientX;ty=e.touches[0].clientY;
+  if(!(e.target.closest&&e.target.closest('button,input,label,.chips,#strip,.box,#ban,.dlg')))e.preventDefault();
+},{passive:false});
+document.addEventListener('touchmove',function(e){
+  if(e.touches.length>1||!canScroll(e.target)){e.preventDefault();return}
+  const t=e.touches[0],dx=Math.abs(t.clientX-tx),dy=Math.abs(t.clientY-ty);
+  if(e.target.closest('.box')?dx>dy:dy>=dx)e.preventDefault();
+},{passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
+document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',function(e){e.preventDefault()});
+window.addEventListener('scroll',function(){if(window.scrollX||window.scrollY)window.scrollTo(0,0)});
+
+/* ---------- schermo intero: un tocco per entrare, tenere premuto per uscire ---------- */
+const de=document.documentElement;
+const fsOn=function(){return !!(document.fullscreenElement||document.webkitFullscreenElement)};
+const fsOk=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function enterFs(){try{if(de.requestFullscreen){const p=de.requestFullscreen();if(p&&p.catch)p.catch(function(){})}else if(de.webkitRequestFullscreen)de.webkitRequestFullscreen()}catch(e){}}
+function exitFs(){try{if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}catch(e){}}
+function hold(btn,ms,fn,when){let t=null,did=false;const stop=function(){clearTimeout(t);btn.classList.remove('hold')};
+  btn.addEventListener('pointerdown',function(){did=false;if(when&&!when())return;btn.classList.add('hold');t=setTimeout(function(){stop();did=true;fn()},ms)});
+  ['pointerup','pointerleave','pointercancel'].forEach(function(n){btn.addEventListener(n,stop)});
+  return function(){const d=did;did=false;return d}}
+const fsb=$('#fs');if(!fsOk)fsb.hidden=true;
+const fsHeld=hold(fsb,900,function(){S.fs=false;save();exitFs()},fsOn);
+fsb.onclick=function(){if(fsHeld())return;if(!fsOn()){S.fs=true;save();enterFs()}};
+document.addEventListener('pointerup',function(e){if(S.fs&&fsOk&&!fsOn()&&!(e.target.closest&&e.target.closest('#fs,#cam,#retry')))enterFs()},true);
+
+/* ---------- impostazioni (tieni premuto l'ingranaggio) ---------- */
+hold($('#gear'),900,function(){$('#o-speed').value=S.speed;$('#o-rev').checked=S.rev;$('#o-pal').checked=S.pal;$('#dlg').hidden=false});
+$('#close').onclick=function(){S.speed=+$('#o-speed').value;S.rev=$('#o-rev').checked;S.pal=$('#o-pal').checked;save();applyPal();$('#dlg').hidden=true};
+
+applyPal();load();
+}
+</script>
+</body>
+</html>
