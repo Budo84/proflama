@@ -126,8 +126,9 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 </div>
 <div class="dlg" id="nocam" hidden><div class="box">
   <h2>La fotocamera non si accende qui</h2>
-  <p class="note" id="nocamt">Puoi scegliere una foto delle tessere già scattata.</p>
-  <div class="row2"><button id="pick" style="background:var(--go);color:#fff">Scegli una foto</button><button id="nclose">Chiudi</button></div>
+  <p class="note" id="nocamt" style="text-align:left;font-size:17px;opacity:1"></p>
+  <p class="note">Intanto puoi anche scegliere una foto delle tessere già scattata.</p>
+  <div class="row2"><button id="ncretry" style="background:#ffe08a">Riprova</button><button id="pick" style="background:var(--go);color:#fff">Scegli una foto</button><button id="nclose">Chiudi</button></div>
 </div></div>
 
 <style>
@@ -421,16 +422,38 @@ function liveScan(){
     x.strokeStyle=o.sure?'#2fae66':'#ff8a3d';x.strokeRect(X,Y,w,h);x.beginPath();x.arc(X,Y,15,0,7);x.fill();x.stroke();x.fillStyle='#2d2a3e';x.fillText(String(i+1),X,Y+1);x.fillStyle='#fff'});
   const n=rec.tiles.length,nd=rec.tiles.filter(function(o){return !o.sure}).length;$('#vtip').textContent=n?'Vedo '+n+(n===1?' tessera':' tessere')+(nd?' ('+nd+' da controllare)':''):'Inquadra le tessere';
 }
+/* spiega in italiano perché la fotocamera non parte, e cosa fare */
+function camWhy(e){
+  const n=(e&&e.name)||'',inFrame=(function(){try{return window.self!==window.top}catch(x){return true}})();
+  const insecure=window.isSecureContext===false||(window.isSecureContext===undefined&&location.protocol==='http:');
+  if(insecure&&location.protocol!=='file:')return 'La pagina è aperta senza https. Su GitHub usa l\'indirizzo di GitHub Pages, quello che inizia con https:// e finisce con github.io.';
+  if(location.protocol==='file:')return 'La pagina è aperta come file. Aprila dall\'indirizzo del sito (GitHub Pages, https://…github.io/…).';
+  if(n==='NotAllowedError'||n==='PermissionDeniedError'||n==='SecurityError'){
+    if(inFrame)return 'La pagina è dentro un\'altra pagina che blocca la fotocamera. Apri direttamente l\'indirizzo github.io in Safari. (codice: '+n+')';
+    return 'Il permesso per la fotocamera è negato. In Safari tocca "aA" (o l\'icona a sinistra dell\'indirizzo) › Impostazioni sito web › Fotocamera › Consenti. Se non basta: Impostazioni dell\'iPad › App › Safari › Fotocamera › Chiedi. Poi tocca Riprova. (codice: '+n+')';
+  }
+  if(n==='NotFoundError'||n==='DevicesNotFoundError'||n==='OverconstrainedError')return 'Non trovo una fotocamera che si possa usare. (codice: '+n+')';
+  if(n==='NotReadableError'||n==='TrackStartError'||n==='AbortError')return 'La fotocamera è occupata da un\'altra app (per esempio FaceTime o la Fotocamera). Chiudila e tocca Riprova. (codice: '+n+')';
+  return 'La fotocamera non si è accesa. (codice: '+(n||'sconosciuto')+')';
+}
+function startStream(s){
+  stream=s;if('srcObject' in vid)vid.srcObject=s;else vid.src=URL.createObjectURL(s);
+  const p=vid.play();if(p&&p.catch)p.catch(function(){});
+  clearInterval(live);live=setInterval(liveScan,600);
+}
 $('#cam').onclick=function(){
   if(running)return;
+  $('#nocam').hidden=true;
   const old=navigator.getUserMedia||navigator.webkitGetUserMedia||navigator.mozGetUserMedia;
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&old){navigator.mediaDevices=navigator.mediaDevices||{};navigator.mediaDevices.getUserMedia=function(c){return new Promise(function(ok,ko){old.call(navigator,c,ok,ko)})}}
-  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){noCam('Questo browser non permette di usare la fotocamera nella pagina. Puoi scegliere una foto delle tessere già scattata.');return}
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){noCam(window.isSecureContext===false||location.protocol==='file:'?camWhy(null):'Questo browser non permette di usare la fotocamera nella pagina.');return}
   $('#cv').hidden=false;$('#vtip').textContent='Accendo la fotocamera…';
-  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false}).then(function(s){
-    stream=s;if('srcObject' in vid)vid.srcObject=s;else vid.src=URL.createObjectURL(s);const p=vid.play();if(p&&p.catch)p.catch(function(){});
-    clearInterval(live);live=setInterval(liveScan,600);
-  }).catch(function(){noCam('La fotocamera non si accende in questa pagina (succede dentro claude.ai o se il permesso è negato). Puoi scegliere una foto delle tessere già scattata.')});
+  const md=navigator.mediaDevices;
+  md.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false}).then(startStream).catch(function(e1){
+    /* se il permesso è negato non insisto; altrimenti riprovo con la richiesta più semplice possibile */
+    if(e1&&(e1.name==='NotAllowedError'||e1.name==='SecurityError'||e1.name==='PermissionDeniedError')){noCam(camWhy(e1));return}
+    md.getUserMedia({video:true,audio:false}).then(startStream).catch(function(e2){noCam(camWhy(e2||e1))});
+  });
 };
 $('#snap').onclick=function(){
   if(!vid.videoWidth)return;
@@ -439,6 +462,7 @@ $('#snap').onclick=function(){
 };
 $('#cclose').onclick=camOff;
 $('#pick').onclick=function(){$('#nocam').hidden=true;$('#file').value='';$('#file').click()};
+$('#ncretry').onclick=function(){$('#cam').onclick()};
 $('#nclose').onclick=function(){$('#nocam').hidden=true};
 $('#retry').onclick=function(){$('#pd').hidden=true;$('#cam').onclick()};
 $('#file').addEventListener('change',function(){
@@ -495,7 +519,7 @@ function hold(btn,ms,fn,when){let t=null,did=false;const stop=function(){clearTi
 const fsb=$('#fs');if(!fsOk)fsb.hidden=true;
 const fsHeld=hold(fsb,900,function(){S.fs=false;save();exitFs()},fsOn);
 fsb.onclick=function(){if(fsHeld())return;if(!fsOn()){S.fs=true;save();enterFs()}};
-document.addEventListener('pointerup',function(e){if(S.fs&&fsOk&&!fsOn()&&!(e.target.closest&&e.target.closest('#fs,#cam,#retry,#pick,#snap')))enterFs()},true);
+document.addEventListener('pointerup',function(e){if(S.fs&&fsOk&&!fsOn()&&!(e.target.closest&&e.target.closest('#fs,#cam,#retry,#pick,#snap,#ncretry')))enterFs()},true);
 
 /* ---------- impostazioni (tieni premuto l'ingranaggio) ---------- */
 hold($('#gear'),900,function(){$('#o-speed').value=S.speed;$('#o-rev').checked=S.rev;$('#o-pal').checked=S.pal;$('#dlg').hidden=false});
