@@ -111,12 +111,32 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 <input type="file" id="file" accept="image/*" capture="environment" hidden>
 
 <style>
+#cv{position:fixed;top:0;left:0;right:0;bottom:0;background:#14121c;z-index:8;display:flex;flex-direction:column}
+#cvw{position:relative;flex:1;min-height:0;overflow:hidden}
+#vid,#vov{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
+#vtip{position:absolute;left:50%;top:14px;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:8px 20px;font-size:20px;box-shadow:0 3px 0 var(--ink);white-space:nowrap}
+.cbar{display:flex;justify-content:center;align-items:center;padding:14px}
+.cbar button{margin:0 8px;min-height:60px;font-size:20px;padding:0 24px}
+#snap{background:var(--go);color:#fff;font-size:24px;padding:0 34px;min-height:72px;border-radius:999px}
+#nocam .box{max-width:480px}
+</style>
+<div id="cv" hidden>
+  <div id="cvw"><video id="vid" playsinline muted autoplay></video><canvas id="vov"></canvas><div id="vtip">Inquadra le tessere</div></div>
+  <div class="cbar"><button id="cclose">Chiudi</button><button id="snap">Scatta</button></div>
+</div>
+<div class="dlg" id="nocam" hidden><div class="box">
+  <h2>La fotocamera non si accende qui</h2>
+  <p class="note" id="nocamt">Puoi scegliere una foto delle tessere già scattata.</p>
+  <div class="row2"><button id="pick" style="background:var(--go);color:#fff">Scegli una foto</button><button id="nclose">Chiudi</button></div>
+</div></div>
+
+<style>
 .dlg{position:fixed;top:0;left:0;right:0;bottom:0;background:#0006;display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
 .box{background:#fff;border:3px solid var(--ink);border-radius:24px;padding:18px 22px;width:100%;max-width:640px;max-height:94%;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-weight:500;text-align:center}
 .box h2{margin:0 0 8px;font-size:26px}
 #shot{display:block;margin:0 auto 10px;max-width:100%;max-height:46vh;border-radius:12px;border:2px solid var(--ink)}
 #found{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
-#found svg{width:64px;height:64px;margin:3px}
+#found .ft{position:relative;width:70px;height:70px;margin:4px;padding:0;border:0;box-shadow:none;background:none}#found .ft svg{width:100%;height:100%}#found .ft i{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);font-style:normal;font-size:15px;line-height:22px;color:#fff;background:var(--go)}#found .ft.dub i{background:#ff8a3d}#found .ft.dub{outline:3px dashed #ff8a3d;outline-offset:2px;border-radius:12px}
 .row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #e6e1d6;text-align:left}
 .row>*+*{margin-left:12px}
 .row input[type=checkbox]{width:30px;height:30px;flex:none}
@@ -127,6 +147,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
   <h2 id="pdt">Ho letto queste tessere</h2>
   <canvas id="shot"></canvas>
   <div id="found"></div>
+  <p class="note">Controllo ogni tessera tre volte: colore della freccia, disegno della freccia e posizione della scritta.</p>
   <p class="note" id="pdn">Controlla che l'ordine sia giusto.</p>
   <div class="row2"><button id="use" style="background:var(--go);color:#fff">Va bene</button><button id="flip">Inverti ordine</button><button id="retry">Rifai la foto</button></div>
 </div></div>
@@ -287,6 +308,7 @@ async function run(){
 }
 
 /* ---------- riconoscimento delle tessere dalla foto ---------- */
+const TH={curve:.13};
 function classify(r,g,b){
   const mx=Math.max(r,g,b),mn=Math.min(r,g,b),v=mx/255,d=mx-mn,s=mx?d/mx:0;
   if(d<20)return 0;
@@ -298,12 +320,41 @@ function classify(r,g,b){
   if(s>.4&&v>.3&&h>=60&&h<=105)return 9;                /* verde della tessera */
   return 0;
 }
-function recognize(img){
-  const W0=img.naturalWidth||img.width,H0=img.naturalHeight||img.height,k=Math.min(1,520/Math.max(W0,H0));
+function recognize(img,maxSide){
+  const W0=img.videoWidth||img.naturalWidth||img.width,H0=img.videoHeight||img.naturalHeight||img.height,k=Math.min(1,(maxSide||900)/Math.max(W0,H0));
   const W=Math.max(1,Math.round(W0*k)),H=Math.max(1,Math.round(H0*k));
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(img,0,0,W,H);
   const px=x.getImageData(0,0,W,H).data,cl=new Uint8Array(W*H);
-  for(let i=0;i<W*H;i++)cl[i]=classify(px[4*i],px[4*i+1],px[4*i+2]);
+  const dark=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++){const r=px[4*i],g=px[4*i+1],b=px[4*i+2];cl[i]=classify(r,g,b);
+    if(!cl[i]){const mx=Math.max(r,g,b),mn=Math.min(r,g,b);dark[i]=(mx<140&&(mx-mn)<mx*.6)?1:0}}
+  /* controllo 2 e 3: la scritta (dov'è e quanto è lunga) e il disegno della freccia */
+  const analyze=function(q,tl,cx0,cy0,sz){
+    /* la scritta: pixel scuri con il verde della tessera intorno */
+    const m=Math.round(sz*1.2),o=Math.max(3,Math.round(sz*.05)),xa=Math.max(o,Math.round(cx0-m)),xb=Math.min(W-o-1,Math.round(cx0+m)),ya=Math.max(o,Math.round(cy0-m)),yb=Math.min(H-o-1,Math.round(cy0+m)),oW=o*W;
+    let tn=0,tx=0,ty=0;const tp=[];
+    for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const j=y*W+x;if(!dark[j])continue;
+      if((cl[j-o]===9&&cl[j+o]===9)||(cl[j-oW]===9&&cl[j+oW]===9)||(cl[j-o-1]===9&&cl[j+o+1]===9)||(cl[j-oW-W]===9&&cl[j+oW+W]===9)){tn++;tx+=x;ty+=y;tp.push(x,y)}}
+    if(tn<Math.max(12,tl*.004))return {shape:null,tn:tn};
+    /* "su" della tessera = dalla scritta verso la freccia */
+    let ux=cx0-tx/tn,uy=cy0-ty/tn;const ul=Math.sqrt(ux*ux+uy*uy)||1;ux/=ul;uy/=ul;const rx=-uy,ry=ux;
+    const A=new Float32Array(tl),B=new Float32Array(tl);let bmin=1e9,bmax=-1e9,amin=1e9,amax=-1e9;
+    for(let i=0;i<tl;i++){const j=q[i],X=j%W-cx0,Y=((j/W)|0)-cy0;A[i]=X*rx+Y*ry;B[i]=X*ux+Y*uy;if(B[i]<bmin)bmin=B[i];if(B[i]>bmax)bmax=B[i];if(A[i]<amin)amin=A[i];if(A[i]>amax)amax=A[i]}
+    /* il disegno: confronto la parte alta e la parte bassa della freccia */
+    const hb=bmax-bmin||1,wa=amax-amin||1,lo=bmin+hb*.3,hi=bmax-hb*.3;
+    let tmin=1e9,tmax=-1e9,tsum=0,tc=0,dmin=1e9,dmax=-1e9,dsum=0,dc=0;
+    for(let i=0;i<tl;i++){if(B[i]>=hi){tc++;tsum+=A[i];if(A[i]<tmin)tmin=A[i];if(A[i]>tmax)tmax=A[i]}else if(B[i]<=lo){dc++;dsum+=A[i];if(A[i]<dmin)dmin=A[i];if(A[i]>dmax)dmax=A[i]}}
+    const shift=((tc?tsum/tc:0)-(dc?dsum/dc:0))/wa,wTop=tc/tl,wBot=dc/tl;
+    let shape;
+    if(Math.abs(shift)>TH.curve)shape=shift<0?'S':'D';
+    else{/* dritta: cerco da che parte sta la punta */
+      const NB=12,cnt=new Float32Array(NB);for(let i=0;i<tl;i++){cnt[Math.min(NB-1,Math.floor((B[i]-bmin)/hb*NB))]++}
+      /* la punta si assottiglia: l'estremità più stretta è la punta */
+      const lowEnd=cnt[0]+cnt[1],highEnd=cnt[NB-1]+cnt[NB-2];
+      shape=highEnd<lowEnd?'A':'I';}
+    return {shape:shape,shift:shift,tn:tn};
+  };
+
   /* integrale del verde per contare in fretta il fondo della tessera intorno a ogni freccia */
   const G=new Uint32Array((W+1)*(H+1));
   for(let y=0;y<H;y++){let row=0;for(let xx=0;xx<W;xx++){row+=cl[y*W+xx]===9?1:0;G[(y+1)*(W+1)+xx+1]=G[y*(W+1)+xx+1]+row}}
@@ -321,7 +372,9 @@ function recognize(img){
     const bw=x1-x0+1,bh=y1-y0+1;if(bw>W*.45||bh>H*.45)continue;
     const m=Math.max(bw,bh)*.7,gr=green(Math.round(x0-m),Math.round(y0-m),Math.round(x1+m),Math.round(y1+m));
     if(gr<.08)continue;
-    comps.push({t:'_AISD'[t],n:n,cx:sx/n,cy:sy/n,x0:x0,y0:y0,x1:x1,y1:y1});
+    const an=analyze(q,tl,sx/n,sy/n,Math.max(bw,bh)),col='_AISD'[t];
+    /* sicura solo se il colore e il disegno (letto partendo dalla scritta) dicono la stessa cosa */
+    comps.push({t:col,col:col,an:an,sure:an.shape===col,n:n,cx:sx/n,cy:sy/n,x0:x0,y0:y0,x1:x1,y1:y1});
   }
   const big=comps.reduce(function(a,b){return Math.max(a,b.n)},0);
   let res=comps.filter(function(o){return o.n>=big*.22});
@@ -339,30 +392,64 @@ function recognize(img){
 }
 let lastRec=null;
 function showRec(rec){
-  lastRec=rec;
+  lastRec=rec;window.__last=rec;
   const sh=$('#shot'),x=sh.getContext('2d');sh.width=rec.W;sh.height=rec.H;x.drawImage(rec.canvas,0,0);
   x.lineWidth=Math.max(3,rec.W/150);x.font='700 '+Math.round(rec.W/22)+'px Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';
   rec.tiles.forEach(function(o,i){
-    const pad=(o.x1-o.x0)*.35;x.strokeStyle='#ff8a3d';x.strokeRect(o.x0-pad,o.y0-pad,o.x1-o.x0+2*pad,o.y1-o.y0+2*pad);
+    const pad=(o.x1-o.x0)*.35;x.strokeStyle=o.sure?'#2fae66':'#ff8a3d';x.strokeRect(o.x0-pad,o.y0-pad,o.x1-o.x0+2*pad,o.y1-o.y0+2*pad);
     const r=rec.W/32,X=o.x0-pad,Y=o.y0-pad;x.fillStyle='#fff';x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.stroke();x.fillStyle='#2d2a3e';x.fillText(String(i+1),X,Y+1);
   });
-  $('#found').innerHTML=rec.tiles.map(function(o){return tile(o.t)}).join('');
-  const n=rec.tiles.length;
+  $('#found').innerHTML=rec.tiles.map(function(o,i){return '<button class="ft'+(o.sure?' ok':' dub')+'" data-i="'+i+'" aria-label="'+NAME[o.t]+(o.sure?'':', da controllare')+'">'+tile(o.t)+'<i>'+(o.sure?'✓':'?')+'</i></button>'}).join('');
+  const n=rec.tiles.length,nd=rec.tiles.filter(function(o){return !o.sure}).length;
   $('#pdt').textContent=n?'Ho letto '+n+(n===1?' tessera':' tessere'):'Non ho trovato tessere';
-  $('#pdn').textContent=n?'Controlla che siano giuste e nell\'ordine giusto.':'Prova con più luce, tessere ben distanziate e l\'iPad sopra al tavolo.';
+  $('#pdn').textContent=n?(nd?'Le tessere con ? non sono sicure: toccale per cambiarle. ':'Colore, disegno e scritta sono d\'accordo. ')+'Controlla anche l\'ordine.':'Prova con più luce, tessere ben distanziate e l\'iPad sopra al tavolo.';
   $('#use').hidden=!n;$('#flip').hidden=n<2;
   $('#pd').hidden=false;
 }
-$('#cam').onclick=function(){if(running)return;$('#file').value='';$('#file').click()};
-$('#retry').onclick=function(){$('#pd').hidden=true;$('#file').value='';$('#file').click()};
+/* fotocamera dal vivo dentro la pagina; se non si può, si sceglie una foto */
+const vid=$('#vid'),vov=$('#vov');let stream=null,live=0,lastLive=null;
+function camOff(){clearInterval(live);live=0;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}vid.srcObject=null;$('#cv').hidden=true}
+function noCam(why){camOff();$('#nocamt').textContent=why;$('#nocam').hidden=false}
+function liveScan(){
+  if(!vid.videoWidth)return;
+  const rec=recognize(vid);lastLive=rec;window.__lastLive=rec;
+  const r=vov.getBoundingClientRect();vov.width=Math.round(r.width);vov.height=Math.round(r.height);
+  const x=vov.getContext('2d');x.clearRect(0,0,vov.width,vov.height);
+  const k=Math.min(vov.width/rec.W,vov.height/rec.H),ox=(vov.width-rec.W*k)/2,oy=(vov.height-rec.H*k)/2;
+  x.lineWidth=5;x.strokeStyle='#ff8a3d';x.fillStyle='#fff';x.font='700 22px Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  rec.tiles.forEach(function(o,i){const p=(o.x1-o.x0)*.35,X=ox+(o.x0-p)*k,Y=oy+(o.y0-p)*k,w=(o.x1-o.x0+2*p)*k,h=(o.y1-o.y0+2*p)*k;
+    x.strokeStyle=o.sure?'#2fae66':'#ff8a3d';x.strokeRect(X,Y,w,h);x.beginPath();x.arc(X,Y,15,0,7);x.fill();x.stroke();x.fillStyle='#2d2a3e';x.fillText(String(i+1),X,Y+1);x.fillStyle='#fff'});
+  const n=rec.tiles.length,nd=rec.tiles.filter(function(o){return !o.sure}).length;$('#vtip').textContent=n?'Vedo '+n+(n===1?' tessera':' tessere')+(nd?' ('+nd+' da controllare)':''):'Inquadra le tessere';
+}
+$('#cam').onclick=function(){
+  if(running)return;
+  const old=navigator.getUserMedia||navigator.webkitGetUserMedia||navigator.mozGetUserMedia;
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&old){navigator.mediaDevices=navigator.mediaDevices||{};navigator.mediaDevices.getUserMedia=function(c){return new Promise(function(ok,ko){old.call(navigator,c,ok,ko)})}}
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){noCam('Questo browser non permette di usare la fotocamera nella pagina. Puoi scegliere una foto delle tessere già scattata.');return}
+  $('#cv').hidden=false;$('#vtip').textContent='Accendo la fotocamera…';
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false}).then(function(s){
+    stream=s;if('srcObject' in vid)vid.srcObject=s;else vid.src=URL.createObjectURL(s);const p=vid.play();if(p&&p.catch)p.catch(function(){});
+    clearInterval(live);live=setInterval(liveScan,600);
+  }).catch(function(){noCam('La fotocamera non si accende in questa pagina (succede dentro claude.ai o se il permesso è negato). Puoi scegliere una foto delle tessere già scattata.')});
+};
+$('#snap').onclick=function(){
+  if(!vid.videoWidth)return;
+  const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);
+  camOff();showRec(recognize(c,1400));
+};
+$('#cclose').onclick=camOff;
+$('#pick').onclick=function(){$('#nocam').hidden=true;$('#file').value='';$('#file').click()};
+$('#nclose').onclick=function(){$('#nocam').hidden=true};
+$('#retry').onclick=function(){$('#pd').hidden=true;$('#cam').onclick()};
 $('#file').addEventListener('change',function(){
   const f=this.files&&this.files[0];if(!f)return;
   msg('Guardo le tessere…');
   const url=URL.createObjectURL(f),img=new Image();
-  img.onload=function(){try{showRec(recognize(img))}catch(e){msg('Non riesco a leggere la foto. Riproviamo.')}URL.revokeObjectURL(url)};
+  img.onload=function(){try{showRec(recognize(img,1400))}catch(e){msg('Non riesco a leggere la foto. Riproviamo.')}URL.revokeObjectURL(url)};
   img.onerror=function(){msg('Non riesco ad aprire la foto. Riproviamo.');URL.revokeObjectURL(url)};
   img.src=url;
 });
+$('#found').onclick=function(e){const b=e.target.closest('.ft');if(!b||!lastRec)return;const o=lastRec.tiles[+b.dataset.i],seq='AISD';o.t=seq[(seq.indexOf(o.t)+1)%4];o.sure=true;showRec(lastRec)};
 $('#flip').onclick=function(){if(!lastRec)return;lastRec.tiles.reverse();showRec(lastRec)};
 $('#use').onclick=function(){if(!lastRec)return;prog=lastRec.tiles.map(function(o){return o.t});$('#pd').hidden=true;reset();msg('Pronto! Premi Vai!')};
 
@@ -383,7 +470,7 @@ const canScroll=function(t){return t&&t.closest&&t.closest('.chips,#strip,.box')
 document.addEventListener('touchstart',function(e){
   if(e.touches.length>1){e.preventDefault();return}
   tx=e.touches[0].clientX;ty=e.touches[0].clientY;
-  if(!(e.target.closest&&e.target.closest('button,input,label,.chips,#strip,.box,#ban,.dlg')))e.preventDefault();
+  if(!(e.target.closest&&e.target.closest('button,input,label,.chips,#strip,.box,#ban,.dlg,#cv')))e.preventDefault();
 },{passive:false});
 document.addEventListener('touchmove',function(e){
   if(e.touches.length>1||!canScroll(e.target)){e.preventDefault();return}
@@ -408,7 +495,7 @@ function hold(btn,ms,fn,when){let t=null,did=false;const stop=function(){clearTi
 const fsb=$('#fs');if(!fsOk)fsb.hidden=true;
 const fsHeld=hold(fsb,900,function(){S.fs=false;save();exitFs()},fsOn);
 fsb.onclick=function(){if(fsHeld())return;if(!fsOn()){S.fs=true;save();enterFs()}};
-document.addEventListener('pointerup',function(e){if(S.fs&&fsOk&&!fsOn()&&!(e.target.closest&&e.target.closest('#fs,#cam,#retry')))enterFs()},true);
+document.addEventListener('pointerup',function(e){if(S.fs&&fsOk&&!fsOn()&&!(e.target.closest&&e.target.closest('#fs,#cam,#retry,#pick,#snap')))enterFs()},true);
 
 /* ---------- impostazioni (tieni premuto l'ingranaggio) ---------- */
 hold($('#gear'),900,function(){$('#o-speed').value=S.speed;$('#o-rev').checked=S.rev;$('#o-pal').checked=S.pal;$('#dlg').hidden=false});
